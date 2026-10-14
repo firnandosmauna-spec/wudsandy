@@ -62,7 +62,7 @@ export default function Login() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#f0f9f1] p-3.5 sm:p-4 font-sans">
+    <div className="flex min-h-screen items-center justify-center bg-background p-3.5 sm:p-4 font-sans">
       <div className="w-full max-w-md">
         {/* Logo */}
         <div className="mb-6 sm:mb-8 text-center space-y-3 sm:space-y-4">
@@ -76,19 +76,19 @@ export default function Login() {
           </div>
           <div>
             <h1 className="text-3xl sm:text-4xl font-black text-foreground uppercase tracking-tighter leading-none">{storeName}</h1>
-            <p className="mt-2 sm:mt-3 text-[10px] font-black text-primary uppercase tracking-[0.3em] opacity-70">Admin System</p>
+            <p className="mt-2 sm:mt-3 text-[10px] font-black text-foreground/60 uppercase tracking-[0.3em]">Admin System</p>
           </div>
         </div>
 
         {/* Form Card */}
-        <div className="rounded-3xl sm:rounded-[2.5rem] border-2 border-pink-100 bg-white p-6 sm:p-8 md:p-10 shadow-xl shadow-pink-100/30 animate-fade-in relative overflow-hidden">
+        <div className="rounded-3xl sm:rounded-[2.5rem] border border-border bg-card p-6 sm:p-8 md:p-10 shadow-xl shadow-black/5 animate-fade-in relative overflow-hidden">
           <div className="absolute top-0 right-0 p-6 sm:p-8 opacity-5 text-4xl select-none">🍩</div>
           
           <div className="mb-6 sm:mb-8">
-            <h2 className="text-xl sm:text-2xl font-black text-[#5d4037] uppercase tracking-tight">
+            <h2 className="text-xl sm:text-2xl font-black text-foreground uppercase tracking-tight">
               {isLogin ? 'Selamat Datang' : 'Bergabunglah'}
             </h2>
-            <p className="text-xs font-bold text-[#ec4899] uppercase tracking-widest mt-1 opacity-60">
+            <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mt-1">
               {isLogin
                 ? 'Silakan masuk ke akun Anda'
                 : 'Buat akun baru untuk mulai'}
@@ -97,7 +97,7 @@ export default function Login() {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="email" className="text-[10px] font-black uppercase tracking-widest text-[#5d4037]/60 ml-1">
+              <Label htmlFor="email" className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">
                 Alamat Email
               </Label>
               <div className="relative group">
@@ -109,13 +109,13 @@ export default function Login() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
-                  className="pl-12 h-14 bg-[#f0f9f1]/50 border-pink-100 rounded-2xl focus:ring-[#ec4899] focus:border-[#ec4899] font-bold text-[#5d4037]"
+                  className="pl-12 h-14 bg-muted/40 border-border rounded-2xl focus:ring-primary focus:border-primary font-bold text-foreground"
                 />
               </div>
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="password" className="text-[10px] font-black uppercase tracking-widest text-[#5d4037]/60 ml-1">
+              <Label htmlFor="password" className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">
                 Kata Sandi
               </Label>
               <div className="relative group">
@@ -128,7 +128,7 @@ export default function Login() {
                   onChange={(e) => setPassword(e.target.value)}
                   required
                   minLength={6}
-                  className="pl-12 h-14 bg-[#f0f9f1]/50 border-pink-100 rounded-2xl focus:ring-[#ec4899] focus:border-[#ec4899] font-bold text-[#5d4037]"
+                  className="pl-12 h-14 bg-muted/40 border-border rounded-2xl focus:ring-primary focus:border-primary font-bold text-foreground"
                 />
               </div>
             </div>
@@ -136,7 +136,7 @@ export default function Login() {
             <Button
               type="submit"
               disabled={loading}
-              className="w-full h-14 bg-[#ec4899] hover:bg-[#db2777] text-white font-black uppercase tracking-widest rounded-2xl shadow-lg shadow-pink-200 transition-all active:scale-[0.98]"
+              className="w-full h-14 bg-zinc-900 hover:bg-black text-white font-black uppercase tracking-widest rounded-2xl shadow-lg shadow-black/20 transition-all active:scale-[0.98]"
             >
               {loading ? (
                 <Loader2 className="h-6 w-6 animate-spin" />
@@ -152,7 +152,7 @@ export default function Login() {
             <button
               type="button"
               onClick={() => setIsLogin(!isLogin)}
-              className="text-[10px] font-black text-[#ec4899] uppercase tracking-widest hover:opacity-70 transition-opacity"
+              className="text-[10px] font-black text-foreground hover:underline uppercase tracking-widest transition-opacity"
             >
               {isLogin ? 'Belum punya akun? Daftar Baru' : 'Sudah punya akun? Masuk Saja'}
             </button>

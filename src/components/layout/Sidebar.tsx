@@ -152,8 +152,8 @@ export function Sidebar({ onClose, isMobile }: SidebarProps) {
               className={({ isActive }) => cn(
                 "group flex items-center gap-3 rounded-2xl px-4 py-3.5 text-sm font-black transition-all duration-300 uppercase tracking-tighter",
                 isActive 
-                  ? "bg-[#ec4899] text-white shadow-lg shadow-pink-200 scale-[1.02]" 
-                  : "text-[#5d4037]/60 hover:bg-[#f0f9f1] hover:text-[#ec4899]"
+                  ? "bg-zinc-900 text-white shadow-lg shadow-black/20 scale-[1.02]" 
+                  : "text-foreground/70 hover:bg-muted hover:text-foreground"
               )}
             >
               <span className={cn(
@@ -169,7 +169,7 @@ export function Sidebar({ onClose, isMobile }: SidebarProps) {
       </nav>
 
       {/* Footer */}
-      <div className="border-t border-pink-100 p-2">
+      <div className="border-t border-border p-2">
         <button
           onClick={() => {
             signOut();

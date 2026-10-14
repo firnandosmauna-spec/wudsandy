@@ -31,7 +31,7 @@ export function Header() {
       <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
         <Link
           to="/dashboard"
-          className="flex items-center justify-center gap-1.5 border border-pink-400 bg-[#ec4899] text-white rounded-xl h-9 sm:h-10 font-black px-3 sm:px-5 shadow-sm no-underline text-xs uppercase tracking-wider hover:bg-[#db2777] active:scale-95 transition-all"
+          className="flex items-center justify-center gap-1.5 border border-zinc-800 bg-zinc-900 text-white rounded-xl h-9 sm:h-10 font-black px-3 sm:px-5 shadow-sm no-underline text-xs uppercase tracking-wider hover:bg-black active:scale-95 transition-all"
         >
           <LayoutDashboard className="h-4 w-4 sm:hidden" />
           <span className="hidden sm:inline">Dashboard</span>

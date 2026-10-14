@@ -154,14 +154,14 @@ export default function Landing() {
   // Theme Config
   const themes: Record<string, any> = {
     bakery: {
-      bg: "bg-[#f0f9f1]", // Pastel Green
-      text: "text-[#5d4037]",
-      accent: "text-[#ec4899]", // Pink
-      card: "bg-white border-pink-100 shadow-md shadow-pink-100/20 text-[#5d4037]",
-      nav: "bg-white/80 backdrop-blur-xl border-b border-[#ec4899]/10",
-      heroBg: "bg-[radial-gradient(circle_at_50%_-20%,rgba(236,72,153,0.1),#f0f9f1)]",
-      button: "bg-[#ec4899] hover:bg-[#db2777] text-white shadow-pink-200 shadow-lg",
-      badge: "bg-[#ec4899]/10 text-[#ec4899]"
+      bg: "bg-[#fafafa]", // Clean Minimal Off-White
+      text: "text-zinc-900",
+      accent: "text-zinc-900", // Sleek Black
+      card: "bg-white border-zinc-200 shadow-md shadow-black/5 text-zinc-900",
+      nav: "bg-white/80 backdrop-blur-xl border-b border-zinc-200/80",
+      heroBg: "bg-[radial-gradient(circle_at_50%_-20%,rgba(0,0,0,0.06),#fafafa)]",
+      button: "bg-zinc-900 hover:bg-black text-white shadow-zinc-300 shadow-lg",
+      badge: "bg-zinc-100 text-zinc-900 border border-zinc-200"
     },
     default: {
       bg: "bg-background",
@@ -242,14 +242,14 @@ export default function Landing() {
   }, [heroImages.length]);
 
   return (
-    <div className={`min-h-screen bg-white ${theme.text} overflow-x-hidden selection:bg-[#ec4899] selection:text-white`}>
-      {/* Running Announcement Bar - Pastel Green Theme */}
-      <div className="bg-[#f0f9f1] border-b border-emerald-100/30 py-2.5 overflow-hidden relative z-[60]">
+    <div className={`min-h-screen bg-white ${theme.text} overflow-x-hidden selection:bg-zinc-900 selection:text-white`}>
+      {/* Running Announcement Bar - Dark Minimal Theme */}
+      <div className="bg-zinc-900 border-b border-zinc-800 py-2.5 overflow-hidden relative z-[60]">
         <div className="flex whitespace-nowrap animate-marquee">
-          <span className="text-[10px] md:text-xs font-black text-emerald-800 uppercase tracking-[0.2em] px-4">
+          <span className="text-[10px] md:text-xs font-black text-zinc-200 uppercase tracking-[0.2em] px-4">
             ✨ Promo Spesial: Beli 2 Gratis 1 untuk semua varian Roti Manis setiap hari Jumat! 🥐 Nikmati kelezatan premium kami langsung dari oven! 🍰 Buka setiap hari 08:00 - 21:00. ✨
           </span>
-          <span className="text-[10px] md:text-xs font-black text-emerald-800 uppercase tracking-[0.2em] px-4">
+          <span className="text-[10px] md:text-xs font-black text-zinc-200 uppercase tracking-[0.2em] px-4">
             ✨ Promo Spesial: Beli 2 Gratis 1 untuk semua varian Roti Manis setiap hari Jumat! 🥐 Nikmati kelezatan premium kami langsung dari oven! 🍰 Buka setiap hari 08:00 - 21:00. ✨
           </span>
         </div>
@@ -284,7 +284,7 @@ export default function Landing() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
-              <Button className="h-12 px-6 rounded-l-none rounded-r-md bg-[#ec4899] hover:bg-[#db2777] shadow-none">
+              <Button className="h-12 px-6 rounded-l-none rounded-r-md bg-zinc-900 hover:bg-black text-white shadow-none">
                 <Search className="h-5 w-5 text-white" />
               </Button>
             </div>
@@ -297,7 +297,7 @@ export default function Landing() {
               <SheetTrigger asChild>
                 <Button 
                   variant="ghost" 
-                  className="relative h-14 px-5 rounded-2xl bg-[#ec4899] text-white hover:bg-[#db2777] shadow-xl shadow-pink-200/50 hover:scale-105 transition-all group border-none"
+                  className="relative h-14 px-5 rounded-2xl bg-zinc-900 text-white hover:bg-black shadow-xl shadow-black/10 hover:scale-105 transition-all group border-none"
                 >
                   <div className="flex items-center gap-3">
                     <CartIcon className="h-7 w-7 stroke-[3px]" />
@@ -321,8 +321,8 @@ export default function Landing() {
                            {items.map(item => (
                              <div key={item.product.id} className="flex justify-between items-center bg-gray-50 p-4 rounded-xl border border-gray-100">
                                 <div className="flex flex-col">
-                                   <span className="font-bold text-sm text-[#5d4037]">{item.product.name}</span>
-                                   <span className="text-[10px] font-black text-[#ec4899]">Rp {item.product.price.toLocaleString()} x {item.quantity}</span>
+                                   <span className="font-bold text-sm text-zinc-900">{item.product.name}</span>
+                                   <span className="text-[10px] font-black text-zinc-900">Rp {item.product.price.toLocaleString()} x {item.quantity}</span>
                                 </div>
                                 <div className="flex items-center gap-2">
                                    <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg" onClick={() => updateQuantity(item.product.id, item.quantity - 1)}><Minus className="h-3 w-3" /></Button>
@@ -339,7 +339,7 @@ export default function Landing() {
                       <div className="pt-6 border-t mt-auto space-y-4">
                          <div className="flex justify-between font-black uppercase tracking-tighter text-lg">
                             <span>Total</span>
-                            <span className="text-[#ec4899]">Rp {total.toLocaleString()}</span>
+                            <span className="text-zinc-900">Rp {total.toLocaleString()}</span>
                          </div>
                          <Button onClick={handleWhatsAppCheckout} className="w-full h-14 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-black gap-2 shadow-lg shadow-emerald-200">
                             <MessageCircle className="h-5 w-5" /> CHECKOUT WHATSAPP
@@ -353,7 +353,7 @@ export default function Landing() {
         </div>
         
         {/* Row 3 - Navigation Links */}
-        <nav className="bg-gradient-to-r from-emerald-50 via-[#f0f9f1] to-emerald-50 border-t border-b border-emerald-100/30 w-full hidden md:block">
+        <nav className="bg-zinc-50 border-t border-b border-zinc-200 w-full hidden md:block">
            <div className="w-full px-10 h-14 flex items-center justify-start">
               <ul className="flex items-center gap-12">
                   {[
@@ -366,10 +366,10 @@ export default function Landing() {
                     <li key={item.id}>
                       <button 
                         onClick={() => document.getElementById(item.id)?.scrollIntoView({ behavior: 'smooth' })}
-                        className="text-base md:text-lg font-classic font-bold text-gray-800 hover:text-[#ec4899] transition-all relative group tracking-normal"
+                        className="text-base md:text-lg font-classic font-bold text-gray-800 hover:text-black transition-all relative group tracking-normal"
                       >
                         {item.label}
-                        <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-[#ec4899] transition-all group-hover:w-full" />
+                        <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-zinc-900 transition-all group-hover:w-full" />
                       </button>
                     </li>
                   ))}
@@ -383,7 +383,7 @@ export default function Landing() {
         <aside className="w-full lg:w-72 shrink-0 space-y-6">
            <div className="bg-white rounded-xl border border-gray-100 p-6 md:p-8">
               <h3 className="text-base font-black text-gray-900 uppercase tracking-tight mb-6 flex items-center gap-2">
-                 <Filter className="h-4 w-4 text-[#ec4899]" />
+                 <Filter className="h-4 w-4 text-zinc-900" />
                  Semua Kategori
               </h3>
               <div className="space-y-1">
@@ -391,10 +391,10 @@ export default function Landing() {
                    onClick={() => setSelectedCategory('all')}
                    className={cn(
                      "w-full flex items-center gap-4 p-3 rounded-xl transition-all text-sm font-bold group",
-                     selectedCategory === 'all' ? "text-[#ec4899] bg-[#ec4899]/5 shadow-sm" : "text-gray-600 hover:bg-gray-50"
+                     selectedCategory === 'all' ? "text-white bg-zinc-900 shadow-sm" : "text-gray-600 hover:bg-gray-50"
                    )}
                  >
-                    <div className="h-10 w-10 rounded-lg bg-pink-100/50 flex items-center justify-center overflow-hidden shrink-0 group-hover:scale-110 transition-transform">
+                    <div className="h-10 w-10 rounded-lg bg-zinc-100 flex items-center justify-center overflow-hidden shrink-0 group-hover:scale-110 transition-transform">
                        <img src="https://cdn-icons-png.flaticon.com/512/1232/1232728.png" className="h-6 w-6 object-contain opacity-80" alt="All" />
                     </div>
                     Semua Produk
@@ -420,10 +420,10 @@ export default function Landing() {
                          onClick={() => setSelectedCategory(cat.id)}
                          className={cn(
                            "w-full flex items-center gap-4 p-3 rounded-xl transition-all text-sm font-bold group border-b border-gray-50 last:border-0",
-                           selectedCategory === cat.id ? "text-[#ec4899] bg-[#ec4899]/5 shadow-sm" : "text-gray-600 hover:bg-gray-50"
+                           selectedCategory === cat.id ? "text-white bg-zinc-900 shadow-sm" : "text-gray-600 hover:bg-gray-50"
                          )}
                        >
-                          <div className="h-10 w-10 rounded-lg bg-[#f0f9f1] flex items-center justify-center overflow-hidden shrink-0 group-hover:scale-110 transition-transform">
+                          <div className="h-10 w-10 rounded-lg bg-zinc-100 flex items-center justify-center overflow-hidden shrink-0 group-hover:scale-110 transition-transform">
                              <img src={getIcon(cat.name)} className="h-6 w-6 object-contain opacity-80" alt={cat.name} />
                           </div>
                           <span className="truncate">{cat.name}</span>
@@ -435,11 +435,11 @@ export default function Landing() {
            </div>
 
            {/* Mobile Quick Promo */}
-           <div className="bg-gradient-to-br from-[#ec4899] to-pink-400 rounded-xl p-6 text-white overflow-hidden relative group">
+           <div className="bg-gradient-to-br from-zinc-900 to-black rounded-xl p-6 text-white overflow-hidden relative group shadow-lg shadow-black/20">
               <div className="relative z-10 space-y-3">
-                 <p className="text-[10px] font-black uppercase tracking-widest opacity-80">Promo Minggu Ini</p>
+                 <p className="text-[10px] font-black uppercase tracking-widest text-zinc-300">Promo Minggu Ini</p>
                  <h4 className="text-lg font-black leading-tight">Diskon 20% Member Baru!</h4>
-                 <Button variant="secondary" className="w-full rounded-lg bg-white text-[#ec4899] font-black text-[10px] h-9">
+                 <Button variant="secondary" className="w-full rounded-lg bg-white text-zinc-900 hover:bg-zinc-100 font-black text-[10px] h-9">
                     Daftar
                  </Button>
               </div>
@@ -473,7 +473,7 @@ export default function Landing() {
                     onClick={() => setCurrentSlide(idx)}
                     className={cn(
                       "h-1.5 transition-all rounded-full",
-                      idx === currentSlide ? "w-8 bg-[#ec4899]" : "w-2 bg-[#ec4899]/20"
+                      idx === currentSlide ? "w-8 bg-zinc-900" : "w-2 bg-zinc-400"
                     )}
                   />
                 ))}
@@ -484,7 +484,7 @@ export default function Landing() {
               {activeHeroProduct ? (
                 <div className="space-y-6 drop-shadow-2xl animate-fade-in-up">
                   <div className="space-y-2">
-                    <Badge className="bg-[#ec4899] text-white px-3 py-1 rounded-lg font-black uppercase tracking-widest text-[9px] border-none shadow-lg">
+                    <Badge className="bg-zinc-900 text-white px-3 py-1 rounded-lg font-black uppercase tracking-widest text-[9px] border-none shadow-lg">
                       {activeHeroProduct.categories?.name || 'Pilihan Terbaik'}
                     </Badge>
                     <h1 className="text-4xl md:text-7xl font-black text-white leading-[0.9] uppercase tracking-tighter drop-shadow-lg">
@@ -494,14 +494,14 @@ export default function Landing() {
                   
                   <div className="flex flex-col md:flex-row items-start md:items-center gap-4">
                     <div className="bg-white/90 backdrop-blur-md px-5 py-3 rounded-2xl shadow-xl flex items-baseline gap-2 border border-white/20">
-                      <span className="text-[10px] font-black text-[#ec4899] uppercase">Harga</span>
-                      <span className="text-2xl md:text-4xl font-black text-[#5d4037] tracking-tighter">
+                      <span className="text-[10px] font-black text-zinc-500 uppercase">Harga</span>
+                      <span className="text-2xl md:text-4xl font-black text-zinc-900 tracking-tighter">
                         Rp {activeHeroProduct.price.toLocaleString()}
                       </span>
                     </div>
                     <Button 
                       onClick={() => handleAddToCart(activeHeroProduct)}
-                      className="h-14 md:h-16 px-8 rounded-2xl bg-[#ec4899] hover:bg-[#db2777] text-white font-black text-xs md:text-sm uppercase tracking-widest shadow-xl shadow-pink-200/50 gap-3 hover:scale-105 transition-transform"
+                      className="h-14 md:h-16 px-8 rounded-2xl bg-zinc-900 hover:bg-black text-white font-black text-xs md:text-sm uppercase tracking-widest shadow-xl shadow-zinc-400/50 gap-3 hover:scale-105 transition-transform"
                     >
                       <Plus className="h-5 w-5" /> PESAN SEKARANG
                     </Button>
@@ -510,7 +510,7 @@ export default function Landing() {
               ) : (
                 <div className="space-y-6 drop-shadow-2xl">
                   <div className="space-y-2">
-                     <p className="text-[#ec4899] font-black text-xs md:text-sm uppercase tracking-[0.3em] animate-fade-in drop-shadow-md">
+                     <p className="text-zinc-900 font-black text-xs md:text-sm uppercase tracking-[0.3em] animate-fade-in drop-shadow-md">
                        {hero.secondary_cta_text || "Tentang Kami"}
                      </p>
                      <h1 className="text-3xl md:text-5xl font-black text-white leading-tight tracking-tight drop-shadow-lg">
@@ -537,14 +537,14 @@ export default function Landing() {
           {/* Full Store Catalog */}
           <section id="store-section" className="py-12 md:py-16 px-0 relative w-full">
             <div className="w-full px-0 md:px-0">
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-12 bg-white/50 backdrop-blur-md p-6 md:p-12 rounded-none border-y border-pink-100/50 shadow-sm">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-12 bg-white/50 backdrop-blur-md p-6 md:p-12 rounded-none border-y border-zinc-200 shadow-sm">
                 <div className="space-y-2">
                   <h2 className="text-3xl md:text-5xl font-extrabold tracking-tight uppercase leading-tight">
                     PILIHAN <span className={theme.accent}>MENU</span>
                   </h2>
                   <div className="flex items-center gap-3">
                     <p className="text-muted-foreground text-sm font-medium">Temukan kelezatan premium kami.</p>
-                    <Badge variant="outline" className="rounded-full border-pink-200 text-[#ec4899] font-black text-[10px] uppercase">
+                    <Badge variant="outline" className="rounded-full border-zinc-300 text-zinc-900 font-black text-[10px] uppercase">
                       {filteredProducts.length} Produk
                     </Badge>
                   </div>
@@ -553,10 +553,10 @@ export default function Landing() {
                 {/* Category Filter & Search - Bakery Theme */}
                 <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
                   <div className="relative group w-full md:w-80">
-                    <Search className="absolute left-5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#ec4899] opacity-40 group-focus-within:opacity-100 transition-all" />
+                    <Search className="absolute left-5 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-400 opacity-60 group-focus-within:opacity-100 transition-all" />
                     <Input 
                       placeholder="Cari menu favorit..." 
-                      className="pl-12 h-14 bg-white border-pink-100 text-[#5d4037] placeholder:text-[#5d4037]/40 rounded-2xl shadow-sm focus:ring-2 focus:ring-[#ec4899]/20 focus:border-[#ec4899] transition-all font-medium"
+                      className="pl-12 h-14 bg-white border-zinc-200 text-zinc-900 placeholder:text-zinc-400 rounded-2xl shadow-sm focus:ring-2 focus:ring-zinc-900/10 focus:border-zinc-900 transition-all font-medium"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                     />
@@ -565,10 +565,10 @@ export default function Landing() {
               </div>
 
           {/* Category Tabs - Sticky for better access */}
-          <div className="sticky top-16 z-40 flex items-center gap-2 overflow-x-auto pb-6 no-scrollbar scroll-smooth bg-gradient-to-b from-[#f0f9f1] via-[#f0f9f1]/90 to-transparent pt-4 mb-8 -mx-4 px-4">
+          <div className="sticky top-16 z-40 flex items-center gap-2 overflow-x-auto pb-6 no-scrollbar scroll-smooth bg-gradient-to-b from-zinc-50 via-zinc-50/90 to-transparent pt-4 mb-8 -mx-4 px-4">
             <button 
               onClick={() => setSelectedCategory("all")}
-              className={`whitespace-nowrap px-8 py-3.5 rounded-2xl font-black text-[10px] uppercase tracking-widest transition-all duration-300 shadow-sm ${selectedCategory === "all" ? theme.button : 'bg-white text-[#5d4037] border border-pink-100 hover:bg-pink-50'}`}
+              className={`whitespace-nowrap px-8 py-3.5 rounded-2xl font-black text-[10px] uppercase tracking-widest transition-all duration-300 shadow-sm ${selectedCategory === "all" ? theme.button : 'bg-white text-zinc-700 border border-zinc-200 hover:bg-zinc-100'}`}
             >
               SEMUA MENU
             </button>
@@ -576,7 +576,7 @@ export default function Landing() {
               <button 
                 key={cat.id}
                 onClick={() => setSelectedCategory(cat.id)}
-                className={`whitespace-nowrap px-8 py-3.5 rounded-2xl font-black text-[10px] uppercase tracking-widest transition-all duration-300 shadow-sm ${selectedCategory === cat.id ? theme.button : "bg-white text-[#5d4037] border border-pink-100 hover:bg-pink-50"}`}
+                className={`whitespace-nowrap px-8 py-3.5 rounded-2xl font-black text-[10px] uppercase tracking-widest transition-all duration-300 shadow-sm ${selectedCategory === cat.id ? theme.button : "bg-white text-zinc-700 border border-zinc-200 hover:bg-zinc-100"}`}
               >
                 {cat.name}
               </button>
@@ -586,7 +586,7 @@ export default function Landing() {
           {/* Product Grid - 2 Column Mobile */}
           {isLoadingProducts ? (
             <div className="flex flex-col items-center justify-center py-20">
-              <Loader2 className="h-10 w-10 animate-spin text-[#ec4899]" />
+              <Loader2 className="h-10 w-10 animate-spin text-zinc-900" />
             </div>
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-8">
@@ -605,8 +605,8 @@ export default function Landing() {
                   {/* Floating Price Badge */}
                   <div className="absolute top-5 right-5 z-10">
                     <div className="bg-white/90 backdrop-blur-md px-4 py-2 rounded-2xl shadow-xl border border-white/20 flex items-baseline gap-1">
-                      <span className="text-[10px] font-black text-[#ec4899]">Rp</span>
-                      <span className="text-lg font-black text-[#5d4037] tracking-tighter">
+                      <span className="text-[10px] font-black text-zinc-500">Rp</span>
+                      <span className="text-lg font-black text-zinc-900 tracking-tighter">
                         {product.price.toLocaleString()}
                       </span>
                     </div>
@@ -615,7 +615,7 @@ export default function Landing() {
                   {/* Floating Content Area (Bottom) */}
                   <div className="absolute bottom-0 left-0 right-0 p-6 md:p-8 space-y-4 transform translate-y-2 group-hover:translate-y-0 transition-transform duration-500">
                     <div className="space-y-1">
-                      <Badge variant="secondary" className="text-[9px] font-black uppercase tracking-[0.15em] px-2 py-0.5 rounded-lg bg-[#ec4899] text-white border-none mb-2">
+                      <Badge variant="secondary" className="text-[9px] font-black uppercase tracking-[0.15em] px-2 py-0.5 rounded-lg bg-zinc-900 text-white border-none mb-2">
                         {product.categories?.name || "Premium"}
                       </Badge>
                       <h3 className="text-xl md:text-2xl font-bold tracking-tight text-white leading-tight drop-shadow-lg">
@@ -625,7 +625,7 @@ export default function Landing() {
 
                     <Button 
                       onClick={() => handleAddToCart(product)}
-                      className="w-full h-12 md:h-14 rounded-2xl bg-white/20 backdrop-blur-xl border border-white/30 text-white font-black text-xs md:text-sm uppercase tracking-widest hover:bg-[#ec4899] hover:border-transparent transition-all shadow-xl group/btn"
+                      className="w-full h-12 md:h-14 rounded-2xl bg-white/20 backdrop-blur-xl border border-white/30 text-white font-black text-xs md:text-sm uppercase tracking-widest hover:bg-zinc-900 hover:border-transparent transition-all shadow-xl group/btn"
                     >
                       <Plus className="h-5 w-5 group-hover/btn:rotate-90 transition-transform" />
                       TAMBAH KE KERANJANG
@@ -646,7 +646,7 @@ export default function Landing() {
         </div>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
            {[1,2,3,4].map((i) => (
-             <div key={i} className="aspect-square rounded-[2rem] overflow-hidden bg-gray-100 group border border-pink-100 shadow-sm">
+             <div key={i} className="aspect-square rounded-[2rem] overflow-hidden bg-gray-100 group border border-zinc-200 shadow-sm">
                 <img 
                   src={`https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&q=80&w=800&sig=${i}`} 
                   className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" 
@@ -708,18 +708,18 @@ export default function Landing() {
           
           <div className="flex-1 grid grid-cols-2 gap-6">
             <div className="space-y-6 pt-12">
-              <div className="aspect-[4/5] rounded-[3rem] overflow-hidden grayscale hover:grayscale-0 transition-all duration-700 border border-pink-100 shadow-2xl">
+              <div className="aspect-[4/5] rounded-[3rem] overflow-hidden grayscale hover:grayscale-0 transition-all duration-700 border border-zinc-200 shadow-2xl">
                 <img src="https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&q=80&w=800" alt="Cafe" className="h-full w-full object-cover" />
               </div>
-              <div className="aspect-square rounded-[3rem] overflow-hidden grayscale hover:grayscale-0 transition-all duration-700 border border-pink-100 shadow-2xl">
+              <div className="aspect-square rounded-[3rem] overflow-hidden grayscale hover:grayscale-0 transition-all duration-700 border border-zinc-200 shadow-2xl">
                 <img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&q=80&w=800" alt="Retail" className="h-full w-full object-cover" />
               </div>
             </div>
             <div className="space-y-6">
-              <div className="aspect-square rounded-[3rem] overflow-hidden grayscale hover:grayscale-0 transition-all duration-700 border border-pink-100 shadow-2xl">
+              <div className="aspect-square rounded-[3rem] overflow-hidden grayscale hover:grayscale-0 transition-all duration-700 border border-zinc-200 shadow-2xl">
                 <img src="https://images.unsplash.com/photo-1541167760496-162955ed8a9f?auto=format&fit=crop&q=80&w=800" alt="Coffee" className="h-full w-full object-cover" />
               </div>
-              <div className="aspect-[4/5] rounded-[3rem] overflow-hidden grayscale hover:grayscale-0 transition-all duration-700 border border-pink-100 shadow-2xl">
+              <div className="aspect-[4/5] rounded-[3rem] overflow-hidden grayscale hover:grayscale-0 transition-all duration-700 border border-zinc-200 shadow-2xl">
                 <img src="https://images.unsplash.com/photo-1521333249782-fa9297670732?auto=format&fit=crop&q=80&w=800" alt="Service" className="h-full w-full object-cover" />
               </div>
             </div>
@@ -731,7 +731,7 @@ export default function Landing() {
       </div>
 
       {/* Footer - Full Width */}
-      <footer id="contact" className="py-12 md:py-20 border-t border-pink-100 bg-white w-full">
+      <footer id="contact" className="py-12 md:py-20 border-t border-zinc-200 bg-white w-full">
         <div className="w-full px-6 md:px-16 grid grid-cols-1 md:grid-cols-4 gap-12 md:gap-16">
           <div className="md:col-span-2 space-y-8">
             <div className="flex items-center gap-3">
@@ -741,37 +741,37 @@ export default function Landing() {
                 </div>
               </div>
             </div>
-            <p className="text-[#5d4037]/60 font-medium max-w-sm leading-relaxed">Penyedia kue dan roti premium dengan cita rasa istimewa setiap harinya.</p>
+            <p className="text-zinc-500 font-medium max-w-sm leading-relaxed">Penyedia kue dan roti premium dengan cita rasa istimewa setiap harinya.</p>
             <div className="flex gap-4">
               {['Instagram', 'Facebook', 'TikTok'].map(platform => (
-                <button key={platform} className="h-10 w-10 rounded-full border border-pink-100 flex items-center justify-center hover:bg-[#ec4899] hover:text-white transition-all text-[10px] font-black uppercase text-[#5d4037]">{platform[0]}</button>
+                <button key={platform} className="h-10 w-10 rounded-full border border-zinc-200 flex items-center justify-center hover:bg-zinc-900 hover:text-white transition-all text-[10px] font-black uppercase text-zinc-700">{platform[0]}</button>
               ))}
             </div>
           </div>
           
           <div className="space-y-6">
-            <h4 className="font-black text-xs uppercase tracking-widest text-[#ec4899]">Tautan Cepat</h4>
-            <ul className="space-y-4 text-sm font-bold text-[#5d4037]/60">
-              <li><a href="#" className="hover:text-[#ec4899] transition-colors">Menu Favorit</a></li>
-              <li><a href="#" className="hover:text-[#ec4899] transition-colors">Promo Spesial</a></li>
-              <li><a href="#" className="hover:text-[#ec4899] transition-colors">Lokasi Toko</a></li>
+            <h4 className="font-black text-xs uppercase tracking-widest text-zinc-900">Tautan Cepat</h4>
+            <ul className="space-y-4 text-sm font-bold text-zinc-500">
+              <li><a href="#" className="hover:text-zinc-900 transition-colors">Menu Favorit</a></li>
+              <li><a href="#" className="hover:text-zinc-900 transition-colors">Promo Spesial</a></li>
+              <li><a href="#" className="hover:text-zinc-900 transition-colors">Lokasi Toko</a></li>
             </ul>
           </div>
 
           <div className="space-y-6">
-            <h4 className="font-black text-xs uppercase tracking-widest text-[#ec4899]">Bantuan</h4>
-            <ul className="space-y-4 text-sm font-bold text-[#5d4037]/60">
-              <li><a href="#" className="hover:text-[#ec4899] transition-colors">Cara Pemesanan</a></li>
-              <li><a href="#" className="hover:text-[#ec4899] transition-colors">Hubungi Kami</a></li>
-              <li><a href="#" className="hover:text-[#ec4899] transition-colors">FAQ</a></li>
+            <h4 className="font-black text-xs uppercase tracking-widest text-zinc-900">Bantuan</h4>
+            <ul className="space-y-4 text-sm font-bold text-zinc-500">
+              <li><a href="#" className="hover:text-zinc-900 transition-colors">Cara Pemesanan</a></li>
+              <li><a href="#" className="hover:text-zinc-900 transition-colors">Hubungi Kami</a></li>
+              <li><a href="#" className="hover:text-zinc-900 transition-colors">FAQ</a></li>
             </ul>
           </div>
         </div>
-        <div className="w-full px-6 md:px-16 mt-20 pt-8 border-t border-pink-100 flex flex-col md:flex-row justify-between items-center gap-4">
-          <p className="text-xs font-black text-[#5d4037]/40 uppercase tracking-widest">© 2026 {storeName} POS System. crafted for excellence.</p>
-          <div className="flex gap-8 text-[10px] font-black uppercase tracking-widest text-[#5d4037]/40">
-            <a href="#" className="hover:text-[#ec4899] transition-colors">Privacy</a>
-            <a href="#" className="hover:text-[#ec4899] transition-colors">Terms</a>
+        <div className="w-full px-6 md:px-16 mt-20 pt-8 border-t border-zinc-200 flex flex-col md:flex-row justify-between items-center gap-4">
+          <p className="text-xs font-black text-zinc-400 uppercase tracking-widest">© 2026 {storeName} POS System. crafted for excellence.</p>
+          <div className="flex gap-8 text-[10px] font-black uppercase tracking-widest text-zinc-400">
+            <a href="#" className="hover:text-zinc-900 transition-colors">Privacy</a>
+            <a href="#" className="hover:text-zinc-900 transition-colors">Terms</a>
           </div>
         </div>
       </footer>

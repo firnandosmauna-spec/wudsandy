@@ -47,22 +47,22 @@ export default function StoreAdminLayout({ children }: StoreAdminLayoutProps) {
   const storeName = config?.store_name || 'WUDkopi';
 
   return (
-    <div className="flex h-screen w-full bg-[#f0f9f1] overflow-hidden font-sans">
+    <div className="flex h-screen w-full bg-background overflow-hidden font-sans">
       {/* Sidebar Desktop */}
       <aside 
         className={cn(
-          "hidden md:flex flex-col bg-white border-r border-[#ec4899]/10 transition-all duration-300 ease-in-out z-40 shadow-sm",
+          "hidden md:flex flex-col bg-white border-r border-border transition-all duration-300 ease-in-out z-40 shadow-sm",
           collapsed ? "w-20" : "w-72"
         )}
       >
-        <div className="h-20 flex items-center px-6 border-b border-[#ec4899]/5">
-          <div className="h-10 w-10 rounded-xl bg-[#ec4899] flex items-center justify-center text-white shadow-lg shadow-pink-100 shrink-0">
+        <div className="h-20 flex items-center px-6 border-b border-border">
+          <div className="h-10 w-10 rounded-xl bg-zinc-900 flex items-center justify-center text-white shadow-md shadow-black/10 shrink-0">
             <Globe className="h-6 w-6" />
           </div>
           {!collapsed && (
             <div className="ml-4 overflow-hidden">
-              <h1 className="font-black text-[#5d4037] uppercase tracking-tighter leading-none text-lg">WEB ADMIN</h1>
-              <p className="text-[10px] font-bold text-[#ec4899] uppercase tracking-widest mt-1">Bakery Manager</p>
+              <h1 className="font-black text-foreground uppercase tracking-tighter leading-none text-lg">WEB ADMIN</h1>
+              <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mt-1">Bakery Manager</p>
             </div>
           )}
         </div>
@@ -75,8 +75,8 @@ export default function StoreAdminLayout({ children }: StoreAdminLayoutProps) {
               className={({ isActive }) => cn(
                 "flex items-center gap-4 px-4 py-3.5 rounded-2xl text-sm font-black transition-all duration-300 uppercase tracking-tighter group",
                 isActive 
-                  ? "bg-[#ec4899] text-white shadow-lg shadow-pink-200 scale-[1.02]" 
-                  : "text-[#5d4037]/60 hover:bg-pink-50 hover:text-[#ec4899]"
+                  ? "bg-zinc-900 text-white shadow-lg shadow-black/20 scale-[1.02]" 
+                  : "text-foreground/70 hover:bg-muted hover:text-foreground"
               )}
             >
               <span className={cn(
@@ -90,7 +90,7 @@ export default function StoreAdminLayout({ children }: StoreAdminLayoutProps) {
           ))}
         </nav>
 
-        <div className="p-4 border-t border-pink-50">
+        <div className="p-4 border-t border-border">
           <button 
             onClick={() => signOut()}
             className={cn(
@@ -107,22 +107,22 @@ export default function StoreAdminLayout({ children }: StoreAdminLayoutProps) {
       {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         {/* Header */}
-        <header className="h-20 bg-white/80 backdrop-blur-md border-b border-[#ec4899]/10 px-6 flex items-center justify-between sticky top-0 z-30">
+        <header className="h-20 bg-white/80 backdrop-blur-md border-b border-border px-6 flex items-center justify-between sticky top-0 z-30">
           <div className="flex items-center gap-4">
             <button 
               onClick={() => setIsMobileOpen(true)}
-              className="md:hidden h-10 w-10 flex items-center justify-center rounded-xl bg-pink-50 text-[#ec4899]"
+              className="md:hidden h-10 w-10 flex items-center justify-center rounded-xl bg-muted text-foreground"
             >
               <Menu className="h-6 w-6" />
             </button>
             <button 
               onClick={() => setCollapsed(!collapsed)}
-              className="hidden md:flex h-10 w-10 items-center justify-center rounded-xl bg-pink-50 text-[#ec4899]/40 hover:text-[#ec4899] transition-colors"
+              className="hidden md:flex h-10 w-10 items-center justify-center rounded-xl bg-muted text-muted-foreground hover:text-foreground transition-colors"
             >
               {collapsed ? <ChevronRight className="h-5 w-5" /> : <ChevronLeft className="h-5 w-5" />}
             </button>
-            <div className="h-6 w-[1px] bg-pink-100 hidden md:block mx-2" />
-            <div className="hidden sm:flex items-center gap-2 px-4 py-2 bg-[#f0f9f1] rounded-full text-[10px] font-black uppercase tracking-widest text-[#ec4899]">
+            <div className="h-6 w-[1px] bg-border hidden md:block mx-2" />
+            <div className="hidden sm:flex items-center gap-2 px-4 py-2 bg-muted rounded-full text-[10px] font-black uppercase tracking-widest text-foreground">
               <Eye className="h-3 w-3" />
               Bakery Preview
             </div>
@@ -131,12 +131,12 @@ export default function StoreAdminLayout({ children }: StoreAdminLayoutProps) {
           <div className="flex items-center gap-4">
             <Button 
               onClick={() => window.open('/', '_blank')}
-              className="rounded-xl bg-[#ec4899] hover:bg-[#db2777] text-white font-bold px-6 h-11 shadow-lg shadow-pink-100 gap-2"
+              className="rounded-xl bg-zinc-900 hover:bg-black text-white font-bold px-6 h-11 shadow-md shadow-black/10 gap-2"
             >
               <Monitor className="h-4 w-4" />
               <span className="hidden sm:inline">Buka Toko</span>
             </Button>
-            <div className="h-10 w-10 rounded-full border-2 border-[#ec4899]/20 overflow-hidden bg-white p-0.5">
+            <div className="h-10 w-10 rounded-full border border-border overflow-hidden bg-white p-0.5">
                <img 
                  src={logoSrc} 
                  className="h-full w-full object-cover rounded-full" 
@@ -157,7 +157,7 @@ export default function StoreAdminLayout({ children }: StoreAdminLayoutProps) {
       {/* Mobile Drawer Overlay */}
       {isMobileOpen && (
         <div 
-          className="fixed inset-0 bg-pink-900/20 backdrop-blur-sm z-50 md:hidden"
+          className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 md:hidden"
           onClick={() => setIsMobileOpen(false)}
         >
           <div 
@@ -165,11 +165,11 @@ export default function StoreAdminLayout({ children }: StoreAdminLayoutProps) {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between mb-8">
-              <div className="h-10 w-10 rounded-xl bg-[#ec4899] flex items-center justify-center text-white shadow-lg shadow-pink-100">
+              <div className="h-10 w-10 rounded-xl bg-zinc-900 flex items-center justify-center text-white shadow-md shadow-black/10">
                 <Globe className="h-6 w-6" />
               </div>
-              <button onClick={() => setIsMobileOpen(false)} className="h-10 w-10 flex items-center justify-center rounded-xl bg-pink-50">
-                <X className="h-5 w-5 text-[#ec4899]" />
+              <button onClick={() => setIsMobileOpen(false)} className="h-10 w-10 flex items-center justify-center rounded-xl bg-muted">
+                <X className="h-5 w-5 text-foreground" />
               </button>
             </div>
             
@@ -181,7 +181,7 @@ export default function StoreAdminLayout({ children }: StoreAdminLayoutProps) {
                   onClick={() => setIsMobileOpen(false)}
                   className={({ isActive }) => cn(
                     "flex items-center gap-4 px-4 py-3.5 rounded-2xl text-sm font-black transition-all uppercase tracking-tighter",
-                    isActive ? "bg-[#ec4899] text-white shadow-md shadow-pink-100" : "text-[#5d4037]/60 hover:bg-pink-50 hover:text-[#ec4899]"
+                    isActive ? "bg-zinc-900 text-white shadow-md shadow-black/10" : "text-foreground/70 hover:bg-muted hover:text-foreground"
                   )}
                 >
                   <span className="text-2xl drop-shadow-md">{item.icon}</span>
