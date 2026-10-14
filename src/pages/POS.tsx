@@ -4,14 +4,14 @@ import { useAuth } from '@/hooks/useAuth';
 import { Header } from '@/components/pos/Header';
 import { ProductGrid } from '@/components/pos/ProductGrid';
 import { CartPanel } from '@/components/pos/CartPanel';
-import { ShoppingCart, X, Loader2 } from 'lucide-react';
+import { ShoppingCart, Loader2, ChevronRight } from 'lucide-react';
 import { useCart } from '@/hooks/useCart';
 import { cn } from '@/lib/utils';
 
 export default function POS() {
   const { user, loading } = useAuth();
   const [showCart, setShowCart] = useState(false);
-  const { itemCount } = useCart();
+  const { itemCount, total } = useCart();
 
   if (loading) {
     return (
@@ -26,21 +26,21 @@ export default function POS() {
   }
 
   return (
-    <div className="flex h-screen flex-col bg-background">
+    <div className="flex h-screen flex-col bg-background overflow-hidden">
       <Header />
 
-      <div className="flex flex-1 overflow-hidden">
+      <div className="flex flex-1 overflow-hidden relative">
         {/* Product Area */}
         <main className="flex-1 overflow-hidden">
           <ProductGrid />
         </main>
 
         {/* Cart Panel - Desktop */}
-        <aside className="hidden lg:block w-[360px]">
+        <aside className="hidden lg:block w-[360px] xl:w-[380px]">
           <CartPanel />
         </aside>
 
-        {/* Cart Panel - Mobile Overlay */}
+        {/* Cart Panel - Mobile Drawer Overlay */}
         <div
           className={cn(
             'fixed inset-0 z-50 lg:hidden transition-all duration-300',
@@ -49,42 +49,55 @@ export default function POS() {
         >
           <div
             className={cn(
-              'absolute inset-0 bg-background/80 backdrop-blur-sm transition-opacity',
+              'absolute inset-0 bg-background/80 backdrop-blur-sm transition-opacity duration-300',
               showCart ? 'opacity-100' : 'opacity-0'
             )}
             onClick={() => setShowCart(false)}
           />
           <div
             className={cn(
-              'absolute right-0 top-0 h-full w-full max-w-md transform transition-transform duration-300 ease-out',
+              'absolute right-0 top-0 h-full w-full max-w-md transform transition-transform duration-300 ease-out shadow-2xl',
               showCart ? 'translate-x-0' : 'translate-x-full'
             )}
           >
-            <div className="relative h-full">
-              <button
-                onClick={() => setShowCart(false)}
-                className="absolute left-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-xl bg-secondary text-foreground hover:bg-muted transition-colors"
-              >
-                <X className="h-5 w-5" />
-              </button>
-              <CartPanel />
+            <div className="relative h-full bg-card">
+              <CartPanel onClose={() => setShowCart(false)} />
             </div>
           </div>
         </div>
       </div>
 
-      {/* Mobile Cart FAB */}
-      <button
-        onClick={() => setShowCart(true)}
-        className="fixed bottom-6 right-6 z-40 flex h-14 w-14 items-center justify-center rounded-2xl gradient-primary shadow-lg pos-shadow lg:hidden animate-pulse-glow"
-      >
-        <ShoppingCart className="h-6 w-6 text-primary-foreground" />
-        {itemCount > 0 && (
-          <span className="absolute -right-1 -top-1 flex h-6 w-6 items-center justify-center rounded-full bg-destructive text-xs font-bold text-destructive-foreground">
-            {itemCount > 99 ? '99+' : itemCount}
-          </span>
-        )}
-      </button>
+      {/* Mobile Cart Floating Action Bar / Pill */}
+      <div className="fixed bottom-5 left-3 right-3 sm:left-auto sm:right-6 z-40 lg:hidden pointer-events-auto">
+        <button
+          onClick={() => setShowCart(true)}
+          className={cn(
+            "flex items-center justify-between gap-3 h-14 rounded-2xl gradient-primary text-white shadow-xl pos-shadow active:scale-[0.98] transition-all duration-300 font-bold",
+            itemCount > 0 ? "w-full sm:w-auto sm:min-w-[260px] px-5" : "w-14 px-0 justify-center ml-auto"
+          )}
+          aria-label="Buka Keranjang"
+        >
+          <div className="flex items-center gap-3">
+            <div className="relative flex items-center justify-center">
+              <ShoppingCart className="h-6 w-6 text-white" />
+              {itemCount > 0 && (
+                <span className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-white text-primary text-[10px] font-black shadow-md">
+                  {itemCount > 99 ? '99+' : itemCount}
+                </span>
+              )}
+            </div>
+            {itemCount > 0 && (
+              <span className="text-xs sm:text-sm font-bold uppercase tracking-tight">Keranjang</span>
+            )}
+          </div>
+          {itemCount > 0 && (
+            <div className="flex items-center gap-1 font-black text-xs sm:text-sm">
+              <span>Rp {total.toLocaleString('id-ID')}</span>
+              <ChevronRight className="h-4 w-4" />
+            </div>
+          )}
+        </button>
+      </div>
     </div>
   );
 }

@@ -447,19 +447,19 @@ export default function PurchaseReport() {
         </div>
       </div>
 
-      <div className="bg-card border border-border p-8 rounded-3xl shadow-sm flex items-center justify-between">
-          <div className="flex items-center gap-6">
-              <div className="h-16 w-16 bg-orange-500/10 rounded-3xl flex items-center justify-center">
-                  <ShoppingCart className="h-8 w-8 text-orange-500" />
+      <div className="bg-card border border-border p-4 sm:p-6 md:p-8 rounded-3xl shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-4 sm:gap-6">
+              <div className="h-12 w-12 sm:h-16 sm:w-16 bg-orange-500/10 rounded-2xl sm:rounded-3xl flex items-center justify-center shrink-0">
+                  <ShoppingCart className="h-6 w-6 sm:h-8 sm:w-8 text-orange-500" />
               </div>
               <div>
-                  <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mb-1">Total Pengeluaran Stok</p>
-                  <p className="text-4xl font-black text-foreground">Rp {totalExpense.toLocaleString('id-ID')}</p>
+                  <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mb-0.5 sm:mb-1">Total Pengeluaran Stok</p>
+                  <p className="text-2xl sm:text-4xl font-black text-foreground">Rp {totalExpense.toLocaleString('id-ID')}</p>
               </div>
           </div>
-          <div className="text-right bg-muted/40 px-6 py-4 rounded-3xl border border-border/50">
+          <div className="text-left sm:text-right bg-muted/40 px-4 sm:px-6 py-3 sm:py-4 rounded-2xl sm:rounded-3xl border border-border/50">
               <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Periode Laporan</p>
-              <p className="text-sm font-bold text-foreground">
+              <p className="text-xs sm:text-sm font-bold text-foreground">
                   {dateRange?.from ? format(dateRange.from, 'dd MMM') : '-'} s/d {dateRange?.to ? format(dateRange.to, 'dd MMM') : format(new Date(), 'dd MMM')}
               </p>
           </div>
@@ -478,9 +478,9 @@ export default function PurchaseReport() {
         </div>
       </div>
 
-      <div className="bg-card rounded-3xl border border-border overflow-hidden shadow-sm">
-          <Table>
-              <TableHeader className="bg-muted/50 border-b border-border">
+      <div className="responsive-table-container">
+          <Table className="min-w-[750px]">
+              <TableHeader className="bg-muted/50 border-b border-border table-header-glass">
                   <TableRow>
                       <TableHead className="py-5 px-6 font-black uppercase text-[10px] tracking-widest text-muted-foreground">Tgl Beli</TableHead>
                       <TableHead className="font-black uppercase text-[10px] tracking-widest text-muted-foreground">Supplier</TableHead>
@@ -499,7 +499,7 @@ export default function PurchaseReport() {
                           <TableCell className="text-xs text-muted-foreground max-w-[200px] truncate" title={p.description}>{p.description || '-'}</TableCell>
                           <TableCell className="text-right px-6 font-black text-orange-600">Rp {Number(p.total_amount).toLocaleString('id-ID')}</TableCell>
                           <TableCell className="text-right px-6">
-                            <div className="flex justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                            <div className="flex justify-end gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
                               <Button 
                                 variant="ghost" 
                                 size="icon" 

@@ -407,22 +407,22 @@ export default function TransactionHistory() {
       </div>
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="p-5 bg-card border border-border rounded-2xl shadow-sm transition-all hover:shadow-md">
-          <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mb-1" title="Termasuk penjualan bubuk kopi">Total Transaksi Kotor</p>
-          <p className="text-2xl font-black text-foreground">{rawTotalTransactions}</p>
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+        <div className="p-3.5 sm:p-5 bg-card border border-border rounded-2xl shadow-sm transition-all hover:shadow-md">
+          <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mb-1 truncate" title="Termasuk penjualan bubuk kopi">Total Trx Kotor</p>
+          <p className="text-lg sm:text-2xl font-black text-foreground truncate">{rawTotalTransactions}</p>
         </div>
-        <div className="p-5 bg-blue-500/10 border border-blue-500/20 rounded-2xl shadow-sm transition-all hover:shadow-md">
-          <p className="text-[10px] font-black text-blue-600 uppercase tracking-widest mb-1" title="Semua penjualan, termasuk bubuk kopi">Total Omzet Kotor</p>
-          <p className="text-xl md:text-2xl font-black text-blue-600">Rp {rawTotalSales.toLocaleString('id-ID')}</p>
+        <div className="p-3.5 sm:p-5 bg-blue-500/10 border border-blue-500/20 rounded-2xl shadow-sm transition-all hover:shadow-md">
+          <p className="text-[10px] font-black text-blue-600 uppercase tracking-widest mb-1 truncate" title="Semua penjualan, termasuk bubuk kopi">Omzet Kotor</p>
+          <p className="text-base sm:text-2xl font-black text-blue-600 truncate">Rp {rawTotalSales.toLocaleString('id-ID')}</p>
         </div>
-        <div className="p-5 bg-card border border-border rounded-2xl shadow-sm transition-all hover:shadow-md">
-          <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mb-1" title="Transaksi yang tidak hanya berisi bubuk kopi">Trx Bersih</p>
-          <p className="text-2xl font-black text-foreground">{totalTransactions}</p>
+        <div className="p-3.5 sm:p-5 bg-card border border-border rounded-2xl shadow-sm transition-all hover:shadow-md">
+          <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mb-1 truncate" title="Transaksi yang tidak hanya berisi bubuk kopi">Trx Bersih</p>
+          <p className="text-lg sm:text-2xl font-black text-foreground truncate">{totalTransactions}</p>
         </div>
-        <div className="p-5 bg-emerald-500/10 border border-emerald-500/20 rounded-2xl shadow-sm transition-all hover:shadow-md">
-          <p className="text-[10px] font-black text-emerald-600 uppercase tracking-widest mb-1" title="Omzet setelah dikurangi penjualan bubuk kopi">Total Omzet Bersih</p>
-          <p className="text-xl md:text-2xl font-black text-emerald-600">Rp {totalSales.toLocaleString('id-ID')}</p>
+        <div className="p-3.5 sm:p-5 bg-emerald-500/10 border border-emerald-500/20 rounded-2xl shadow-sm transition-all hover:shadow-md">
+          <p className="text-[10px] font-black text-emerald-600 uppercase tracking-widest mb-1 truncate" title="Omzet setelah dikurangi penjualan bubuk kopi">Omzet Bersih</p>
+          <p className="text-base sm:text-2xl font-black text-emerald-600 truncate">Rp {totalSales.toLocaleString('id-ID')}</p>
         </div>
       </div>
 

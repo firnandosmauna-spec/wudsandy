@@ -221,17 +221,30 @@
   @apply grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6;
 }
 
-/* Touch-friendly for mobile */
+/* Mobile friendly improvements */
+html {
+  -webkit-tap-highlight-color: transparent;
+  text-size-adjust: 100%;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  overflow-x: hidden;
+  width: 100%;
+  min-height: 100%;
+}
+
 @media (max-width: 768px) {
-  button, .touch-target, a {
-    min-height: 48px;
+  .touch-target {
+    min-height: 44px;
+    min-width: 44px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
   }
   
   .card-padding {
-    @apply p-4;
+    @apply p-3.5 sm:p-4;
   }
 }
 

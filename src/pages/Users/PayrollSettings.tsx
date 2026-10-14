@@ -137,9 +137,9 @@ export default function PayrollSettings() {
         </div>
       </div>
 
-      <div className="bg-card border border-border rounded-3xl overflow-hidden shadow-sm">
-        <Table>
-          <TableHeader className="bg-muted/50">
+      <div className="responsive-table-container">
+        <Table className="min-w-[650px]">
+          <TableHeader className="bg-muted/50 table-header-glass">
             <TableRow className="border-border">
               <TableHead className="font-black text-[10px] uppercase tracking-widest px-6 py-5">Karyawan</TableHead>
               <TableHead className="font-black text-[10px] uppercase tracking-widest">Jabatan</TableHead>
@@ -234,7 +234,7 @@ export default function PayrollSettings() {
       </div>
 
       <Dialog open={!!editingPayroll} onOpenChange={(open) => !open && setEditingPayroll(null)}>
-        <DialogContent className="sm:max-w-[450px] bg-card border-border p-0 overflow-hidden rounded-3xl">
+        <DialogContent className="w-[95vw] sm:max-w-[450px] max-h-[90vh] overflow-y-auto bg-card border-border p-0 rounded-3xl">
           <div className="gradient-primary p-8 text-white">
             <DialogHeader>
               <div className="flex items-center gap-4 mb-2">

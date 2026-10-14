@@ -2,7 +2,7 @@ import { useCart } from '@/hooks/useCart';
 import { useAuth } from '@/hooks/useAuth';
 import { useStoreConfig } from '@/hooks/useStoreConfig';
 import { supabase } from '@/integrations/supabase/client';
-import { Minus, Plus, Trash2, ShoppingBag, CreditCard, Wallet, Banknote, Hash } from 'lucide-react';
+import { Minus, Plus, Trash2, ShoppingBag, CreditCard, Wallet, Banknote, Hash, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { 
@@ -17,7 +17,11 @@ import { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { format } from 'date-fns';
 
-export function CartPanel() {
+interface CartPanelProps {
+  onClose?: () => void;
+}
+
+export function CartPanel({ onClose }: CartPanelProps = {}) {
   const { items, updateQuantity, removeItem, clearCart, total, itemCount } = useCart();
   const { user } = useAuth();
   const [processing, setProcessing] = useState(false);
@@ -182,16 +186,25 @@ export function CartPanel() {
   return (
     <div className="flex h-full flex-col bg-card border-l border-border">
       {/* Header */}
-      <div className="border-b border-border p-4">
+      <div className="border-b border-border p-3.5 sm:p-4 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl gradient-primary">
-            <ShoppingBag className="h-5 w-5 text-primary-foreground" />
+          <div className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl gradient-primary shrink-0">
+            <ShoppingBag className="h-4 w-4 sm:h-5 sm:w-5 text-primary-foreground" />
           </div>
           <div>
-            <h2 className="font-bold text-lg text-foreground">Keranjang</h2>
-            <p className="text-sm text-muted-foreground">{itemCount} item</p>
+            <h2 className="font-bold text-base sm:text-lg text-foreground leading-tight">Keranjang</h2>
+            <p className="text-xs text-muted-foreground leading-tight">{itemCount} item</p>
           </div>
         </div>
+        {onClose && (
+          <button
+            onClick={onClose}
+            className="flex h-9 w-9 items-center justify-center rounded-xl bg-secondary text-foreground hover:bg-muted active:scale-95 transition-all lg:hidden"
+            aria-label="Tutup keranjang"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        )}
       </div>
 
       {/* Cart Items */}

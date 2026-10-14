@@ -269,8 +269,8 @@ export default function Products() {
                 </Button>
               </DialogTrigger>
             </div>
-            <DialogContent className="sm:max-w-[425px] bg-white border-pink-100 rounded-3xl overflow-hidden p-0">
-              <DialogHeader className="bg-pink-50/50 p-6 border-b border-pink-100">
+            <DialogContent className="w-[95vw] sm:max-w-[425px] max-h-[90vh] overflow-y-auto bg-white border-pink-100 rounded-3xl p-0">
+              <DialogHeader className="bg-pink-50/50 p-6 border-b border-pink-100 sticky top-0 z-10">
                 <DialogTitle className="text-[#5d4037] font-black uppercase tracking-widest flex items-center gap-2">
                   <Package className="h-5 w-5 text-[#ec4899]" />
                   {editingProduct ? 'Edit Produk' : 'Tambah Produk'}
@@ -445,9 +445,9 @@ export default function Products() {
       </div>
 
       {/* Product List */}
-      <div className="bg-white border border-pink-100 rounded-2xl overflow-hidden shadow-sm">
-        <Table>
-          <TableHeader className="bg-[#f0f9f1]">
+      <div className="responsive-table-container">
+        <Table className="min-w-[650px]">
+          <TableHeader className="bg-[#f0f9f1] table-header-glass">
             <TableRow className="border-pink-50 hover:bg-transparent">
               <TableHead className="text-[#ec4899] font-black uppercase text-[10px] tracking-widest">Produk</TableHead>
               <TableHead className="text-[#ec4899] font-black uppercase text-[10px] tracking-widest">Kategori</TableHead>

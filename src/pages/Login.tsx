@@ -62,11 +62,11 @@ export default function Login() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#f0f9f1] p-4 font-sans">
+    <div className="flex min-h-screen items-center justify-center bg-[#f0f9f1] p-3.5 sm:p-4 font-sans">
       <div className="w-full max-w-md">
         {/* Logo */}
-        <div className="mb-8 text-center space-y-4">
-          <div className="mx-auto flex h-32 w-32 items-center justify-center rounded-[2rem] bg-transparent overflow-hidden group hover:scale-110 transition-transform duration-500">
+        <div className="mb-6 sm:mb-8 text-center space-y-3 sm:space-y-4">
+          <div className="mx-auto flex h-24 w-24 sm:h-32 sm:w-32 items-center justify-center rounded-[2rem] bg-transparent overflow-hidden group hover:scale-105 transition-transform duration-500">
             <img 
                src={logoSrc} 
                onError={() => setLogoError(true)}
@@ -75,17 +75,17 @@ export default function Login() {
             />
           </div>
           <div>
-            <h1 className="text-4xl font-black text-foreground uppercase tracking-tighter leading-none">{storeName}</h1>
-            <p className="mt-3 text-[10px] font-black text-primary uppercase tracking-[0.3em] opacity-70">Admin System</p>
+            <h1 className="text-3xl sm:text-4xl font-black text-foreground uppercase tracking-tighter leading-none">{storeName}</h1>
+            <p className="mt-2 sm:mt-3 text-[10px] font-black text-primary uppercase tracking-[0.3em] opacity-70">Admin System</p>
           </div>
         </div>
 
         {/* Form Card */}
-        <div className="rounded-[2.5rem] border-2 border-pink-100 bg-white p-8 md:p-10 shadow-2xl shadow-pink-100/30 animate-fade-in relative overflow-hidden">
-          <div className="absolute top-0 right-0 p-8 opacity-5 text-4xl select-none">🍩</div>
+        <div className="rounded-3xl sm:rounded-[2.5rem] border-2 border-pink-100 bg-white p-6 sm:p-8 md:p-10 shadow-xl shadow-pink-100/30 animate-fade-in relative overflow-hidden">
+          <div className="absolute top-0 right-0 p-6 sm:p-8 opacity-5 text-4xl select-none">🍩</div>
           
-          <div className="mb-8">
-            <h2 className="text-2xl font-black text-[#5d4037] uppercase tracking-tight">
+          <div className="mb-6 sm:mb-8">
+            <h2 className="text-xl sm:text-2xl font-black text-[#5d4037] uppercase tracking-tight">
               {isLogin ? 'Selamat Datang' : 'Bergabunglah'}
             </h2>
             <p className="text-xs font-bold text-[#ec4899] uppercase tracking-widest mt-1 opacity-60">

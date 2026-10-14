@@ -56,11 +56,14 @@ const menuItems = [
   { icon: "⚙️", label: 'Pengaturan', path: '/settings' },
 ];
 
+import { X } from 'lucide-react';
+
 interface SidebarProps {
   onClose?: () => void;
+  isMobile?: boolean;
 }
 
-export function Sidebar({ onClose }: SidebarProps) {
+export function Sidebar({ onClose, isMobile }: SidebarProps) {
   const [collapsed, setCollapsed] = useState(false);
   const [logoError, setLogoError] = useState(false);
   const { signOut } = useAuth();
@@ -69,18 +72,20 @@ export function Sidebar({ onClose }: SidebarProps) {
   
   const logoSrc = logoError ? "/wudkopi-logo.png" : (config?.logo_url || "/wudkopi-logo.png");
 
+  const isActuallyCollapsed = isMobile ? false : collapsed;
+
   return (
     <aside 
       className={cn(
-        "relative flex flex-col bg-card border-r border-border transition-all duration-300 ease-in-out",
-        collapsed ? "w-20" : "w-64"
+        "relative flex flex-col bg-card border-r border-border transition-all duration-300 ease-in-out h-full",
+        isMobile ? "w-full" : isActuallyCollapsed ? "w-20" : "w-64"
       )}
     >
       {/* Header */}
-      <div className="flex h-16 items-center justify-between px-4">
-        {!collapsed && (
-          <div className="flex items-center gap-3">
-            <div className="h-9 w-9 md:h-10 md:w-10 rounded-xl border border-border bg-muted flex items-center justify-center font-black text-primary shadow-sm overflow-hidden">
+      <div className="flex h-16 items-center justify-between px-4 border-b border-border/40">
+        {!isActuallyCollapsed && (
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="h-9 w-9 md:h-10 md:w-10 rounded-xl border border-border bg-muted flex items-center justify-center font-black text-primary shadow-sm overflow-hidden shrink-0">
               <img 
                 src={logoSrc} 
                 className="h-full w-full object-cover" 
@@ -90,7 +95,7 @@ export function Sidebar({ onClose }: SidebarProps) {
             <span className="text-xl font-bold text-gradient truncate max-w-[140px]">{storeName}</span>
           </div>
         )}
-        {collapsed && (
+        {isActuallyCollapsed && (
           <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-card border border-border overflow-hidden pos-shadow">
             <img 
               src={logoSrc} 
@@ -100,15 +105,29 @@ export function Sidebar({ onClose }: SidebarProps) {
             />
           </div>
         )}
+
+        {/* Close Button on Mobile Drawer */}
+        {isMobile && onClose && (
+          <button
+            onClick={onClose}
+            className="flex h-9 w-9 items-center justify-center rounded-xl bg-secondary text-foreground hover:bg-muted transition-colors"
+            aria-label="Tutup Menu"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        )}
       </div>
 
-      {/* Toggle Button */}
-      <button
-        onClick={() => setCollapsed(!collapsed)}
-        className="absolute -right-3 top-20 flex h-6 w-6 items-center justify-center rounded-full border border-border bg-card text-foreground shadow-sm hover:bg-accent transition-colors"
-      >
-        {collapsed ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
-      </button>
+      {/* Toggle Button (Desktop only) */}
+      {!isMobile && (
+        <button
+          onClick={() => setCollapsed(!collapsed)}
+          className="absolute -right-3 top-20 hidden md:flex h-6 w-6 items-center justify-center rounded-full border border-border bg-card text-foreground shadow-sm hover:bg-accent transition-colors z-20"
+          aria-label={collapsed ? "Perluas menu" : "Ciutkan menu"}
+        >
+          {collapsed ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
+        </button>
+      )}
 
       {/* Menu Items */}
       <nav className="flex-1 space-y-1 overflow-y-auto px-2 py-4">

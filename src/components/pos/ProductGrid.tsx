@@ -59,20 +59,20 @@ export function ProductGrid() {
   }
 
   return (
-    <div className="flex h-full flex-col p-4 lg:p-6">
+    <div className="flex h-full flex-col p-3 sm:p-4 lg:p-6">
       {/* Search */}
-      <div className="relative mb-4">
+      <div className="relative mb-3 sm:mb-4">
         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <Input
           placeholder="Cari produk..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="pl-10 h-11 bg-secondary border-border rounded-xl text-foreground placeholder:text-muted-foreground"
+          className="pl-10 h-10 sm:h-11 bg-secondary border-border rounded-xl text-foreground placeholder:text-muted-foreground text-xs sm:text-sm"
         />
       </div>
 
       {/* Categories */}
-      <div className="mb-4">
+      <div className="mb-3 sm:mb-4">
         <CategoryFilter
           categories={categories}
           selectedCategory={selectedCategory}
@@ -81,13 +81,13 @@ export function ProductGrid() {
       </div>
 
       {/* Products Grid */}
-      <div className="flex-1 overflow-y-auto">
+      <div className="flex-1 overflow-y-auto pb-28 lg:pb-6 -mx-1 px-1">
         {filteredProducts.length === 0 ? (
-          <div className="flex h-full items-center justify-center text-muted-foreground">
+          <div className="flex h-full items-center justify-center text-muted-foreground py-16">
             <p>{isLoading ? 'Memuat produk...' : 'Tidak ada produk ditemukan'}</p>
           </div>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-3">
             {filteredProducts.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}

@@ -98,13 +98,13 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="max-w-5xl mx-auto space-y-8 animate-fade-in pb-12">
-      <div className="flex items-center justify-between">
+    <div className="max-w-5xl mx-auto space-y-6 sm:space-y-8 animate-fade-in pb-12">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-black text-[#5d4037] uppercase tracking-tight">Pengaturan Sistem</h1>
+          <h1 className="text-2xl sm:text-3xl font-black text-[#5d4037] uppercase tracking-tight">Pengaturan Sistem</h1>
           <p className="text-[#ec4899] mt-1 font-bold text-xs uppercase tracking-widest">Konfigurasi teknis, preferensi tampilan struk, dan metode pembayaran.</p>
         </div>
-        <Button onClick={handleSave} className="bg-[#ec4899] hover:bg-[#db2777] text-white font-bold rounded-xl shadow-lg shadow-pink-100 h-11 px-8" disabled={mutation.isPending}>
+        <Button onClick={handleSave} className="bg-[#ec4899] hover:bg-[#db2777] text-white font-bold rounded-xl shadow-lg shadow-pink-100 h-11 px-6 w-full sm:w-auto" disabled={mutation.isPending}>
           {mutation.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
           Simpan Konfigurasi
         </Button>

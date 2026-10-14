@@ -121,10 +121,10 @@ export default function UserManagement() {
 
   return (
     <div className="space-y-6 animate-fade-in">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-foreground">Kelola Pengguna</h1>
-          <p className="text-muted-foreground mt-1">Atur hak akses karyawan dan administrator sistem.</p>
+          <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Kelola Pengguna</h1>
+          <p className="text-muted-foreground mt-1 text-xs sm:text-sm">Atur hak akses karyawan dan administrator sistem.</p>
         </div>
         <Dialog open={isAddOpen} onOpenChange={(open) => {
           if (!open) {
@@ -133,11 +133,11 @@ export default function UserManagement() {
           }
         }}>
           <DialogTrigger asChild>
-            <Button className="gradient-primary text-primary-foreground font-semibold rounded-xl pos-shadow">
+            <Button className="gradient-primary text-primary-foreground font-semibold rounded-xl pos-shadow w-full sm:w-auto h-11">
               <UserPlus className="mr-2 h-4 w-4" /> Tambah Karyawan
             </Button>
           </DialogTrigger>
-          <DialogContent className="sm:max-w-[425px] bg-card border-border">
+          <DialogContent className="w-[95vw] sm:max-w-[425px] max-h-[90vh] overflow-y-auto bg-card border-border rounded-2xl">
             <DialogHeader>
               <DialogTitle>Daftarkan Pengguna Baru</DialogTitle>
             </DialogHeader>

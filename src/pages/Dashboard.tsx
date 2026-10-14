@@ -304,15 +304,15 @@ export default function Dashboard() {
           </div>
 
           {/* Charts Grid */}
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-7">
-            <Card className="col-span-4 border-border bg-card/40 backdrop-blur-md rounded-3xl overflow-hidden shadow-sm">
+          <div className="grid gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-7">
+            <Card className="col-span-1 md:col-span-2 lg:col-span-4 border-border bg-card/40 backdrop-blur-md rounded-3xl overflow-hidden shadow-sm">
               <CardHeader className="bg-primary/5 border-b border-border/50 card-padding py-4">
                 <CardTitle className="text-xs font-black uppercase tracking-widest text-muted-foreground">Tren Penjualan</CardTitle>
               </CardHeader>
               <CardContent className="h-[250px] md:h-[380px] pt-6 md:pt-10 px-2 md:px-6">
                 {filteredData.chartData.length > 0 ? (
                     <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart data={filteredData.chartData}>
+                    <AreaChart data={filteredData.chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                         <defs>
                         <linearGradient id="colorSales" x1="0" y1="0" x2="0" y2="1">
                             <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.2}/>
@@ -362,7 +362,7 @@ export default function Dashboard() {
               </CardContent>
             </Card>
 
-            <Card className="col-span-3 border-border bg-card/40 backdrop-blur-md rounded-3xl overflow-hidden shadow-sm">
+            <Card className="col-span-1 md:col-span-2 lg:col-span-3 border-border bg-card/40 backdrop-blur-md rounded-3xl overflow-hidden shadow-sm">
               <CardHeader className="bg-secondary/30 border-b border-border/50 card-padding py-4">
                 <CardTitle className="text-xs font-black uppercase tracking-widest text-muted-foreground flex items-center justify-between">
                   Aktivitas Terakhir

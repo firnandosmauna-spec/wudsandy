@@ -299,14 +299,14 @@ export default function ProfitLoss() {
         </div>
       </div>
 
-      <div className="grid gap-6 md:grid-cols-3">
+      <div className="grid gap-4 sm:gap-6 grid-cols-1 sm:grid-cols-2 md:grid-cols-3">
         <Card className="rounded-3xl border-border bg-card shadow-sm group">
           <CardHeader className="pb-2">
              <CardTitle className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Pendapatan Bersih</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-black text-foreground group-hover:text-primary transition-colors">Rp {totalSales.toLocaleString('id-ID')}</div>
-            <div className="mt-4 flex items-center text-[10px] font-black text-emerald-500 uppercase tracking-widest bg-emerald-500/5 px-2 py-1 rounded-lg w-fit"><TrendingUp className="mr-1 h-3 w-3" /> Total Sales</div>
+            <div className="text-2xl sm:text-3xl font-black text-foreground group-hover:text-primary transition-colors">Rp {totalSales.toLocaleString('id-ID')}</div>
+            <div className="mt-3 sm:mt-4 flex items-center text-[10px] font-black text-emerald-500 uppercase tracking-widest bg-emerald-500/5 px-2 py-1 rounded-lg w-fit"><TrendingUp className="mr-1 h-3 w-3" /> Total Sales</div>
           </CardContent>
         </Card>
         <Card className="rounded-3xl border-border bg-card shadow-sm group">
@@ -314,25 +314,25 @@ export default function ProfitLoss() {
              <CardTitle className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Total Pengeluaran</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-black text-rose-500">Rp {totalPurchases.toLocaleString('id-ID')}</div>
-            <div className="mt-4 flex items-center text-[10px] font-black text-rose-500 uppercase tracking-widest bg-rose-500/5 px-2 py-1 rounded-lg w-fit"><TrendingDown className="mr-1 h-3 w-3" /> Total Belanja</div>
+            <div className="text-2xl sm:text-3xl font-black text-rose-500">Rp {totalPurchases.toLocaleString('id-ID')}</div>
+            <div className="mt-3 sm:mt-4 flex items-center text-[10px] font-black text-rose-500 uppercase tracking-widest bg-rose-500/5 px-2 py-1 rounded-lg w-fit"><TrendingDown className="mr-1 h-3 w-3" /> Total Belanja</div>
           </CardContent>
         </Card>
-        <Card className="rounded-3xl border-border gradient-primary shadow-xl pos-shadow">
+        <Card className="rounded-3xl border-border gradient-primary shadow-xl pos-shadow sm:col-span-2 md:col-span-1">
           <CardHeader className="pb-2">
              <CardTitle className="text-[10px] font-black text-primary-foreground/80 uppercase tracking-widest">Estimasi Dividen / Profit</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-black text-primary-foreground">Rp {grossProfit.toLocaleString('id-ID')}</div>
-            <div className="mt-4 flex items-center text-[10px] font-black text-primary-foreground/90 uppercase tracking-widest bg-white/20 px-2 py-1 rounded-lg w-fit"><PieChartIcon className="mr-1 h-3 w-3" /> Rekap Periode</div>
+            <div className="text-2xl sm:text-3xl font-black text-primary-foreground">Rp {grossProfit.toLocaleString('id-ID')}</div>
+            <div className="mt-3 sm:mt-4 flex items-center text-[10px] font-black text-primary-foreground/90 uppercase tracking-widest bg-white/20 px-2 py-1 rounded-lg w-fit"><PieChartIcon className="mr-1 h-3 w-3" /> Rekap Periode</div>
           </CardContent>
         </Card>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Card className="border-border bg-card shadow-sm rounded-3xl p-6 h-[400px]">
+      <div className="grid gap-4 sm:gap-6 grid-cols-1 lg:grid-cols-2">
+        <Card className="border-border bg-card shadow-sm rounded-3xl p-3.5 sm:p-6 h-[300px] sm:h-[400px]">
              <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={chartData}>
+              <BarChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
                 <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 10, fontWeight: 'bold' }} />
                 <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fontWeight: 'bold' }} />
@@ -343,10 +343,10 @@ export default function ProfitLoss() {
               </BarChart>
             </ResponsiveContainer>
         </Card>
-        <Card className="border-border bg-card shadow-sm rounded-3xl p-6 h-[400px] flex items-center justify-center relative">
+        <Card className="border-border bg-card shadow-sm rounded-3xl p-3.5 sm:p-6 h-[300px] sm:h-[400px] flex items-center justify-center relative">
              <ResponsiveContainer width="100%" height="100%">
               <PieChart>
-                <Pie data={pieData} cx="50%" cy="50%" innerRadius={80} outerRadius={110} paddingAngle={8} dataKey="value">
+                <Pie data={pieData} cx="50%" cy="50%" innerRadius={70} outerRadius={100} paddingAngle={8} dataKey="value">
                   {pieData.map((entry, index) => <Cell key={`cell-${index}`} fill={entry.color} stroke="none" />)}
                 </Pie>
                 <Tooltip contentStyle={{ borderRadius: '20px', border: '1px solid hsl(var(--border))' }} />
@@ -354,7 +354,7 @@ export default function ProfitLoss() {
             </ResponsiveContainer>
              <div className="absolute flex flex-col items-center pointer-events-none">
                 <p className="text-[10px] text-muted-foreground uppercase font-black tracking-widest">Margin</p>
-                <p className="text-3xl font-black">{totalSales > 0 ? ((grossProfit / totalSales) * 100).toFixed(1) : 0}%</p>
+                <p className="text-2xl sm:text-3xl font-black">{totalSales > 0 ? ((grossProfit / totalSales) * 100).toFixed(1) : 0}%</p>
             </div>
         </Card>
       </div>

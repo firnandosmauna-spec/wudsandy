@@ -447,7 +447,7 @@ export default function StoreManagement() {
               <div className="flex justify-end p-2">
                 <Button 
                    onClick={() => configMutation.mutate(storeConfig)} 
-                   className="bg-[#ec4899] hover:bg-[#db2777] text-white font-black rounded-2xl shadow-lg shadow-pink-100 h-14 px-10 gap-3"
+                   className="w-full sm:w-auto bg-[#ec4899] hover:bg-[#db2777] text-white font-black rounded-2xl shadow-lg shadow-pink-100 h-14 px-10 gap-3"
                    disabled={configMutation.isPending}
                 >
                   {configMutation.isPending ? <Loader2 className="h-5 w-5 animate-spin" /> : <Save className="h-5 w-5" />}
@@ -460,7 +460,7 @@ export default function StoreManagement() {
 
         {/* Tab 2: Daftar Cabang/Outlet */}
         <TabsContent value="branches" className="mt-8">
-          <div className="flex justify-between items-center mb-6">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
             <h2 className="text-xl font-bold flex items-center gap-2"><Building2 className="h-5 w-5" /> Daftar Outlet Terdaftar</h2>
             <Dialog open={isAddOpen || !!editingBranch} onOpenChange={(open) => {
               if (!open) {
@@ -470,11 +470,11 @@ export default function StoreManagement() {
               }
             }}>
               <DialogTrigger asChild>
-                <Button onClick={() => setIsAddOpen(true)} className="bg-[#ec4899] hover:bg-[#db2777] text-white font-semibold rounded-2xl shadow-lg shadow-pink-100">
+                <Button onClick={() => setIsAddOpen(true)} className="w-full sm:w-auto bg-[#ec4899] hover:bg-[#db2777] text-white font-semibold rounded-2xl shadow-lg shadow-pink-100">
                   <Plus className="mr-2 h-4 w-4" /> Tambah Cabang
                 </Button>
               </DialogTrigger>
-              <DialogContent className="sm:max-w-[425px] bg-white border-pink-100">
+              <DialogContent className="w-[95vw] sm:max-w-[425px] max-h-[90vh] overflow-y-auto bg-white border-pink-100">
                 <DialogHeader>
                   <DialogTitle className="text-[#5d4037] font-black uppercase tracking-tight">
                     {editingBranch ? 'Edit Cabang' : 'Tambah Cabang Baru'}
@@ -513,7 +513,7 @@ export default function StoreManagement() {
                 </div>
             ) : branches.map((branch: any) => (
               <div key={branch.id} className="relative bg-white border border-pink-100 p-6 rounded-3xl shadow-sm hover:shadow-lg transition-all group overflow-hidden">
-                <div className="absolute top-0 right-0 p-4 opacity-0 group-hover:opacity-100 transition-opacity">
+                <div className="absolute top-0 right-0 p-4 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
                    <div className="flex gap-2">
                      <Button variant="secondary" size="icon" className="h-8 w-8 rounded-lg" onClick={() => {
                         setEditingBranch(branch);

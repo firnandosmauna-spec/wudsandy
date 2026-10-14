@@ -144,46 +144,46 @@ export default function ShiftHistory() {
       </div>
 
       {/* Summary Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <div className="bg-card border border-border p-5 rounded-2xl shadow-sm hover:border-primary/50 transition-colors">
-          <p className="text-xs font-bold text-muted-foreground uppercase mb-2 flex items-center gap-2">
-            <TrendingUp className="h-3 w-3 text-primary" /> Total Penjualan
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+        <div className="bg-card border border-border p-3.5 sm:p-5 rounded-2xl shadow-sm hover:border-primary/50 transition-colors">
+          <p className="text-[10px] sm:text-xs font-bold text-muted-foreground uppercase mb-1 sm:mb-2 flex items-center gap-1.5 sm:gap-2 truncate">
+            <TrendingUp className="h-3 w-3 text-primary shrink-0" /> Total Penjualan
           </p>
-          <h3 className="text-2xl font-black text-foreground">
+          <h3 className="text-lg sm:text-2xl font-black text-foreground truncate">
             Rp {totalSales.toLocaleString('id-ID')}
           </h3>
-          <p className="text-[10px] text-muted-foreground mt-1">Dari {filteredShifts?.length || 0} sesi terfilter</p>
+          <p className="text-[9px] sm:text-[10px] text-muted-foreground mt-1 truncate">{filteredShifts?.length || 0} sesi terfilter</p>
         </div>
-        <div className="bg-card border border-border p-5 rounded-2xl shadow-sm">
-          <p className="text-xs font-bold text-muted-foreground uppercase mb-2 flex items-center gap-2">
-             <DollarSign className="h-3 w-3 text-blue-500" /> Saldo Aktual (Tercatat)
+        <div className="bg-card border border-border p-3.5 sm:p-5 rounded-2xl shadow-sm">
+          <p className="text-[10px] sm:text-xs font-bold text-muted-foreground uppercase mb-1 sm:mb-2 flex items-center gap-1.5 sm:gap-2 truncate">
+             <DollarSign className="h-3 w-3 text-blue-500 shrink-0" /> Saldo Aktual
           </p>
-          <h3 className="text-2xl font-black text-blue-500">
+          <h3 className="text-lg sm:text-2xl font-black text-blue-500 truncate">
             Rp {totalActual.toLocaleString('id-ID')}
           </h3>
-          <p className="text-[10px] text-muted-foreground mt-1 text-blue-400">Total uang tunai yang dilaporkan</p>
+          <p className="text-[9px] sm:text-[10px] text-muted-foreground mt-1 text-blue-400 truncate">Uang dilaporkan</p>
         </div>
-        <div className="bg-card border border-border p-5 rounded-2xl shadow-sm">
-          <p className="text-xs font-bold text-muted-foreground uppercase mb-2 flex items-center gap-2">
-             <AlertCircle className="h-3 w-3 text-amber-500" /> Selisih Kumulatif
+        <div className="bg-card border border-border p-3.5 sm:p-5 rounded-2xl shadow-sm">
+          <p className="text-[10px] sm:text-xs font-bold text-muted-foreground uppercase mb-1 sm:mb-2 flex items-center gap-1.5 sm:gap-2 truncate">
+             <AlertCircle className="h-3 w-3 text-amber-500 shrink-0" /> Selisih
           </p>
           <h3 className={cn(
-            "text-2xl font-black",
+            "text-lg sm:text-2xl font-black truncate",
             totalDiff < 0 ? "text-destructive" : totalDiff > 0 ? "text-emerald-500" : "text-foreground"
           )}>
             {totalDiff > 0 ? '+' : ''}{totalDiff.toLocaleString('id-ID')}
           </h3>
-          <p className="text-[10px] text-muted-foreground mt-1">Perbandingan Aktual vs Sistem</p>
+          <p className="text-[9px] sm:text-[10px] text-muted-foreground mt-1 truncate">Aktual vs Sistem</p>
         </div>
-        <div className="bg-card border border-border p-5 rounded-2xl shadow-sm flex flex-col justify-center items-center text-center">
-            <div className="flex -space-x-2 mb-2">
+        <div className="bg-card border border-border p-3.5 sm:p-5 rounded-2xl shadow-sm flex flex-col justify-center items-center text-center">
+            <div className="flex -space-x-2 mb-1 sm:mb-2">
                 {[1,2,3].map(i => (
-                    <div key={i} className="h-8 w-8 rounded-full border-2 border-card bg-secondary flex items-center justify-center font-bold text-[10px]">
+                    <div key={i} className="h-7 w-7 sm:h-8 sm:w-8 rounded-full border-2 border-card bg-secondary flex items-center justify-center font-bold text-[10px]">
                         {filteredShifts?.filter(s => s.status === 'open').length || 0}
                     </div>
                 ))}
             </div>
-            <p className="text-xs font-bold uppercase text-emerald-500">Sesi Aktif</p>
+            <p className="text-[10px] sm:text-xs font-bold uppercase text-emerald-500">Sesi Aktif</p>
         </div>
       </div>
 
@@ -230,9 +230,9 @@ export default function ShiftHistory() {
       </div>
 
       {/* Shifts Table */}
-      <div className="bg-card border border-border rounded-2xl overflow-hidden shadow-sm">
-        <Table>
-          <TableHeader className="bg-muted/50">
+      <div className="responsive-table-container">
+        <Table className="min-w-[650px]">
+          <TableHeader className="bg-muted/50 table-header-glass">
             <TableRow className="border-border">
               <TableHead className="font-bold text-xs uppercase text-muted-foreground">Waktu</TableHead>
               <TableHead className="font-bold text-xs uppercase text-muted-foreground">Kasir</TableHead>

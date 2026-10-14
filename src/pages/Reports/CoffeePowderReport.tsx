@@ -512,8 +512,8 @@ export default function CoffeePowderReport() {
       </div>
 
       <div className="responsive-table-container">
-          <Table>
-              <TableHeader className="bg-muted/50 border-b border-border">
+          <Table className="min-w-[700px]">
+              <TableHeader className="bg-muted/50 border-b border-border table-header-glass">
                   <TableRow>
                       <TableHead className="py-5 px-6 font-black uppercase text-[10px] tracking-widest text-muted-foreground">Waktu Penjualan</TableHead>
                       <TableHead className="font-black uppercase text-[10px] tracking-widest text-muted-foreground">Produk Bubuk Kopi</TableHead>

@@ -115,10 +115,10 @@ export default function Categories() {
 
   return (
     <div className="space-y-6 animate-fade-in">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-foreground">Kelola Kategori</h1>
-          <p className="text-muted-foreground mt-1">Atur kategori produk untuk memudahkan pencarian di POS.</p>
+          <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Kelola Kategori</h1>
+          <p className="text-muted-foreground mt-1 text-xs sm:text-sm">Atur kategori produk untuk memudahkan pencarian di POS.</p>
         </div>
         <Dialog open={isAddOpen || !!editingCategory} onOpenChange={(open) => {
           if (!open) {
@@ -128,11 +128,11 @@ export default function Categories() {
           }
         }}>
           <DialogTrigger asChild>
-            <Button onClick={() => setIsAddOpen(true)} className="gradient-primary text-primary-foreground font-semibold rounded-xl pos-shadow">
+            <Button onClick={() => setIsAddOpen(true)} className="gradient-primary text-primary-foreground font-semibold rounded-xl pos-shadow w-full sm:w-auto h-11">
               <Plus className="mr-2 h-4 w-4" /> Tambah Kategori
             </Button>
           </DialogTrigger>
-          <DialogContent className="sm:max-w-[425px] bg-card border-border">
+          <DialogContent className="w-[95vw] sm:max-w-[425px] max-h-[90vh] overflow-y-auto bg-card border-border rounded-2xl">
             <DialogHeader>
               <DialogTitle>{editingCategory ? 'Edit Kategori' : 'Tambah Kategori Baru'}</DialogTitle>
             </DialogHeader>
@@ -180,9 +180,9 @@ export default function Categories() {
       </div>
 
       {/* Table */}
-      <div className="bg-card border border-border rounded-2xl overflow-hidden shadow-sm">
-        <Table>
-          <TableHeader className="bg-muted/50">
+      <div className="responsive-table-container">
+        <Table className="min-w-[500px]">
+          <TableHeader className="bg-muted/50 table-header-glass">
             <TableRow>
               <TableHead className="w-[100px]">No.</TableHead>
               <TableHead>Nama Kategori</TableHead>

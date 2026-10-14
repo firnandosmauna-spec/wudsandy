@@ -1,8 +1,9 @@
 import { ReactNode } from 'react';
 import { Sidebar } from './Sidebar';
+import { BottomNav } from './BottomNav';
 import { useAuth } from '@/hooks/useAuth';
 import { Navigate } from 'react-router-dom';
-import { Loader2, Menu, User } from 'lucide-react';
+import { Loader2, Menu } from 'lucide-react';
 import { useState } from 'react';
 import {
   Sheet,
@@ -45,33 +46,33 @@ export default function MainLayout({ children }: MainLayoutProps) {
       </div>
 
       {/* Main Content Area */}
-      <div className="flex flex-1 flex-col overflow-hidden">
+      <div className="flex flex-1 flex-col overflow-hidden relative">
         {/* Header */}
-        <header className="flex h-16 items-center justify-between border-b border-border bg-card/80 px-4 md:px-8 backdrop-blur-md sticky top-0 z-30">
-          <div className="flex items-center gap-3">
+        <header className="flex h-16 items-center justify-between border-b border-border bg-card/80 px-3 sm:px-4 md:px-8 backdrop-blur-md sticky top-0 z-30">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             {/* Mobile Menu Trigger */}
             <Sheet open={isMobileOpen} onOpenChange={setIsMobileOpen}>
               <SheetTrigger asChild>
-                <Button variant="ghost" size="icon" className="md:hidden h-10 w-10 rounded-xl hover:bg-accent transition-colors">
-                  <Menu className="h-6 w-6 text-foreground" />
+                <Button variant="ghost" size="icon" className="md:hidden h-9 w-9 sm:h-10 sm:w-10 rounded-xl hover:bg-accent transition-colors shrink-0" aria-label="Buka Menu">
+                  <Menu className="h-5 w-5 sm:h-6 sm:w-6 text-foreground" />
                 </Button>
               </SheetTrigger>
-              <SheetContent side="left" className="p-0 w-64 bg-card border-r border-border">
-                <Sidebar onClose={() => setIsMobileOpen(false)} />
+              <SheetContent side="left" className="p-0 w-72 max-w-[85vw] bg-card border-r border-border">
+                <Sidebar onClose={() => setIsMobileOpen(false)} isMobile />
               </SheetContent>
             </Sheet>
 
-            <h2 className="text-lg md:text-2xl font-black text-foreground uppercase tracking-tight truncate max-w-[120px] md:max-w-none">
+            <h2 className="text-base sm:text-lg md:text-2xl font-black text-foreground uppercase tracking-tight truncate max-w-[140px] sm:max-w-xs md:max-w-none">
               {storeName}
             </h2>
           </div>
           
-          <div className="flex items-center gap-3 md:gap-4">
+          <div className="flex items-center gap-2.5 sm:gap-3 md:gap-4 shrink-0">
             <div className="hidden sm:block text-right">
               <p className="text-xs md:text-sm font-black text-foreground truncate max-w-[120px] md:max-w-none">{user.email?.split('@')[0]}</p>
               <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest leading-none">Petugas</p>
             </div>
-            <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-card border border-border overflow-hidden pos-shadow">
+            <div className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl bg-card border border-border overflow-hidden pos-shadow shrink-0">
               <img 
                 src={logoSrc} 
                 alt={storeName} 
@@ -83,12 +84,16 @@ export default function MainLayout({ children }: MainLayoutProps) {
         </header>
 
         {/* Content */}
-        <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-10 bg-background/50">
+        <main className="flex-1 overflow-y-auto p-3 sm:p-4 md:p-6 lg:p-10 pb-24 md:pb-6 lg:pb-10 bg-background/50">
           <div className="mx-auto max-w-[1600px]">
             {children}
           </div>
         </main>
+
+        {/* Mobile Bottom Navigation */}
+        <BottomNav onOpenMenu={() => setIsMobileOpen(true)} />
       </div>
     </div>
   );
 }
+
