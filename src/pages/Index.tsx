@@ -1,11 +1,9 @@
-import { useAuth } from '@/hooks/useAuth';
+import { useAuth, getDefaultRouteForRole } from '@/hooks/useAuth';
 import { Navigate } from 'react-router-dom';
-import { CartProvider } from '@/hooks/useCart';
-import POS from './POS';
 import { Loader2 } from 'lucide-react';
 
 export default function Index() {
-  const { user, loading } = useAuth();
+  const { user, profile, loading } = useAuth();
 
   if (loading) {
     return (
@@ -19,5 +17,6 @@ export default function Index() {
     return <Navigate to="/login" replace />;
   }
 
-  return <Navigate to="/dashboard" replace />;
+  const role = profile?.role || user.user_metadata?.role;
+  return <Navigate to={getDefaultRouteForRole(role)} replace />;
 }

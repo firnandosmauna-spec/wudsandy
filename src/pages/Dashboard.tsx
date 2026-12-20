@@ -198,17 +198,14 @@ export default function Dashboard() {
   const isLoading = isLoadingTransactions || isLoadingCustomers || isLoadingProducts;
 
   return (
-    <div className="space-y-8 animate-fade-in pb-10">
+    <div className="w-full space-y-4 animate-fade-in pb-8">
       {/* Header & Date Filter */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div className="space-y-1">
-          <h1 className="text-2xl md:text-3xl font-black tracking-tighter text-foreground uppercase italic leading-none">Dashboard</h1>
-          <p className="text-muted-foreground text-[10px] md:text-xs font-bold uppercase tracking-widest opacity-70">Perform Real-time {storeName}</p>
-        </div>
+      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+        <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">Dashboard</h1>
 
-        <div className="bg-card p-3 rounded-2xl border border-border shadow-sm w-full xl:w-auto">
-          <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-            <div className="flex flex-wrap items-center gap-1.5 bg-muted/30 p-1 rounded-xl border border-border/50">
+        <div className="bg-card p-1.5 rounded-xl border border-border w-full xl:w-auto">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+            <div className="flex flex-wrap items-center gap-1 bg-muted/40 p-1 rounded-lg">
               {[
                 { id: 'today', label: 'Hari Ini' },
                 { id: 'yesterday', label: 'Kemarin' },
@@ -221,8 +218,8 @@ export default function Dashboard() {
                   size="sm"
                   onClick={() => handlePresetChange(p.id)}
                   className={cn(
-                    "rounded-lg h-8 font-bold px-3 transition-all text-[10px] sm:text-xs",
-                    rangePreset === p.id ? "gradient-primary text-white shadow-md" : "hover:bg-accent text-muted-foreground"
+                    "rounded-md h-7 font-semibold px-2.5 text-xs",
+                    rangePreset === p.id ? "bg-zinc-900 text-white hover:bg-black" : "hover:bg-accent text-muted-foreground"
                   )}
                 >
                   {p.label}
@@ -230,14 +227,12 @@ export default function Dashboard() {
               ))}
             </div>
 
-            <div className="hidden sm:block h-8 w-px bg-border mx-1" />
-
-            <div className="grid grid-cols-2 gap-2 bg-muted/30 p-1 rounded-xl border border-border/50 flex-1 sm:flex-none">
-              <div className="flex items-center gap-2 px-2 py-1 bg-background/50 rounded-lg">
-                <Label className="text-[9px] font-black uppercase text-muted-foreground whitespace-nowrap">Dari</Label>
+            <div className="grid grid-cols-2 gap-1.5 bg-muted/40 p-1 rounded-lg flex-1 sm:flex-none">
+              <div className="flex items-center gap-1.5 px-2 py-0.5 bg-background rounded-md">
+                <Label className="text-[10px] font-semibold text-muted-foreground">Dari</Label>
                 <Input 
                   type="date" 
-                  className="h-7 w-full bg-transparent border-none font-bold text-[10px] sm:text-xs p-0 focus-visible:ring-0" 
+                  className="h-6 w-full bg-transparent border-none font-semibold text-xs p-0 focus-visible:ring-0" 
                   value={dateRange?.from ? format(dateRange.from, 'yyyy-MM-dd') : ''}
                   onChange={(e) => {
                     let newDate = undefined;
@@ -250,11 +245,11 @@ export default function Dashboard() {
                   }}
                 />
               </div>
-              <div className="flex items-center gap-2 px-2 py-1 bg-background/50 rounded-lg">
-                <Label className="text-[9px] font-black uppercase text-muted-foreground whitespace-nowrap">Sampai</Label>
+              <div className="flex items-center gap-1.5 px-2 py-0.5 bg-background rounded-md">
+                <Label className="text-[10px] font-semibold text-muted-foreground">Sampai</Label>
                 <Input 
                   type="date" 
-                  className="h-7 w-full bg-transparent border-none font-bold text-[10px] sm:text-xs p-0 focus-visible:ring-0" 
+                  className="h-6 w-full bg-transparent border-none font-semibold text-xs p-0 focus-visible:ring-0" 
                   value={dateRange?.to ? format(dateRange.to, 'yyyy-MM-dd') : ''}
                   onChange={(e) => {
                     let newDate = undefined;
@@ -273,49 +268,41 @@ export default function Dashboard() {
       </div>
 
       {isLoading ? (
-        <div className="flex h-[400px] items-center justify-center">
-            <div className="flex flex-col items-center gap-4">
-                <Loader2 className="h-10 w-10 animate-spin text-primary" />
-                <p className="text-muted-foreground font-medium animate-pulse">Menghitung statistik...</p>
-            </div>
+        <div className="flex h-[320px] items-center justify-center">
+          <Loader2 className="h-7 w-7 animate-spin text-primary" />
         </div>
       ) : (
         <>
           {/* Stats Grid */}
-          <div className="card-grid-responsive">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             {filteredData.stats.map((stat, index) => (
-              <Card key={index} className="border-border bg-card/40 backdrop-blur-md rounded-3xl overflow-hidden group hover:border-primary/30 transition-all shadow-sm card-padding">
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-0 mb-4">
-                  <CardTitle className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">
-                    {stat.title}
-                  </CardTitle>
-                  <div className={cn("p-2 rounded-2xl transition-transform group-hover:scale-110 duration-300", stat.bg)}>
-                    <stat.icon className={cn("h-4 w-4 md:h-5 md:w-5", stat.color)} />
+              <Card key={index} className="border-border bg-card rounded-xl p-4 shadow-none">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <p className="text-[11px] font-medium text-muted-foreground">{stat.title}</p>
+                    <p className="text-xl sm:text-2xl font-bold text-foreground tracking-tight mt-1">{stat.value}</p>
                   </div>
-                </CardHeader>
-                <CardContent className="p-0">
-                  <div className="text-2xl md:text-3xl font-black text-foreground tracking-tighter">{stat.value}</div>
-                  <div className="flex items-center mt-2 text-[10px] uppercase font-bold tracking-widest text-muted-foreground/40">
-                    <Activity className="h-3 w-3 mr-1.5" /> Live
+                  <div className="h-9 w-9 rounded-lg bg-muted flex items-center justify-center shrink-0 text-foreground">
+                    <stat.icon className="h-4 w-4" />
                   </div>
-                </CardContent>
+                </div>
               </Card>
             ))}
           </div>
 
           {/* Charts Grid */}
-          <div className="grid gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-7">
-            <Card className="col-span-1 md:col-span-2 lg:col-span-4 border-border bg-card/40 backdrop-blur-md rounded-3xl overflow-hidden shadow-sm">
-              <CardHeader className="bg-primary/5 border-b border-border/50 card-padding py-4">
-                <CardTitle className="text-xs font-black uppercase tracking-widest text-muted-foreground">Tren Penjualan</CardTitle>
+          <div className="grid gap-4 grid-cols-1 lg:grid-cols-7">
+            <Card className="lg:col-span-4 border-border bg-card rounded-xl overflow-hidden shadow-none">
+              <CardHeader className="border-b border-border px-5 py-3.5">
+                <CardTitle className="text-xs font-bold uppercase tracking-wider text-foreground">Tren Penjualan</CardTitle>
               </CardHeader>
-              <CardContent className="h-[250px] md:h-[380px] pt-6 md:pt-10 px-2 md:px-6">
+              <CardContent className="h-[260px] md:h-[340px] pt-5 px-2 md:px-5">
                 {filteredData.chartData.length > 0 ? (
                     <ResponsiveContainer width="100%" height="100%">
                     <AreaChart data={filteredData.chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                         <defs>
                         <linearGradient id="colorSales" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.2}/>
+                            <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.18}/>
                             <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0}/>
                         </linearGradient>
                         </defs>
@@ -324,21 +311,20 @@ export default function Dashboard() {
                         dataKey="name" 
                         axisLine={false}
                         tickLine={false}
-                        tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11, fontWeight: 600 }}
-                        dy={10}
+                        tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11, fontWeight: 500 }}
+                        dy={8}
                         />
                         <YAxis 
                         axisLine={false}
                         tickLine={false}
-                        tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11, fontWeight: 600 }}
+                        tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11, fontWeight: 500 }}
                         tickFormatter={(val) => `Rp ${val >= 1000000 ? (val/1000000).toFixed(1)+'jt' : val.toLocaleString('id-ID')}`}
                         />
                         <Tooltip 
                         contentStyle={{ 
                             backgroundColor: 'hsl(var(--card))', 
                             borderColor: 'hsl(var(--border))',
-                            borderRadius: '16px',
-                            boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1)',
+                            borderRadius: '10px',
                             fontSize: '12px'
                         }} 
                         formatter={(val: number) => [`Rp ${val.toLocaleString('id-ID')}`, 'Penjualan']}
@@ -349,42 +335,38 @@ export default function Dashboard() {
                         stroke="hsl(var(--primary))" 
                         fillOpacity={1} 
                         fill="url(#colorSales)" 
-                        strokeWidth={3}
-                        animationDuration={1500}
+                        strokeWidth={2}
                         />
                     </AreaChart>
                     </ResponsiveContainer>
                 ) : (
-                    <div className="flex h-full items-center justify-center text-muted-foreground italic">
-                        Tidak ada data transaksi di rentang tanggal ini.
+                    <div className="flex h-full items-center justify-center text-muted-foreground text-xs">
+                        Tidak ada data transaksi.
                     </div>
                 )}
               </CardContent>
             </Card>
 
-            <Card className="col-span-1 md:col-span-2 lg:col-span-3 border-border bg-card/40 backdrop-blur-md rounded-3xl overflow-hidden shadow-sm">
-              <CardHeader className="bg-secondary/30 border-b border-border/50 card-padding py-4">
-                <CardTitle className="text-xs font-black uppercase tracking-widest text-muted-foreground flex items-center justify-between">
-                  Aktivitas Terakhir
-                  <Activity className="h-4 w-4 text-primary" />
-                </CardTitle>
+            <Card className="lg:col-span-3 border-border bg-card rounded-xl overflow-hidden shadow-none flex flex-col">
+              <CardHeader className="border-b border-border px-5 py-3.5">
+                <CardTitle className="text-xs font-bold uppercase tracking-wider text-foreground">Aktivitas Terakhir</CardTitle>
               </CardHeader>
-              <CardContent className="card-padding py-4">
-                <div className="space-y-5">
+              <CardContent className="p-4 flex-1 flex flex-col justify-between">
+                <div className="space-y-3">
                   {filteredData.recent.length === 0 ? (
-                    <div className="text-center py-10 text-muted-foreground italic text-sm">Belum ada transaksi tercatat.</div>
+                    <div className="text-center py-10 text-muted-foreground text-xs">Belum ada transaksi.</div>
                   ) : filteredData.recent.map((t) => (
-                    <div key={t.id} className="flex items-center gap-4 group">
-                      <div className="h-11 w-11 rounded-2xl bg-secondary flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform duration-200">
-                        <ShoppingCart className="h-5 w-5 text-primary" />
+                    <div key={t.id} className="flex items-center gap-3 py-1.5 border-b border-border/50 last:border-none">
+                      <div className="h-8 w-8 rounded-lg bg-muted flex items-center justify-center shrink-0">
+                        <ShoppingCart className="h-4 w-4 text-foreground" />
                       </div>
-                      <div className="flex-1 space-y-1 overflow-hidden">
-                        <p className="text-sm font-bold text-foreground truncate">INV-{t.id.slice(0, 8).toUpperCase()}</p>
-                        <p className="text-[10px] text-muted-foreground">
+                      <div className="flex-1 min-w-0">
+                        <p className="text-xs font-bold text-foreground truncate">INV-{t.id.slice(0, 8).toUpperCase()}</p>
+                        <p className="text-[11px] text-muted-foreground">
                           {format(parseISO(t.created_at), 'HH:mm • dd MMM yyyy', { locale: id })}
                         </p>
                       </div>
-                      <div className="text-sm font-black text-emerald-500">
+                      <div className="text-xs font-bold text-emerald-600">
                         +Rp {(t.adjustedTotal || 0).toLocaleString('id-ID')}
                       </div>
                     </div>
@@ -392,11 +374,12 @@ export default function Dashboard() {
                 </div>
                 
                 <Button 
-                  variant="ghost" 
-                  className="w-full mt-6 rounded-xl text-xs font-bold uppercase tracking-widest text-primary hover:bg-primary/10"
+                  variant="outline" 
+                  size="sm"
+                  className="w-full mt-4 rounded-lg text-xs font-semibold"
                   onClick={() => navigate('/transactions')}
                 >
-                    Lihat Semua Transaksi
+                  Semua Transaksi
                 </Button>
               </CardContent>
             </Card>

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useAuth } from '@/hooks/useAuth';
+import { useAuth, getDefaultRouteForRole } from '@/hooks/useAuth';
 import { useStoreConfig } from '@/hooks/useStoreConfig';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -14,7 +14,7 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [logoError, setLogoError] = useState(false);
-  const { signIn, signUp, signOut } = useAuth();
+  const { user, signIn, signUp, signOut } = useAuth();
   const { data: config } = useStoreConfig();
   const navigate = useNavigate();
 
@@ -22,8 +22,10 @@ export default function Login() {
   const logoSrc = logoError ? "/wudkopi-logo.png" : (config?.logo_url || "/wudkopi-logo.png");
 
   useEffect(() => {
-    // Clear existing session/cookies when landing on login page
-    signOut();
+    // Hanya bersihkan sesi jika sebelumnya memang ada user yang login
+    if (user) {
+      signOut();
+    }
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -32,21 +34,17 @@ export default function Login() {
 
     try {
       if (isLogin) {
-        const { data, error } = await signIn(email, password);
+        const { data, error, profile } = await signIn(email.trim(), password);
         if (error) {
           toast.error('Login gagal', { description: error.message });
         } else {
           toast.success('Selamat Datang!', { description: 'Berhasil masuk ke sistem.' });
-          
-          // Check role and redirect
-          if (data?.user?.user_metadata?.role === 'web_admin') {
-            navigate('/landing-admin');
-          } else {
-            navigate('/home');
-          }
+
+          const role = profile?.role || data?.user?.user_metadata?.role;
+          navigate(getDefaultRouteForRole(role), { replace: true });
         }
       } else {
-        const { error } = await signUp(email, password);
+        const { error } = await signUp(email.trim(), password);
         if (error) {
           toast.error('Registrasi gagal', { description: error.message });
         } else {

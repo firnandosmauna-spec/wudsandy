@@ -114,136 +114,128 @@ export default function Categories() {
   );
 
   return (
-    <div className="space-y-6 animate-fade-in">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Kelola Kategori</h1>
-          <p className="text-muted-foreground mt-1 text-xs sm:text-sm">Atur kategori produk untuk memudahkan pencarian di POS.</p>
-        </div>
-        <Dialog open={isAddOpen || !!editingCategory} onOpenChange={(open) => {
-          if (!open) {
-            setIsAddOpen(false);
-            setEditingCategory(null);
-            setName('');
-          }
-        }}>
-          <DialogTrigger asChild>
-            <Button onClick={() => setIsAddOpen(true)} className="gradient-primary text-primary-foreground font-semibold rounded-xl pos-shadow w-full sm:w-auto h-11">
-              <Plus className="mr-2 h-4 w-4" /> Tambah Kategori
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="w-[95vw] sm:max-w-[425px] max-h-[90vh] overflow-y-auto bg-card border-border rounded-2xl">
-            <DialogHeader>
-              <DialogTitle>{editingCategory ? 'Edit Kategori' : 'Tambah Kategori Baru'}</DialogTitle>
-            </DialogHeader>
-            <form onSubmit={handleSubmit} className="space-y-4 pt-4">
-              <div className="space-y-2">
-                <Label htmlFor="name">Nama Kategori</Label>
-                <Input
-                  id="name"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Contoh: Makanan, Minuman, Snak"
-                  required
-                  className="bg-secondary border-border rounded-xl h-11"
-                />
-              </div>
-              <DialogFooter>
-                <Button 
-                  type="submit" 
-                  className="w-full gradient-primary"
-                  disabled={createMutation.isPending || updateMutation.isPending}
-                >
-                  {(createMutation.isPending || updateMutation.isPending) ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
-                    editingCategory ? 'Simpan Perubahan' : 'Tambah Kategori'
-                  )}
-                </Button>
-              </DialogFooter>
-            </form>
-          </DialogContent>
-        </Dialog>
-      </div>
-
-      {/* Filters */}
-      <div className="flex items-center gap-4 bg-card p-4 rounded-2xl border border-border">
-        <div className="relative flex-1 max-w-sm">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input 
-            placeholder="Cari kategori..." 
-            className="pl-10 bg-background border-border rounded-xl"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
+    <div className="space-y-4 pb-8">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <h1 className="text-xl md:text-2xl font-bold tracking-tight text-foreground">Kelola Kategori</h1>
+        <div className="flex items-center gap-2">
+          <div className="relative flex-1 sm:w-[220px]">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              aria-label="Cari kategori"
+              className="pl-9 bg-card border-border rounded-xl h-9 text-xs"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </div>
+          <Dialog open={isAddOpen || !!editingCategory} onOpenChange={(open) => {
+            if (!open) {
+              setIsAddOpen(false);
+              setEditingCategory(null);
+              setName('');
+            }
+          }}>
+            <DialogTrigger asChild>
+              <Button size="sm" onClick={() => setIsAddOpen(true)} className="bg-zinc-900 hover:bg-zinc-800 text-white font-medium text-xs rounded-lg h-9 px-3.5 shrink-0">
+                <Plus className="mr-1.5 h-3.5 w-3.5" /> Tambah
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="w-[95vw] sm:max-w-[400px] bg-card border-border rounded-2xl p-0 overflow-hidden">
+              <DialogHeader className="bg-zinc-900 text-white px-5 py-3.5 border-b border-zinc-800">
+                <DialogTitle className="text-base font-bold text-white">{editingCategory ? 'Edit Kategori' : 'Tambah Kategori'}</DialogTitle>
+              </DialogHeader>
+              <form onSubmit={handleSubmit} className="space-y-3.5 p-4">
+                <div className="space-y-1.5">
+                  <Label htmlFor="name" className="text-xs font-medium">Nama Kategori</Label>
+                  <Input
+                    id="name"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    required
+                    className="border-border rounded-xl h-10 text-sm"
+                  />
+                </div>
+                <DialogFooter className="pt-2">
+                  <Button
+                    type="submit"
+                    className="w-full bg-zinc-900 hover:bg-zinc-800 text-white rounded-xl h-10 text-xs font-medium"
+                    disabled={createMutation.isPending || updateMutation.isPending}
+                  >
+                    {(createMutation.isPending || updateMutation.isPending) ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      'Simpan'
+                    )}
+                  </Button>
+                </DialogFooter>
+              </form>
+            </DialogContent>
+          </Dialog>
         </div>
       </div>
 
       {/* Table */}
-      <div className="responsive-table-container">
+      <div className="responsive-table-container rounded-xl border border-border bg-card overflow-hidden">
         <Table className="min-w-[500px]">
-          <TableHeader className="bg-muted/50 table-header-glass">
+          <TableHeader className="bg-muted/40">
             <TableRow>
-              <TableHead className="w-[100px]">No.</TableHead>
-              <TableHead>Nama Kategori</TableHead>
-              <TableHead>Dibuat Pada</TableHead>
-              <TableHead className="text-right">Aksi</TableHead>
+              <TableHead className="w-[70px] text-xs font-medium">No.</TableHead>
+              <TableHead className="text-xs font-medium">Nama Kategori</TableHead>
+              <TableHead className="text-xs font-medium">Dibuat</TableHead>
+              <TableHead className="text-right text-xs font-medium">Aksi</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {isLoading ? (
               <TableRow>
                 <TableCell colSpan={4} className="h-24 text-center">
-                  <Loader2 className="h-6 w-6 animate-spin mx-auto text-primary" />
+                  <Loader2 className="h-5 w-5 animate-spin mx-auto text-muted-foreground" />
                 </TableCell>
               </TableRow>
             ) : filteredCategories?.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={4} className="h-24 text-center text-muted-foreground">
-                  Tidak ada kategori ditemukan.
+                <TableCell colSpan={4} className="h-24 text-center text-xs text-muted-foreground">
+                  Tidak ada kategori.
                 </TableCell>
               </TableRow>
             ) : (
               filteredCategories?.map((cat, index) => (
                 <TableRow key={cat.id} className="hover:bg-muted/30 transition-colors">
-                  <TableCell className="font-medium text-muted-foreground">{index + 1}</TableCell>
-                  <TableCell className="font-semibold text-foreground">
-                    <div className="flex items-center gap-3">
-                      <div className="h-8 w-8 rounded-lg bg-primary/10 flex items-center justify-center">
-                        <Tags className="h-4 w-4 text-primary" />
-                      </div>
+                  <TableCell className="text-xs font-medium text-muted-foreground tabular-nums py-2.5">{index + 1}</TableCell>
+                  <TableCell className="text-xs font-semibold text-foreground py-2.5">
+                    <div className="flex items-center gap-2.5">
+                      <Tags className="h-3.5 w-3.5 text-muted-foreground" />
                       {cat.name}
                     </div>
                   </TableCell>
-                  <TableCell className="text-muted-foreground">
+                  <TableCell className="text-xs text-muted-foreground py-2.5">
                     {new Date(cat.created_at).toLocaleDateString('id-ID', {
-                      day: 'numeric', month: 'long', year: 'numeric'
+                      day: 'numeric', month: 'short', year: 'numeric'
                     })}
                   </TableCell>
-                  <TableCell className="text-right">
-                    <div className="flex justify-end gap-2">
+                  <TableCell className="text-right py-2.5">
+                    <div className="flex justify-end gap-1">
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="rounded-xl hover:bg-emerald-500/10 hover:text-emerald-500"
+                        className="h-8 w-8 rounded-lg text-muted-foreground hover:text-foreground"
                         onClick={() => {
                           setEditingCategory(cat);
                           setName(cat.name);
                         }}
                       >
-                        <Edit2 className="h-4 w-4" />
+                        <Edit2 className="h-3.5 w-3.5" />
                       </Button>
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="rounded-xl hover:bg-destructive/10 hover:text-destructive"
+                        className="h-8 w-8 rounded-lg text-muted-foreground hover:text-red-600"
                         onClick={() => {
-                          if (confirm('Apakah Anda yakin ingin menghapus kategori ini?')) {
+                          if (confirm('Hapus kategori ini?')) {
                             deleteMutation.mutate(cat.id);
                           }
                         }}
                       >
-                        <Trash2 className="h-4 w-4" />
+                        <Trash2 className="h-3.5 w-3.5" />
                       </Button>
                     </div>
                   </TableCell>

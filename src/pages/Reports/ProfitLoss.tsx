@@ -217,157 +217,149 @@ export default function ProfitLoss() {
   }
 
   return (
-    <div className="space-y-8 animate-fade-in pb-10">
-      <div className="flex flex-col xl:flex-row xl:items-start justify-between gap-6">
-        <div className="space-y-4">
-          <div>
-            <h1 className="text-3xl font-bold text-foreground font-black uppercase tracking-tighter">Laporan Laba Rugi</h1>
-            <p className="text-muted-foreground mt-1 text-sm">Analisa performa keuangan dan keuntungan bisnis Anda.</p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <Button variant="outline" className="rounded-xl border-border bg-card font-black h-10 text-xs shadow-sm hover:border-primary/50" onClick={() => setIsPreviewOpen(true)}>
-              <Eye className="mr-2 h-3.5 w-3.5" /> Preview
+    <div className="space-y-4 pb-8">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-xl md:text-2xl font-bold tracking-tight text-foreground">Laporan Laba Rugi</h1>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <Button variant="outline" size="sm" className="rounded-lg border-border bg-card font-medium h-9 px-3 text-xs" onClick={() => setIsPreviewOpen(true)}>
+              <Eye className="mr-1.5 h-3.5 w-3.5" /> Preview
             </Button>
-            <Button variant="outline" className="rounded-xl border-border bg-card font-black h-10 text-xs shadow-sm hover:border-primary/50" onClick={handleExportExcel}>
-              <TableIcon className="mr-2 h-3.5 w-3.5" /> Export Excel
+            <Button variant="outline" size="sm" className="rounded-lg border-border bg-card font-medium h-9 px-3 text-xs" onClick={handleExportExcel}>
+              <TableIcon className="mr-1.5 h-3.5 w-3.5" /> Excel
             </Button>
-            <Button 
+            <Button
               variant="outline"
-              className="rounded-xl border-red-200 bg-red-50/50 text-red-600 hover:bg-red-50 hover:text-red-700 font-black h-10 text-xs shadow-sm"
+              size="sm"
+              className="rounded-lg border-border bg-card font-medium h-9 px-3 text-xs"
               onClick={() => handlePrint()}
             >
-              <FileText className="mr-2 h-3.5 w-3.5" /> Export PDF
+              <FileText className="mr-1.5 h-3.5 w-3.5" /> PDF
             </Button>
           </div>
         </div>
 
-        <div className="bg-card p-3 rounded-2xl border border-border shadow-sm w-full xl:w-auto">
-          <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-            <div className="flex flex-wrap items-center gap-1.5 bg-muted/30 p-1 rounded-xl border border-border/50">
-              {[
-                { id: 'today', label: 'Hari Ini' },
-                { id: 'yesterday', label: 'Kemarin' },
-                { id: 'last7days', label: '7 Hari' },
-                { id: 'last30days', label: '30 Hari' },
-              ].map((p) => (
-                <Button
-                  key={p.id}
-                  variant={rangePreset === p.id ? "default" : "ghost"}
-                  size="sm"
-                  onClick={() => handlePresetChange(p.id)}
-                  className={cn(
-                    "rounded-lg h-8 font-bold px-3 transition-all text-[10px] sm:text-xs",
-                    rangePreset === p.id ? "gradient-primary text-white shadow-md" : "hover:bg-accent text-muted-foreground"
-                  )}
-                >
-                  {p.label}
-                </Button>
-              ))}
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2 bg-card p-1.5 rounded-xl border border-border">
+          <div className="flex flex-wrap items-center gap-1">
+            {[
+              { id: 'today', label: 'Hari Ini' },
+              { id: 'yesterday', label: 'Kemarin' },
+              { id: 'last7days', label: '7 Hari' },
+              { id: 'last30days', label: '30 Hari' },
+            ].map((p) => (
+              <Button
+                key={p.id}
+                variant="ghost"
+                size="sm"
+                onClick={() => handlePresetChange(p.id)}
+                className={cn(
+                  "rounded-lg h-8 font-medium px-2.5 text-xs transition-colors",
+                  rangePreset === p.id ? "bg-zinc-900 text-white hover:bg-zinc-800 hover:text-white" : "text-muted-foreground hover:bg-muted"
+                )}
+              >
+                {p.label}
+              </Button>
+            ))}
+          </div>
+
+          <div className="hidden sm:block h-5 w-px bg-border" />
+
+          <div className="grid grid-cols-2 gap-1.5">
+            <div className="flex items-center gap-1.5 px-2 py-1 bg-muted/40 rounded-lg border border-border/60">
+              <Label className="text-[11px] font-medium text-muted-foreground whitespace-nowrap">Dari</Label>
+              <Input
+                type="date"
+                className="h-6 w-full bg-transparent border-none font-medium text-xs p-0 focus-visible:ring-0"
+                value={dateRange?.from ? format(dateRange.from, 'yyyy-MM-dd') : ''}
+                onChange={(e) => {
+                  const newDate = e.target.value ? new Date(e.target.value) : undefined;
+                  setDateRange(prev => ({ ...prev, from: newDate }));
+                  setRangePreset('custom');
+                }}
+              />
             </div>
-
-            <div className="hidden sm:block h-8 w-px bg-border mx-1" />
-
-            <div className="grid grid-cols-2 gap-2 bg-muted/30 p-1 rounded-xl border border-border/50 flex-1 sm:flex-none">
-              <div className="flex items-center gap-2 px-2 py-1 bg-background/50 rounded-lg">
-                <Label className="text-[9px] font-black uppercase text-muted-foreground whitespace-nowrap">Dari</Label>
-                <Input 
-                  type="date" 
-                  className="h-7 w-full bg-transparent border-none font-bold text-[10px] sm:text-xs p-0 focus-visible:ring-0" 
-                  value={dateRange?.from ? format(dateRange.from, 'yyyy-MM-dd') : ''}
-                  onChange={(e) => {
-                    const newDate = e.target.value ? new Date(e.target.value) : undefined;
-                    setDateRange(prev => ({ ...prev, from: newDate }));
-                    setRangePreset('custom');
-                  }}
-                />
-              </div>
-              <div className="flex items-center gap-2 px-2 py-1 bg-background/50 rounded-lg">
-                <Label className="text-[9px] font-black uppercase text-muted-foreground whitespace-nowrap">Sampai</Label>
-                <Input 
-                  type="date" 
-                  className="h-7 w-full bg-transparent border-none font-bold text-[10px] sm:text-xs p-0 focus-visible:ring-0" 
-                  value={dateRange?.to ? format(dateRange.to, 'yyyy-MM-dd') : ''}
-                  onChange={(e) => {
-                    const newDate = e.target.value ? new Date(e.target.value) : undefined;
-                    setDateRange(prev => ({ ...prev, to: newDate }));
-                    setRangePreset('custom');
-                  }}
-                />
-              </div>
+            <div className="flex items-center gap-1.5 px-2 py-1 bg-muted/40 rounded-lg border border-border/60">
+              <Label className="text-[11px] font-medium text-muted-foreground whitespace-nowrap">Sampai</Label>
+              <Input
+                type="date"
+                className="h-6 w-full bg-transparent border-none font-medium text-xs p-0 focus-visible:ring-0"
+                value={dateRange?.to ? format(dateRange.to, 'yyyy-MM-dd') : ''}
+                onChange={(e) => {
+                  const newDate = e.target.value ? new Date(e.target.value) : undefined;
+                  setDateRange(prev => ({ ...prev, to: newDate }));
+                  setRangePreset('custom');
+                }}
+              />
             </div>
           </div>
         </div>
       </div>
 
-      <div className="grid gap-4 sm:gap-6 grid-cols-1 sm:grid-cols-2 md:grid-cols-3">
-        <Card className="rounded-3xl border-border bg-card shadow-sm group">
-          <CardHeader className="pb-2">
-             <CardTitle className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Pendapatan Bersih</CardTitle>
+      <div className="grid gap-3 grid-cols-1 sm:grid-cols-3">
+        <Card className="rounded-xl border-border bg-card shadow-none">
+          <CardHeader className="p-4 pb-1">
+            <CardTitle className="text-xs font-medium text-muted-foreground">Pendapatan Bersih</CardTitle>
           </CardHeader>
-          <CardContent>
-            <div className="text-2xl sm:text-3xl font-black text-foreground group-hover:text-primary transition-colors">Rp {totalSales.toLocaleString('id-ID')}</div>
-            <div className="mt-3 sm:mt-4 flex items-center text-[10px] font-black text-emerald-500 uppercase tracking-widest bg-emerald-500/5 px-2 py-1 rounded-lg w-fit"><TrendingUp className="mr-1 h-3 w-3" /> Total Sales</div>
+          <CardContent className="p-4 pt-0">
+            <div className="text-xl sm:text-2xl font-bold text-foreground tabular-nums">Rp {totalSales.toLocaleString('id-ID')}</div>
           </CardContent>
         </Card>
-        <Card className="rounded-3xl border-border bg-card shadow-sm group">
-          <CardHeader className="pb-2">
-             <CardTitle className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Total Pengeluaran</CardTitle>
+        <Card className="rounded-xl border-border bg-card shadow-none">
+          <CardHeader className="p-4 pb-1">
+            <CardTitle className="text-xs font-medium text-muted-foreground">Total Pengeluaran</CardTitle>
           </CardHeader>
-          <CardContent>
-            <div className="text-2xl sm:text-3xl font-black text-rose-500">Rp {totalPurchases.toLocaleString('id-ID')}</div>
-            <div className="mt-3 sm:mt-4 flex items-center text-[10px] font-black text-rose-500 uppercase tracking-widest bg-rose-500/5 px-2 py-1 rounded-lg w-fit"><TrendingDown className="mr-1 h-3 w-3" /> Total Belanja</div>
+          <CardContent className="p-4 pt-0">
+            <div className="text-xl sm:text-2xl font-bold text-rose-600 tabular-nums">Rp {totalPurchases.toLocaleString('id-ID')}</div>
           </CardContent>
         </Card>
-        <Card className="rounded-3xl border-border gradient-primary shadow-xl pos-shadow sm:col-span-2 md:col-span-1">
-          <CardHeader className="pb-2">
-             <CardTitle className="text-[10px] font-black text-primary-foreground/80 uppercase tracking-widest">Estimasi Dividen / Profit</CardTitle>
+        <Card className="rounded-xl border-zinc-800 bg-zinc-900 text-white shadow-none">
+          <CardHeader className="p-4 pb-1">
+            <CardTitle className="text-xs font-medium text-zinc-400">Estimasi Profit</CardTitle>
           </CardHeader>
-          <CardContent>
-            <div className="text-2xl sm:text-3xl font-black text-primary-foreground">Rp {grossProfit.toLocaleString('id-ID')}</div>
-            <div className="mt-3 sm:mt-4 flex items-center text-[10px] font-black text-primary-foreground/90 uppercase tracking-widest bg-white/20 px-2 py-1 rounded-lg w-fit"><PieChartIcon className="mr-1 h-3 w-3" /> Rekap Periode</div>
+          <CardContent className="p-4 pt-0">
+            <div className="text-xl sm:text-2xl font-bold tabular-nums">Rp {grossProfit.toLocaleString('id-ID')}</div>
           </CardContent>
         </Card>
       </div>
 
-      <div className="grid gap-4 sm:gap-6 grid-cols-1 lg:grid-cols-2">
-        <Card className="border-border bg-card shadow-sm rounded-3xl p-3.5 sm:p-6 h-[300px] sm:h-[400px]">
-             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
-                <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 10, fontWeight: 'bold' }} />
-                <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fontWeight: 'bold' }} />
-                <Tooltip contentStyle={{ borderRadius: '20px', border: '1px solid hsl(var(--border))' }} />
-                <Legend iconType="circle" wrapperStyle={{ paddingTop: '20px', fontWeight: 'bold', fontSize: '10px' }} />
-                <Bar dataKey="Penjualan" fill="hsl(var(--primary))" radius={[5, 5, 0, 0]} />
-                <Bar dataKey="Pembelian" fill="hsl(var(--destructive))" radius={[5, 5, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
+      <div className="grid gap-3 grid-cols-1 lg:grid-cols-2">
+        <Card className="border-border bg-card shadow-none rounded-xl p-4 h-[280px] sm:h-[340px]">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
+              <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 11 }} />
+              <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 11 }} />
+              <Tooltip contentStyle={{ borderRadius: '12px', border: '1px solid hsl(var(--border))' }} />
+              <Legend iconType="circle" wrapperStyle={{ paddingTop: '12px', fontSize: '11px' }} />
+              <Bar dataKey="Penjualan" fill="#18181b" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="Pembelian" fill="#e11d48" radius={[4, 4, 0, 0]} />
+            </BarChart>
+          </ResponsiveContainer>
         </Card>
-        <Card className="border-border bg-card shadow-sm rounded-3xl p-3.5 sm:p-6 h-[300px] sm:h-[400px] flex items-center justify-center relative">
-             <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie data={pieData} cx="50%" cy="50%" innerRadius={70} outerRadius={100} paddingAngle={8} dataKey="value">
-                  {pieData.map((entry, index) => <Cell key={`cell-${index}`} fill={entry.color} stroke="none" />)}
-                </Pie>
-                <Tooltip contentStyle={{ borderRadius: '20px', border: '1px solid hsl(var(--border))' }} />
-              </PieChart>
-            </ResponsiveContainer>
-             <div className="absolute flex flex-col items-center pointer-events-none">
-                <p className="text-[10px] text-muted-foreground uppercase font-black tracking-widest">Margin</p>
-                <p className="text-2xl sm:text-3xl font-black">{totalSales > 0 ? ((grossProfit / totalSales) * 100).toFixed(1) : 0}%</p>
-            </div>
+        <Card className="border-border bg-card shadow-none rounded-xl p-4 h-[280px] sm:h-[340px] flex items-center justify-center relative">
+          <ResponsiveContainer width="100%" height="100%">
+            <PieChart>
+              <Pie data={pieData} cx="50%" cy="50%" innerRadius={65} outerRadius={95} paddingAngle={6} dataKey="value">
+                {pieData.map((entry, index) => <Cell key={`cell-${index}`} fill={entry.color} stroke="none" />)}
+              </Pie>
+              <Tooltip contentStyle={{ borderRadius: '12px', border: '1px solid hsl(var(--border))' }} />
+            </PieChart>
+          </ResponsiveContainer>
+          <div className="absolute flex flex-col items-center pointer-events-none">
+            <p className="text-[11px] text-muted-foreground font-medium">Margin</p>
+            <p className="text-2xl font-bold tabular-nums">{totalSales > 0 ? ((grossProfit / totalSales) * 100).toFixed(1) : 0}%</p>
+          </div>
         </Card>
       </div>
-
 
       {/* Report Preview Dialog */}
       <Dialog open={isPreviewOpen} onOpenChange={setIsPreviewOpen}>
-        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto sm:rounded-3xl border-border bg-card p-0">
-          <DialogHeader className="p-6 bg-primary/5 border-b border-border/50 sticky top-0 z-10 backdrop-blur-md">
-            <DialogTitle className="flex justify-between items-center text-foreground">
-              <span className="flex items-center gap-2 font-black uppercase text-sm tracking-widest"><Eye className="h-5 w-5 text-primary" /> Pratinjau Laporan Laba Rugi</span>
-              <Button onClick={() => handlePrint()} className="gradient-primary text-white rounded-xl h-10 px-6 font-black shadow-lg">
-                <Printer className="mr-2 h-4 w-4" /> CETAK LAPORAN
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto sm:rounded-2xl border-border bg-card p-0">
+          <DialogHeader className="px-5 py-3.5 bg-zinc-900 text-white border-b border-zinc-800 sticky top-0 z-10">
+            <DialogTitle className="flex justify-between items-center pr-6">
+              <span className="flex items-center gap-2 font-bold text-sm"><Eye className="h-4 w-4 text-zinc-400" /> Pratinjau Laporan Laba Rugi</span>
+              <Button onClick={() => handlePrint()} size="sm" className="bg-white text-zinc-900 hover:bg-zinc-200 rounded-lg h-8 px-4 text-xs font-semibold">
+                <Printer className="mr-1.5 h-3.5 w-3.5" /> Cetak
               </Button>
             </DialogTitle>
           </DialogHeader>

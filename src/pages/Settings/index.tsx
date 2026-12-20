@@ -149,7 +149,7 @@ export default function SettingsPage() {
               </CardTitle>
               <CardDescription className="text-muted-foreground">Pilih metode yang tersedia di halaman kasir.</CardDescription>
             </CardHeader>
-            <CardContent className="pt-6 grid grid-cols-2 gap-4">
+            <CardContent className="pt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="flex items-center justify-between p-3 rounded-xl bg-muted/20 border border-border">
                  <Label className="text-xs text-foreground font-bold">QRIS</Label>
                  <Switch checked={formData.enable_qris} onCheckedChange={() => handleToggle('enable_qris')} className="data-[state=checked]:bg-[#10b981]" />
@@ -219,7 +219,7 @@ export default function SettingsPage() {
               {formData.transaction_id_mode !== 'manual' && (
                 <div className="space-y-2 animate-in fade-in slide-in-from-top-2">
                   <Label className="text-foreground font-bold text-[10px] uppercase tracking-widest">Awalan (Prefix) ID</Label>
-                  <div className="flex gap-2">
+                  <div className="flex flex-col sm:flex-row gap-2">
                     <input 
                       type="text"
                       placeholder="Contoh: TRX, INV, WUD"

@@ -316,119 +316,105 @@ export default function ShiftHistory() {
 
       {/* Shift Detail Dialog */}
       <Dialog open={!!selectedShift} onOpenChange={(open) => !open && setSelectedShift(null)}>
-        <DialogContent className="sm:max-w-[650px] bg-card border-border p-0 overflow-hidden rounded-3xl">
-          <div className="bg-primary/5 p-6 border-b border-border">
+        <DialogContent className="w-[95vw] sm:max-w-[540px] max-h-[88vh] overflow-y-auto bg-card border-border p-0 rounded-2xl">
+          <div className="bg-zinc-900 px-5 py-3.5 text-white border-b border-zinc-800">
             <DialogHeader>
-                <div className="flex items-center gap-3">
-                    <div className="h-12 w-12 rounded-2xl bg-primary/10 flex items-center justify-center">
-                        <History className="h-6 w-6 text-primary" />
-                    </div>
-                    <div>
-                        <DialogTitle className="text-xl font-black">Detail Sesi Kasir</DialogTitle>
-                        <p className="text-xs text-muted-foreground font-mono">ID: {selectedShift?.id}</p>
-                    </div>
+              <div className="flex items-center justify-between gap-3 pr-6">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <History className="h-4 w-4 text-zinc-400 shrink-0" />
+                  <DialogTitle className="text-base font-bold tracking-tight text-white">Detail Sesi Kasir</DialogTitle>
                 </div>
+                <span className="text-[11px] font-mono text-zinc-400 truncate">#{selectedShift?.id?.substring(0, 8)}</span>
+              </div>
             </DialogHeader>
           </div>
-          
+
           {selectedShift && (
-            <div className="p-6 space-y-6">
-              <div className="grid grid-cols-2 gap-4">
-                 <div className="p-4 rounded-2xl bg-secondary/50 border border-border space-y-1">
-                    <p className="text-[10px] font-bold text-muted-foreground uppercase flex items-center gap-1.5"><Calendar className="h-3 w-3" /> Waktu Buka</p>
-                    <p className="font-bold text-sm">{format(new Date(selectedShift.opening_time), 'PPpp', { locale: id })}</p>
-                 </div>
-                 <div className="p-4 rounded-2xl bg-secondary/50 border border-border space-y-1">
-                    <p className="text-[10px] font-bold text-muted-foreground uppercase flex items-center gap-1.5"><Clock className="h-3 w-3" /> Waktu Tutup</p>
-                    <p className="font-bold text-sm">{selectedShift.closing_time ? format(new Date(selectedShift.closing_time), 'PPpp', { locale: id }) : 'Masih Terbuka'}</p>
-                 </div>
+            <div className="p-4 space-y-3.5">
+              <div className="grid grid-cols-2 gap-2.5">
+                <div className="px-3 py-2.5 rounded-xl bg-muted/40 border border-border">
+                  <p className="text-[11px] font-medium text-muted-foreground flex items-center gap-1.5">
+                    <Calendar className="h-3 w-3" /> Buka
+                  </p>
+                  <p className="font-semibold text-xs mt-0.5">{format(new Date(selectedShift.opening_time), 'dd MMM yyyy, HH:mm', { locale: id })}</p>
+                </div>
+                <div className="px-3 py-2.5 rounded-xl bg-muted/40 border border-border">
+                  <p className="text-[11px] font-medium text-muted-foreground flex items-center gap-1.5">
+                    <Clock className="h-3 w-3" /> Tutup
+                  </p>
+                  <p className="font-semibold text-xs mt-0.5">
+                    {selectedShift.closing_time ? format(new Date(selectedShift.closing_time), 'dd MMM yyyy, HH:mm', { locale: id }) : 'Aktif'}
+                  </p>
+                </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
-                 <div className="p-5 rounded-2xl gradient-primary text-primary-foreground space-y-2">
-                    <p className="text-[10px] font-black uppercase opacity-80 letter-spacing-wide">Total Omzet</p>
-                    <h4 className="text-2xl font-black italic">Rp {Number(selectedShift.total_sales || 0).toLocaleString('id-ID')}</h4>
-                    <div className="flex items-center gap-2 opacity-60 text-[10px] font-bold">
-                        <ShoppingCart className="h-3 w-3" /> Berdasarkan transaksi sistem
-                    </div>
-                 </div>
-                 <div className="p-5 rounded-2xl bg-card border-2 border-primary/20 space-y-2">
-                    <p className="text-[10px] font-black uppercase text-muted-foreground">Modal Laci</p>
-                    <h4 className="text-2xl font-black text-foreground">Rp {Number(selectedShift.opening_balance).toLocaleString('id-ID')}</h4>
-                     <p className="text-[10px] text-muted-foreground font-medium">Uang laci awal saat buka</p>
-                 </div>
+              <div className="grid grid-cols-2 gap-2.5">
+                <div className="px-3.5 py-3 rounded-xl bg-zinc-900 text-white">
+                  <p className="text-[11px] font-medium text-zinc-400">Total Omzet</p>
+                  <p className="text-lg font-bold tracking-tight mt-0.5">Rp {Number(selectedShift.total_sales || 0).toLocaleString('id-ID')}</p>
+                </div>
+                <div className="px-3.5 py-3 rounded-xl bg-card border border-border">
+                  <p className="text-[11px] font-medium text-muted-foreground">Modal Laci</p>
+                  <p className="text-lg font-bold tracking-tight text-foreground mt-0.5">Rp {Number(selectedShift.opening_balance).toLocaleString('id-ID')}</p>
+                </div>
               </div>
 
               {selectedShift.status === 'closed' && (
-                <div className="bg-secondary/30 rounded-3xl p-6 border border-border">
-                    <div className="grid grid-cols-3 gap-6 items-center">
-                        <div className="space-y-1">
-                            <p className="text-[10px] font-black uppercase text-muted-foreground">Posisi Saldo</p>
-                            <div className="flex items-center gap-2">
-                                <span className="font-bold">Rp {Number(selectedShift.expected_balance || 0).toLocaleString('id-ID')}</span>
-                                <span className="text-[8px] text-muted-foreground">(Sistem)</span>
-                            </div>
-                        </div>
-                        <div className="flex justify-center">
-                            <ArrowRight className="h-4 w-4 text-muted-foreground" />
-                        </div>
-                        <div className="space-y-1 text-right">
-                            <p className="text-[10px] font-black uppercase text-blue-500">Saldo Aktual</p>
-                            <div className="flex items-center justify-end gap-2">
-                                <span className="text-[8px] text-muted-foreground">(Input Fisik)</span>
-                                <span className="font-black text-lg text-blue-600">Rp {Number(selectedShift.actual_balance || 0).toLocaleString('id-ID')}</span>
-                            </div>
-                        </div>
+                <div className="rounded-xl p-3.5 bg-muted/30 border border-border space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <div>
+                      <p className="text-[11px] font-medium text-muted-foreground">Saldo Sistem</p>
+                      <p className="font-semibold text-sm">Rp {Number(selectedShift.expected_balance || 0).toLocaleString('id-ID')}</p>
                     </div>
-                    
-                    <div className="mt-6 pt-4 border-t border-border flex justify-between items-center">
-                        <p className={cn(
-                            "text-xs font-black uppercase",
-                            selectedShift.difference < 0 ? "text-destructive" : "text-emerald-500"
-                        )}>
-                            Selisih: {selectedShift.difference > 0 ? 'Surplus' : selectedShift.difference < 0 ? 'Minus' : 'Sesuai'}
-                        </p>
-                        <p className={cn(
-                            "text-xl font-black",
-                            selectedShift.difference < 0 ? "text-destructive" : "text-emerald-500"
-                        )}>
-                            {selectedShift.difference > 0 ? '+' : ''}{Number(selectedShift.difference || 0).toLocaleString('id-ID')}
-                        </p>
+                    <ArrowRight className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+                    <div className="text-right">
+                      <p className="text-[11px] font-medium text-muted-foreground">Saldo Aktual</p>
+                      <p className="font-bold text-sm text-foreground">Rp {Number(selectedShift.actual_balance || 0).toLocaleString('id-ID')}</p>
                     </div>
+                  </div>
+
+                  <div className="pt-2 border-t border-border flex justify-between items-center">
+                    <span className={cn(
+                      "text-xs font-semibold",
+                      selectedShift.difference < 0 ? "text-destructive" : "text-emerald-600"
+                    )}>
+                      Selisih ({selectedShift.difference > 0 ? 'Surplus' : selectedShift.difference < 0 ? 'Minus' : 'Sesuai'})
+                    </span>
+                    <span className={cn(
+                      "text-sm font-bold",
+                      selectedShift.difference < 0 ? "text-destructive" : "text-emerald-600"
+                    )}>
+                      {selectedShift.difference > 0 ? '+' : ''}Rp {Number(selectedShift.difference || 0).toLocaleString('id-ID')}
+                    </span>
+                  </div>
                 </div>
               )}
 
-              <div className="space-y-4">
+              <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                    <h3 className="font-black text-sm uppercase tracking-wider flex items-center gap-2">
-                      <ShoppingCart className="h-4 w-4 text-primary" /> Rincian Transaksi
-                    </h3>
-                    <span className="text-[10px] font-bold bg-secondary px-2 py-1 rounded-lg">
-                        {shiftTransactions?.length || 0} Trx
-                    </span>
+                  <h3 className="font-semibold text-xs text-muted-foreground flex items-center gap-1.5">
+                    <ShoppingCart className="h-3.5 w-3.5" /> Rincian Transaksi
+                  </h3>
+                  <span className="text-[11px] font-medium bg-muted px-2 py-0.5 rounded-md text-muted-foreground">
+                    {shiftTransactions?.length || 0} Trx
+                  </span>
                 </div>
-                <div className="space-y-2 max-h-[200px] overflow-y-auto pr-2 custom-scrollbar">
+                <div className="space-y-1.5 max-h-[200px] overflow-y-auto pr-1 custom-scrollbar">
                   {isLoadingTransactions ? (
-                    <div className="flex justify-center py-8"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>
+                    <div className="flex justify-center py-6"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>
                   ) : shiftTransactions?.length === 0 ? (
-                    <div className="text-center py-12 border-2 border-dashed border-border rounded-3xl opacity-50">
-                        <ShoppingCart className="h-8 w-8 mx-auto mb-2" />
-                        <p className="text-xs font-bold uppercase">Kosong</p>
+                    <div className="text-center py-6 border border-dashed border-border rounded-xl text-muted-foreground">
+                      <p className="text-xs font-medium">Tidak ada transaksi</p>
                     </div>
                   ) : shiftTransactions?.map((tr: any) => (
-                    <div key={tr.id} className="flex justify-between items-center p-4 rounded-2xl bg-card border border-border/60 hover:border-primary/30 transition-all group/item">
-                      <div className="flex items-center gap-4">
-                         <div className="h-10 w-10 rounded-xl bg-secondary flex items-center justify-center font-black text-xs text-muted-foreground">
-                            {tr.payment_method === 'Tunai' ? '💸' : '💳'}
-                         </div>
-                         <div>
-                            <p className="text-[10px] font-mono text-muted-foreground">{tr.id.substring(0, 8)}</p>
-                            <p className="text-xs font-bold">{format(new Date(tr.created_at), 'HH:mm:ss')}</p>
-                         </div>
+                    <div key={tr.id} className="flex justify-between items-center px-3 py-2 rounded-xl bg-card border border-border/70">
+                      <div className="flex items-center gap-2.5">
+                        <span className="text-xs font-semibold tabular-nums">{format(new Date(tr.created_at), 'HH:mm:ss')}</span>
+                        <span className="text-[11px] font-mono text-muted-foreground">{tr.id.substring(0, 8)}</span>
                       </div>
-                      <div className="text-right">
-                        <p className="text-[10px] font-black uppercase text-primary mb-0.5">{tr.payment_method}</p>
-                        <p className="font-black text-sm">Rp {Number(tr.total_amount).toLocaleString('id-ID')}</p>
+                      <div className="flex items-center gap-2.5">
+                        <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-muted text-muted-foreground">{tr.payment_method}</span>
+                        <span className="font-semibold text-xs tabular-nums">Rp {Number(tr.total_amount).toLocaleString('id-ID')}</span>
                       </div>
                     </div>
                   ))}

@@ -26,7 +26,11 @@ import ProductManagement from "./pages/Inventory/Products";
 import CategoryManagement from "./pages/Inventory/Categories";
 import CustomerManagement from "./pages/Customers";
 import UserManagement from "./pages/Users/UserManagement";
+import EmployeeManagement from "./pages/Users/EmployeeManagement";
 import PayrollSettings from "./pages/Users/PayrollSettings";
+import AttendanceList from "./pages/Users/AttendanceList";
+import HrSettings from "./pages/Users/HrSettings";
+import EmployeePortal from "./pages/Portal/EmployeePortal";
 import StoreManagement from "./pages/Store";
 import BackupRestore from "./pages/Backup/BackupRestore";
 import Settings from "./pages/Settings";
@@ -68,7 +72,13 @@ const App = () => (
                 <Route path="/customers" element={<MainLayout><CustomerManagement /></MainLayout>} />
                 <Route path="/store" element={<MainLayout><StoreManagement /></MainLayout>} />
                 <Route path="/users" element={<MainLayout><UserManagement /></MainLayout>} />
+                <Route path="/employees" element={<MainLayout><EmployeeManagement /></MainLayout>} />
                 <Route path="/users/payroll" element={<MainLayout><PayrollSettings /></MainLayout>} />
+                <Route path="/attendance" element={<MainLayout><AttendanceList /></MainLayout>} />
+                <Route path="/hr-settings" element={<MainLayout><HrSettings /></MainLayout>} />
+                
+                {/* Portal Mandiri Karyawan */}
+                <Route path="/portal" element={<EmployeePortal />} />
                 
                  
                 {/* POS System Routes */}

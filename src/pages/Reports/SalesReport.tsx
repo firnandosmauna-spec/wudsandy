@@ -479,317 +479,284 @@ export default function SalesReport() {
   };
 
   return (
-    <div className="space-y-6 animate-fade-in pb-10">
-      <div className="flex flex-col xl:flex-row xl:items-start justify-between gap-6 mb-2">
-        <div className="space-y-4">
-          <div>
-            <h1 className="text-2xl md:text-3xl font-black tracking-tighter text-foreground uppercase italic leading-none">Laporan Penjualan</h1>
-            <p className="text-muted-foreground text-[10px] md:text-xs font-bold uppercase tracking-widest opacity-70">Pantau performa penjualan harian toko Anda.</p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <Button 
-              variant="outline" 
-              className="rounded-xl border-border bg-card shadow-sm font-bold text-xs hover:bg-accent transition-all h-10 px-3"
+    <div className="space-y-4 pb-8">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-xl md:text-2xl font-bold tracking-tight text-foreground">Laporan Penjualan</h1>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <Button
+              variant="outline"
+              size="sm"
+              className="rounded-lg border-border bg-card font-medium text-xs h-9 px-3"
               onClick={() => setIsPreviewOpen(true)}
               disabled={isLoading || filteredTransactions.length === 0}
             >
-              <Eye className="mr-2 h-3.5 w-3.5 text-primary" /> Preview
+              <Eye className="mr-1.5 h-3.5 w-3.5" /> Preview
             </Button>
-            <Button 
-              variant="outline" 
-              className="rounded-xl border-border bg-card shadow-sm font-bold text-xs hover:bg-accent transition-all h-10 px-3"
+            <Button
+              variant="outline"
+              size="sm"
+              className="rounded-lg border-border bg-card font-medium text-xs h-9 px-3"
               onClick={handleExportExcel}
               disabled={isLoading || isExporting}
             >
               {isExporting ? (
-                <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin text-emerald-500" />
+                <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
               ) : (
-                <TableIcon className="mr-2 h-3.5 w-3.5 text-emerald-500" />
+                <TableIcon className="mr-1.5 h-3.5 w-3.5" />
               )}
-              {isExporting ? 'Mengambil Data...' : 'Export Excel'}
+              {isExporting ? 'Mengambil...' : 'Excel'}
             </Button>
-            <Button 
+            <Button
               variant="outline"
-              className="rounded-xl border-red-200 bg-red-50/50 text-red-600 hover:bg-red-50 hover:text-red-700 shadow-sm font-bold text-xs transition-all h-10 px-3"
+              size="sm"
+              className="rounded-lg border-border bg-card font-medium text-xs h-9 px-3"
               onClick={() => handlePrint()}
               disabled={isLoading || filteredTransactions.length === 0}
             >
-              <FileText className="mr-2 h-3.5 w-3.5 text-red-500" /> Export PDF
+              <FileText className="mr-1.5 h-3.5 w-3.5" /> PDF
             </Button>
-            <Button 
-              className="gradient-primary text-white rounded-xl h-10 px-4 font-black shadow-sm transition-all"
+            <Button
+              size="sm"
+              className="bg-zinc-900 text-white hover:bg-zinc-800 rounded-lg h-9 px-3.5 text-xs font-medium"
               onClick={openAddDialog}
             >
-              <PlusCircle className="mr-2 h-3.5 w-3.5" /> Transaksi Baru
+              <PlusCircle className="mr-1.5 h-3.5 w-3.5" /> Tambah
             </Button>
           </div>
         </div>
 
-        <div className="bg-card p-3 rounded-2xl border border-border shadow-sm w-full xl:w-auto">
-          <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-            <div className="flex flex-wrap items-center gap-1.5 bg-muted/30 p-1 rounded-xl border border-border/50">
-              {[
-                { id: 'today', label: 'Hari Ini' },
-                { id: 'yesterday', label: 'Kemarin' },
-                { id: 'last7days', label: '7 Hari' },
-                { id: 'last30days', label: '30 Hari' },
-              ].map((p) => (
-                <Button
-                  key={p.id}
-                  variant={rangePreset === p.id ? "default" : "ghost"}
-                  size="sm"
-                  onClick={() => handlePresetChange(p.id)}
-                  className={cn(
-                    "rounded-lg h-8 font-bold px-3 transition-all text-[10px] sm:text-xs",
-                    rangePreset === p.id ? "gradient-primary text-white shadow-md" : "hover:bg-accent text-muted-foreground"
-                  )}
-                >
-                  {p.label}
-                </Button>
-              ))}
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2 bg-card p-1.5 rounded-xl border border-border">
+          <div className="flex flex-wrap items-center gap-1">
+            {[
+              { id: 'today', label: 'Hari Ini' },
+              { id: 'yesterday', label: 'Kemarin' },
+              { id: 'last7days', label: '7 Hari' },
+              { id: 'last30days', label: '30 Hari' },
+            ].map((p) => (
+              <Button
+                key={p.id}
+                variant="ghost"
+                size="sm"
+                onClick={() => handlePresetChange(p.id)}
+                className={cn(
+                  "rounded-lg h-8 font-medium px-2.5 text-xs transition-colors",
+                  rangePreset === p.id ? "bg-zinc-900 text-white hover:bg-zinc-800 hover:text-white" : "text-muted-foreground hover:bg-muted"
+                )}
+              >
+                {p.label}
+              </Button>
+            ))}
+          </div>
+
+          <div className="hidden sm:block h-5 w-px bg-border" />
+
+          <div className="grid grid-cols-2 gap-1.5">
+            <div className="flex items-center gap-1.5 px-2 py-1 bg-muted/40 rounded-lg border border-border/60">
+              <Label className="text-[11px] font-medium text-muted-foreground whitespace-nowrap">Dari</Label>
+              <Input
+                type="date"
+                className="h-6 w-full bg-transparent border-none font-medium text-xs p-0 focus-visible:ring-0"
+                value={dateRange?.from ? format(dateRange.from, 'yyyy-MM-dd') : ''}
+                onChange={(e) => {
+                  let newDate = undefined;
+                  if (e.target.value) {
+                    const [year, month, day] = e.target.value.split('-');
+                    newDate = new Date(Number(year), Number(month) - 1, Number(day));
+                  }
+                  setDateRange(prev => ({ ...prev, from: newDate }));
+                  setRangePreset('custom');
+                }}
+              />
             </div>
-
-            <div className="hidden sm:block h-8 w-px bg-border mx-1" />
-
-            <div className="grid grid-cols-2 gap-2 bg-muted/30 p-1 rounded-xl border border-border/50 flex-1 sm:flex-none">
-              <div className="flex items-center gap-2 px-2 py-1 bg-background/50 rounded-lg">
-                <Label className="text-[9px] font-black uppercase text-muted-foreground whitespace-nowrap">Dari</Label>
-                <Input 
-                  type="date" 
-                  className="h-7 w-full bg-transparent border-none font-bold text-[10px] sm:text-xs p-0 focus-visible:ring-0" 
-                  value={dateRange?.from ? format(dateRange.from, 'yyyy-MM-dd') : ''}
-                  onChange={(e) => {
-                    let newDate = undefined;
-                    if (e.target.value) {
-                      const [year, month, day] = e.target.value.split('-');
-                      newDate = new Date(Number(year), Number(month) - 1, Number(day));
-                    }
-                    setDateRange(prev => ({ ...prev, from: newDate }));
-                    setRangePreset('custom');
-                  }}
-                />
-              </div>
-              <div className="flex items-center gap-2 px-2 py-1 bg-background/50 rounded-lg">
-                <Label className="text-[9px] font-black uppercase text-muted-foreground whitespace-nowrap">Sampai</Label>
-                <Input 
-                  type="date" 
-                  className="h-7 w-full bg-transparent border-none font-bold text-[10px] sm:text-xs p-0 focus-visible:ring-0" 
-                  value={dateRange?.to ? format(dateRange.to, 'yyyy-MM-dd') : ''}
-                  onChange={(e) => {
-                    let newDate = undefined;
-                    if (e.target.value) {
-                      const [year, month, day] = e.target.value.split('-');
-                      newDate = new Date(Number(year), Number(month) - 1, Number(day));
-                    }
-                    setDateRange(prev => ({ ...prev, to: newDate }));
-                    setRangePreset('custom');
-                  }}
-                />
-              </div>
+            <div className="flex items-center gap-1.5 px-2 py-1 bg-muted/40 rounded-lg border border-border/60">
+              <Label className="text-[11px] font-medium text-muted-foreground whitespace-nowrap">Sampai</Label>
+              <Input
+                type="date"
+                className="h-6 w-full bg-transparent border-none font-medium text-xs p-0 focus-visible:ring-0"
+                value={dateRange?.to ? format(dateRange.to, 'yyyy-MM-dd') : ''}
+                onChange={(e) => {
+                  let newDate = undefined;
+                  if (e.target.value) {
+                    const [year, month, day] = e.target.value.split('-');
+                    newDate = new Date(Number(year), Number(month) - 1, Number(day));
+                  }
+                  setDateRange(prev => ({ ...prev, to: newDate }));
+                  setRangePreset('custom');
+                }}
+              />
             </div>
           </div>
         </div>
       </div>
 
       {/* Summary Stats Grid */}
-      <div className="card-grid-responsive md:grid-cols-4">
-        <div className="md:col-span-2 bg-card border border-border p-6 rounded-3xl shadow-sm flex items-center justify-between group hover:border-primary/50 transition-all card-padding">
-          <div className="flex items-center gap-4">
-            <div className="h-12 w-12 md:h-14 md:w-14 rounded-2xl bg-primary/10 flex items-center justify-center group-hover:scale-110 transition-transform">
-              <FileText className="h-6 w-6 md:h-7 md:w-7 text-primary" />
-            </div>
-            <div>
-              <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mb-0.5">Total Pendapatan</p>
-              <p className="text-2xl md:text-3xl font-black text-foreground">Rp {totalSales.toLocaleString('id-ID')}</p>
-            </div>
-          </div>
-          <div className="hidden lg:block text-right">
-            <p className="text-[10px] font-bold text-muted-foreground uppercase opacity-50">Periode Aktif</p>
-            <p className="text-[10px] font-black text-foreground max-w-[100px] leading-tight">
-              {dateRange?.from ? format(dateRange.from, "dd MMM", { locale: id }) : 'Awal'} - {dateRange?.to ? format(dateRange.to, "dd MMM", { locale: id }) : 'Sekarang'}
-            </p>
-          </div>
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="bg-zinc-900 text-white p-4 rounded-xl">
+          <p className="text-[11px] font-medium text-zinc-400">Total Pendapatan</p>
+          <p className="text-xl font-bold tabular-nums mt-0.5">Rp {totalSales.toLocaleString('id-ID')}</p>
         </div>
 
-        <div className="bg-card border border-border p-6 rounded-3xl shadow-sm flex items-center gap-4 group hover:border-emerald-500/50 transition-all card-padding">
-          <div className="h-10 w-10 md:h-12 md:w-12 rounded-2xl bg-emerald-500/10 flex items-center justify-center group-hover:scale-110 transition-transform">
-            <Banknote className="h-5 w-5 md:h-6 md:w-6 text-emerald-500" />
-          </div>
-          <div>
-            <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mb-0.5">Total Tunai</p>
-            <p className="text-xl font-black text-emerald-600">Rp {totalTunai.toLocaleString('id-ID')}</p>
-          </div>
+        <div className="bg-card border border-border p-4 rounded-xl">
+          <p className="text-[11px] font-medium text-muted-foreground">Tunai</p>
+          <p className="text-xl font-bold text-foreground tabular-nums mt-0.5">Rp {totalTunai.toLocaleString('id-ID')}</p>
         </div>
 
-        <div className="bg-card border border-border p-6 rounded-3xl shadow-sm flex items-center gap-4 group hover:border-blue-500/50 transition-all card-padding">
-          <div className="h-10 w-10 md:h-12 md:w-12 rounded-2xl bg-blue-500/10 flex items-center justify-center group-hover:scale-110 transition-transform">
-            <CreditCard className="h-5 w-5 md:h-6 md:w-6 text-blue-500" />
-          </div>
-          <div>
-            <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mb-0.5">Non-Tunai</p>
-            <p className="text-xl font-black text-blue-600">Rp {totalNonTunai.toLocaleString('id-ID')}</p>
-          </div>
+        <div className="bg-card border border-border p-4 rounded-xl">
+          <p className="text-[11px] font-medium text-muted-foreground">Non-Tunai</p>
+          <p className="text-xl font-bold text-foreground tabular-nums mt-0.5">Rp {totalNonTunai.toLocaleString('id-ID')}</p>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="flex flex-col md:flex-row gap-3 mb-2 mt-4">
+      <div className="flex flex-col md:flex-row gap-2">
         <div className="relative flex-1">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input 
-            placeholder="Cari transaksi berdasarkan ID atau metode pembayaran..." 
-            className="pl-11 bg-card border-border shadow-sm rounded-xl h-11 text-sm font-semibold"
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Input
+            aria-label="Cari transaksi"
+            className="pl-9 bg-card border-border rounded-xl h-10 text-sm"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
 
         <Select value={cashierId} onValueChange={setCashierId}>
-            <SelectTrigger className="w-full md:w-[180px] h-11 rounded-xl bg-card shadow-sm border-border font-semibold">
-                <div className="flex items-center gap-2 text-muted-foreground">
-                    <User className="h-4 w-4" />
-                    <SelectValue placeholder="Pilih Kasir" />
-                </div>
-            </SelectTrigger>
-            <SelectContent className="rounded-xl border-border bg-card">
-                <SelectItem value="all" className="font-bold">Semua Kasir</SelectItem>
-                {profiles.map(p => (
-                    <SelectItem key={p.id} value={p.id}>{p.full_name || p.email}</SelectItem>
-                ))}
-            </SelectContent>
+          <SelectTrigger className="w-full md:w-[180px] h-10 rounded-xl bg-card border-border text-xs font-medium">
+            <div className="flex items-center gap-2 text-muted-foreground">
+              <User className="h-3.5 w-3.5" />
+              <SelectValue />
+            </div>
+          </SelectTrigger>
+          <SelectContent className="rounded-xl border-border bg-card">
+            <SelectItem value="all" className="text-xs font-medium">Semua Kasir</SelectItem>
+            {profiles.map(p => (
+              <SelectItem key={p.id} value={p.id} className="text-xs">{p.full_name || p.email}</SelectItem>
+            ))}
+          </SelectContent>
         </Select>
 
         <Select value={paymentFilter} onValueChange={setPaymentFilter}>
-            <SelectTrigger className="w-full md:w-[180px] h-11 rounded-xl bg-card shadow-sm border-border font-semibold">
-                <div className="flex items-center gap-2 text-muted-foreground">
-                    <Banknote className="h-4 w-4" />
-                    <SelectValue placeholder="Metode" />
-                </div>
-            </SelectTrigger>
-            <SelectContent className="rounded-xl border-border bg-card">
-                <SelectItem value="all" className="font-bold">Semua Metode</SelectItem>
-                <SelectItem value="tunai" className="font-bold text-emerald-600">Tunai (Cash)</SelectItem>
-                <SelectItem value="nontunai" className="font-bold text-blue-600">Non-Tunai</SelectItem>
-            </SelectContent>
+          <SelectTrigger className="w-full md:w-[160px] h-10 rounded-xl bg-card border-border text-xs font-medium">
+            <div className="flex items-center gap-2 text-muted-foreground">
+              <Banknote className="h-3.5 w-3.5" />
+              <SelectValue />
+            </div>
+          </SelectTrigger>
+          <SelectContent className="rounded-xl border-border bg-card">
+            <SelectItem value="all" className="text-xs font-medium">Semua Metode</SelectItem>
+            <SelectItem value="tunai" className="text-xs font-medium">Tunai</SelectItem>
+            <SelectItem value="nontunai" className="text-xs font-medium">Non-Tunai</SelectItem>
+          </SelectContent>
         </Select>
 
         <Button
           variant={showManualOnly ? "default" : "outline"}
           onClick={() => setShowManualOnly(!showManualOnly)}
           className={cn(
-            "rounded-xl h-11 px-6 font-bold flex items-center gap-2 transition-all shadow-sm",
-            showManualOnly ? "gradient-primary text-white shadow-md" : "bg-card border-border text-muted-foreground hover:bg-accent"
+            "rounded-xl h-10 px-4 text-xs font-medium flex items-center gap-1.5",
+            showManualOnly ? "bg-zinc-900 text-white hover:bg-zinc-800" : "bg-card border-border text-muted-foreground"
           )}
         >
-          <Filter className={cn("h-4 w-4", showManualOnly && "animate-pulse")} />
-          {showManualOnly ? "MANUAL" : "MANUAL"}
+          <Filter className="h-3.5 w-3.5" />
+          Manual
         </Button>
       </div>
 
       {/* Table Content */}
-      <div className="responsive-table-container">
-        <Table className="min-w-[1000px]">
-          <TableHeader className="bg-muted/50 table-header-glass">
+      <div className="responsive-table-container rounded-xl border border-border bg-card overflow-hidden">
+        <Table className="min-w-[820px]">
+          <TableHeader className="bg-muted/40">
             <TableRow>
-              <TableHead className="py-4 px-6">Tgl Transaksi</TableHead>
-              <TableHead>Metode Bayar</TableHead>
-              <TableHead>Produk</TableHead>
-              <TableHead>Kasir</TableHead>
-              <TableHead>Total</TableHead>
-              <TableHead className="text-right px-6">Aksi</TableHead>
+              <TableHead className="text-xs font-medium">Waktu</TableHead>
+              <TableHead className="text-xs font-medium">Metode</TableHead>
+              <TableHead className="text-xs font-medium">Produk</TableHead>
+              <TableHead className="text-xs font-medium">Kasir</TableHead>
+              <TableHead className="text-xs font-medium text-right">Total</TableHead>
+              <TableHead className="text-xs font-medium text-right">Aksi</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {isLoading ? (
               <TableRow>
-                <TableCell colSpan={6} className="h-32 text-center text-muted-foreground">
-                  <div className="flex flex-col items-center gap-2">
-                    <Loader2 className="h-8 w-8 animate-spin text-primary" />
-                    <p className="text-xs font-bold animate-pulse">Memuat Data Penjualan...</p>
-                  </div>
+                <TableCell colSpan={6} className="h-24 text-center">
+                  <Loader2 className="h-5 w-5 animate-spin mx-auto text-muted-foreground" />
                 </TableCell>
               </TableRow>
             ) : queryError ? (
               <TableRow>
-                <TableCell colSpan={6} className="h-32 text-center text-red-500">
-                  <div className="flex flex-col items-center gap-2">
-                    <AlertCircle className="h-8 w-8" />
-                    <p className="text-sm font-bold">Gagal memuat data</p>
-                    <p className="text-xs">{String((queryError as any)?.message || queryError)}</p>
-                    <p className="text-xs mt-2 italic text-muted-foreground">Rentang tanggal mungkin terlalu panjang sehingga query memakan waktu lama (timeout).</p>
-                  </div>
+                <TableCell colSpan={6} className="h-24 text-center text-red-500 text-xs">
+                  Gagal memuat data: {String((queryError as any)?.message || queryError)}
                 </TableCell>
               </TableRow>
             ) : filteredTransactions.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6} className="h-32 text-center text-muted-foreground italic">
-                  Belum ada transaksi di periode ini.
+                <TableCell colSpan={6} className="h-24 text-center text-xs text-muted-foreground">
+                  Tidak ada transaksi.
                 </TableCell>
               </TableRow>
             ) : (
               filteredTransactions.slice(0, page * ITEMS_PER_PAGE).map((t) => (
-                <TableRow key={t.id} className="hover:bg-accent/30 transition-all group">
-                  <TableCell className="px-6 py-4">
-                    <div className="text-sm font-bold text-foreground">
-                        {format(new Date(t.created_at), 'dd MMM yyyy', { locale: id })}
+                <TableRow key={t.id} className="hover:bg-muted/30 transition-colors">
+                  <TableCell className="py-2.5 whitespace-nowrap">
+                    <div className="text-xs font-medium text-foreground tabular-nums">
+                      {format(new Date(t.created_at), 'dd/MM/yyyy HH:mm')}
                     </div>
-                     <div className="text-[10px] text-muted-foreground font-mono">
-                        {format(new Date(t.created_at), 'HH:mm')} • {(t.receipt_number || t.id.substring(0, 8)).toUpperCase()}
+                    <div className="text-[11px] text-muted-foreground font-mono">
+                      {(t.receipt_number || t.id.substring(0, 8)).toUpperCase()}
                     </div>
                   </TableCell>
-                  <TableCell>
-                    <span className="px-3 py-1 rounded-full bg-secondary text-[10px] font-black uppercase tracking-wider text-muted-foreground">
-                        {t.payment_method}
+                  <TableCell className="py-2.5">
+                    <span className="px-2 py-0.5 rounded bg-muted text-[11px] font-medium text-muted-foreground">
+                      {t.payment_method}
                     </span>
                   </TableCell>
-                  <TableCell>
-                    <div className="max-w-[200px] space-y-1">
+                  <TableCell className="py-2.5">
+                    <div className="max-w-[200px] space-y-0.5">
                       {(t.transaction_items || []).map((item: any, idx: number) => (
-                        <div key={idx} className="text-[10px] font-bold leading-tight flex items-center gap-1">
-                          <span className="h-1 w-1 rounded-full bg-primary" />
+                        <div key={idx} className="text-xs leading-tight flex items-center gap-1.5">
                           <span className="text-foreground truncate">{item.product_name || item.products?.name || 'Produk'}</span>
                           {!item.product_id && (
-                              <span className="bg-purple-500/10 text-purple-600 px-1 rounded-[4px] text-[8px] font-black uppercase tracking-tighter ml-1">MANUAL</span>
+                            <span className="bg-muted text-muted-foreground px-1 rounded text-[10px] font-medium">Manual</span>
                           )}
-                          <span className="text-muted-foreground ml-auto">x{item.quantity}</span>
+                          <span className="text-muted-foreground ml-auto tabular-nums">x{item.quantity}</span>
                         </div>
                       ))}
                     </div>
                   </TableCell>
-                  <TableCell className="text-sm font-bold text-muted-foreground">
+                  <TableCell className="text-xs font-medium text-muted-foreground py-2.5">
                     {getCashierName(t)}
                   </TableCell>
-                  <TableCell className="font-black text-primary">
+                  <TableCell className="font-semibold text-xs text-foreground text-right tabular-nums py-2.5 whitespace-nowrap">
                     Rp {t.adjustedTotal.toLocaleString('id-ID')}
                   </TableCell>
-                  <TableCell className="text-right px-6">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="rounded-xl font-bold hover:bg-primary/10 hover:text-primary opacity-0 group-hover:opacity-100 transition-opacity"
-                      onClick={() => setSelectedTransaction(t)}
-                    >
-                      Detail
-                    </Button>
-                    <div className="inline-flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <TableCell className="text-right py-2.5 whitespace-nowrap">
+                    <div className="inline-flex items-center gap-1">
                       <Button
                         variant="ghost"
-                        size="icon"
-                        className="h-8 w-8 rounded-lg text-blue-600 hover:bg-blue-50"
-                        onClick={() => openEditDialog(t)}
+                        size="sm"
+                        className="rounded-lg h-8 px-2.5 text-xs font-medium"
+                        onClick={() => setSelectedTransaction(t)}
                       >
-                        <Edit className="h-4 w-4" />
+                        Detail
                       </Button>
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="h-8 w-8 rounded-lg text-red-600 hover:bg-red-50"
+                        className="h-8 w-8 rounded-lg text-muted-foreground hover:text-foreground"
+                        onClick={() => openEditDialog(t)}
+                      >
+                        <Edit className="h-3.5 w-3.5" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8 rounded-lg text-muted-foreground hover:text-red-600"
                         onClick={() => {
                           setTransactionToDelete(t);
                           setIsDeleteOpen(true);
                         }}
                       >
-                        <Trash2 className="h-4 w-4" />
+                        <Trash2 className="h-3.5 w-3.5" />
                       </Button>
                     </div>
                   </TableCell>
@@ -799,13 +766,14 @@ export default function SalesReport() {
           </TableBody>
         </Table>
         {filteredTransactions.length > page * ITEMS_PER_PAGE && (
-          <div className="flex justify-center p-4 border-t border-border">
-            <Button 
-              variant="outline" 
+          <div className="flex justify-center p-3 border-t border-border">
+            <Button
+              variant="outline"
+              size="sm"
               onClick={() => setPage(p => p + 1)}
-              className="rounded-xl font-bold bg-muted/50 hover:bg-accent"
+              className="rounded-lg text-xs font-medium"
             >
-              Muat Lebih Banyak ({filteredTransactions.length - (page * ITEMS_PER_PAGE)} tersisa)
+              Muat Lagi ({filteredTransactions.length - (page * ITEMS_PER_PAGE)})
             </Button>
           </div>
         )}
@@ -813,58 +781,57 @@ export default function SalesReport() {
 
       {/* Add Transaction Dialog */}
       <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
-        <DialogContent className="sm:max-w-md rounded-3xl border-border bg-card">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-               <PlusCircle className="h-5 w-5 text-primary" /> Transaksi Manual Baru
-            </DialogTitle>
-          </DialogHeader>
-          <form onSubmit={handleAddSubmit} className="space-y-4 py-4">
-            <div className="space-y-2">
-              <Label htmlFor="add_total">Total Pembayaran (Rp)</Label>
-              <Input 
+        <DialogContent className="sm:max-w-md rounded-2xl border-border bg-card p-0 overflow-hidden">
+          <div className="bg-zinc-900 px-5 py-3.5 text-white border-b border-zinc-800">
+            <DialogHeader>
+              <DialogTitle className="text-base font-bold text-white">Transaksi Baru</DialogTitle>
+            </DialogHeader>
+          </div>
+          <form onSubmit={handleAddSubmit} className="p-4 space-y-3.5">
+            <div className="space-y-1.5">
+              <Label htmlFor="add_total" className="text-xs font-medium">Total Pembayaran (Rp)</Label>
+              <Input
                 id="add_total"
-                type="number" 
-                placeholder="15000"
+                type="number"
                 value={formData.total_amount}
                 onChange={(e) => setFormData({...formData, total_amount: e.target.value})}
                 required
-                className="rounded-xl h-12 border-border"
+                className="rounded-xl h-10 border-border text-sm"
               />
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="add_method">Metode Pembayaran</Label>
-              <Select 
-                value={formData.payment_method} 
+            <div className="space-y-1.5">
+              <Label htmlFor="add_method" className="text-xs font-medium">Metode Pembayaran</Label>
+              <Select
+                value={formData.payment_method}
                 onValueChange={(val) => setFormData({...formData, payment_method: val})}
               >
-                <SelectTrigger id="add_method" className="h-12 rounded-xl border-border font-bold">
+                <SelectTrigger id="add_method" className="h-10 rounded-xl border-border text-sm font-medium">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className="rounded-xl border-border bg-card">
-                  <SelectItem value="Tunai" className="font-bold">Tunai (Cash)</SelectItem>
-                  <SelectItem value="QRIS" className="font-bold">QRIS</SelectItem>
-                  <SelectItem value="Transfer" className="font-bold">Transfer Bank</SelectItem>
-                  <SelectItem value="Debit" className="font-bold">Debit Card</SelectItem>
+                  <SelectItem value="Tunai" className="text-xs font-medium">Tunai</SelectItem>
+                  <SelectItem value="QRIS" className="text-xs font-medium">QRIS</SelectItem>
+                  <SelectItem value="Transfer" className="text-xs font-medium">Transfer Bank</SelectItem>
+                  <SelectItem value="Debit" className="text-xs font-medium">Debit Card</SelectItem>
                 </SelectContent>
               </Select>
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="add_date">Waktu Transaksi</Label>
-              <Input 
+            <div className="space-y-1.5">
+              <Label htmlFor="add_date" className="text-xs font-medium">Waktu Transaksi</Label>
+              <Input
                 id="add_date"
-                type="datetime-local" 
+                type="datetime-local"
                 value={formData.created_at}
                 onChange={(e) => setFormData({...formData, created_at: e.target.value})}
                 required
-                className="rounded-xl h-12 border-border"
+                className="rounded-xl h-10 border-border text-sm"
               />
             </div>
-            <DialogFooter className="pt-4">
-              <Button type="button" variant="ghost" className="rounded-xl" onClick={() => setIsAddOpen(false)}>BATAL</Button>
-              <Button type="submit" className="gradient-primary text-white rounded-xl h-11 px-6 font-black" disabled={createMutation.isPending}>
-                {createMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <CheckCircle2 className="h-4 w-4 mr-2" />}
-                SIMPAN TRANSAKSI
+            <DialogFooter className="pt-2">
+              <Button type="button" variant="outline" className="rounded-xl h-9 text-xs" onClick={() => setIsAddOpen(false)}>Batal</Button>
+              <Button type="submit" className="bg-zinc-900 hover:bg-zinc-800 text-white rounded-xl h-9 px-5 text-xs font-medium" disabled={createMutation.isPending}>
+                {createMutation.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin mr-1.5" /> : null}
+                Simpan
               </Button>
             </DialogFooter>
           </form>
@@ -873,57 +840,57 @@ export default function SalesReport() {
 
       {/* Edit Transaction Dialog */}
       <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
-        <DialogContent className="sm:max-w-md rounded-3xl border-border bg-card">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-blue-600">
-               <Edit className="h-5 w-5" /> Edit Transaksi
-            </DialogTitle>
-          </DialogHeader>
-          <form onSubmit={handleEditSubmit} className="space-y-4 py-4">
-            <div className="space-y-2">
-              <Label htmlFor="edit_total">Total Pembayaran (Rp)</Label>
-              <Input 
+        <DialogContent className="sm:max-w-md rounded-2xl border-border bg-card p-0 overflow-hidden">
+          <div className="bg-zinc-900 px-5 py-3.5 text-white border-b border-zinc-800">
+            <DialogHeader>
+              <DialogTitle className="text-base font-bold text-white">Edit Transaksi</DialogTitle>
+            </DialogHeader>
+          </div>
+          <form onSubmit={handleEditSubmit} className="p-4 space-y-3.5">
+            <div className="space-y-1.5">
+              <Label htmlFor="edit_total" className="text-xs font-medium">Total Pembayaran (Rp)</Label>
+              <Input
                 id="edit_total"
-                type="number" 
+                type="number"
                 value={formData.total_amount}
                 onChange={(e) => setFormData({...formData, total_amount: e.target.value})}
                 required
-                className="rounded-xl h-12 border-border"
+                className="rounded-xl h-10 border-border text-sm"
               />
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="edit_method">Metode Pembayaran</Label>
-              <Select 
-                value={formData.payment_method} 
+            <div className="space-y-1.5">
+              <Label htmlFor="edit_method" className="text-xs font-medium">Metode Pembayaran</Label>
+              <Select
+                value={formData.payment_method}
                 onValueChange={(val) => setFormData({...formData, payment_method: val})}
               >
-                <SelectTrigger id="edit_method" className="h-12 rounded-xl border-border font-bold">
+                <SelectTrigger id="edit_method" className="h-10 rounded-xl border-border text-sm font-medium">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className="rounded-xl border-border bg-card">
-                  <SelectItem value="Tunai" className="font-bold">Tunai (Cash)</SelectItem>
-                  <SelectItem value="QRIS" className="font-bold">QRIS</SelectItem>
-                  <SelectItem value="Transfer" className="font-bold">Transfer Bank</SelectItem>
-                  <SelectItem value="Debit" className="font-bold">Debit Card</SelectItem>
+                  <SelectItem value="Tunai" className="text-xs font-medium">Tunai</SelectItem>
+                  <SelectItem value="QRIS" className="text-xs font-medium">QRIS</SelectItem>
+                  <SelectItem value="Transfer" className="text-xs font-medium">Transfer Bank</SelectItem>
+                  <SelectItem value="Debit" className="text-xs font-medium">Debit Card</SelectItem>
                 </SelectContent>
               </Select>
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="edit_date">Waktu Transaksi</Label>
-              <Input 
+            <div className="space-y-1.5">
+              <Label htmlFor="edit_date" className="text-xs font-medium">Waktu Transaksi</Label>
+              <Input
                 id="edit_date"
-                type="datetime-local" 
+                type="datetime-local"
                 value={formData.created_at}
                 onChange={(e) => setFormData({...formData, created_at: e.target.value})}
                 required
-                className="rounded-xl h-12 border-border"
+                className="rounded-xl h-10 border-border text-sm"
               />
             </div>
-            <DialogFooter className="pt-4">
-              <Button type="button" variant="ghost" className="rounded-xl" onClick={() => setIsEditOpen(false)}>BATAL</Button>
-              <Button type="submit" className="bg-blue-600 hover:bg-blue-700 text-white rounded-xl h-11 px-6 font-black" disabled={updateMutation.isPending}>
-                {updateMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <CheckCircle2 className="h-4 w-4 mr-2" />}
-                PUBLISH PERUBAHAN
+            <DialogFooter className="pt-2">
+              <Button type="button" variant="outline" className="rounded-xl h-9 text-xs" onClick={() => setIsEditOpen(false)}>Batal</Button>
+              <Button type="submit" className="bg-zinc-900 hover:bg-zinc-800 text-white rounded-xl h-9 px-5 text-xs font-medium" disabled={updateMutation.isPending}>
+                {updateMutation.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin mr-1.5" /> : null}
+                Simpan
               </Button>
             </DialogFooter>
           </form>
@@ -932,24 +899,22 @@ export default function SalesReport() {
 
       {/* Delete Confirmation Alert */}
       <AlertDialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>
-        <AlertDialogContent className="rounded-3xl border-border bg-card">
+        <AlertDialogContent className="rounded-2xl border-border bg-card">
           <AlertDialogHeader>
-            <AlertDialogTitle className="flex items-center gap-2 text-red-600">
-               <AlertCircle className="h-5 w-5" /> Hapus Transaksi?
-            </AlertDialogTitle>
-            <AlertDialogDescription>
-              Tindakan ini tidak dapat dibatalkan. Data transaksi ID <span className="font-mono font-bold text-foreground">{(transactionToDelete?.id || '').substring(0, 8)}</span> akan dihapus permanen dari sistem.
+            <AlertDialogTitle className="text-base font-bold">Hapus Transaksi?</AlertDialogTitle>
+            <AlertDialogDescription className="text-xs">
+              Transaksi <span className="font-mono font-semibold text-foreground">{(transactionToDelete?.id || '').substring(0, 8)}</span> akan dihapus permanen.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel className="rounded-xl">BATALKAN</AlertDialogCancel>
-            <AlertDialogAction 
+            <AlertDialogCancel className="rounded-xl h-9 text-xs">Batal</AlertDialogCancel>
+            <AlertDialogAction
               onClick={() => transactionToDelete && deleteMutation.mutate(transactionToDelete.id)}
-              className="bg-red-600 hover:bg-red-700 text-white rounded-xl font-black"
+              className="bg-red-600 hover:bg-red-700 text-white rounded-xl h-9 text-xs font-medium"
               disabled={deleteMutation.isPending}
             >
-              {deleteMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Trash2 className="h-4 w-4 mr-2" />}
-              HAPUS PERMANEN
+              {deleteMutation.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin mr-1.5" /> : null}
+              Hapus
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -957,74 +922,65 @@ export default function SalesReport() {
 
       {/* Transaction Detail Dialog */}
       <Dialog open={!!selectedTransaction} onOpenChange={(open) => !open && setSelectedTransaction(null)}>
-        <DialogContent className="sm:max-w-md rounded-3xl overflow-hidden p-0 border-border bg-card">
-          <DialogHeader className="bg-primary/5 p-6 border-b border-border/50">
-            <DialogTitle className="flex items-center gap-2 text-foreground">
-                <FileText className="h-5 w-5 text-primary" /> Detail Transaksi
-            </DialogTitle>
-          </DialogHeader>
-          <div className="p-6 space-y-6">
-            <div className="flex justify-between items-start border-b border-border pb-4 border-dashed">
-                <div>
-                    <p className="text-[10px] font-black text-muted-foreground uppercase mb-1">ID Transaksi</p>
-                    <p className="font-mono text-sm font-bold uppercase text-foreground">{selectedTransaction?.id}</p>
-                </div>
-                <div className="text-right">
-                    <p className="text-[10px] font-black text-muted-foreground uppercase mb-1">Status</p>
-                    <span className="px-2 py-0.5 rounded-lg bg-emerald-500/10 text-emerald-500 text-[10px] font-black">SUKSES</span>
-                </div>
-            </div>
-
-            <div className="space-y-4">
-                <p className="text-xs font-black text-foreground uppercase tracking-widest border-l-2 border-primary pl-2">Item Terjual</p>
-                {isLoadingItems ? (
-                    <div className="flex justify-center p-4"><Loader2 className="h-5 w-5 animate-spin text-primary" /></div>
-                ) : (
-                    <div className="space-y-3">
-                        {transactionItems.map((item: any) => (
-                            <div key={item.id} className="flex justify-between items-center bg-muted/30 p-3 rounded-2xl">
-                                <div>
-                                    <div className="flex items-center gap-2">
-                                        <p className="text-sm font-bold text-foreground">{item.product_name || item.products?.name || 'Produk'}</p>
-                                        {!item.product_id && (
-                                            <span className="bg-purple-500/10 text-purple-600 px-1.5 py-0.5 rounded-lg text-[8px] font-black uppercase">MANUAL</span>
-                                        )}
-                                    </div>
-                                    <p className="text-[10px] text-muted-foreground">{item.quantity}x @ Rp {Number(item.price).toLocaleString('id-ID')}</p>
-                                </div>
-                                <p className="font-black text-sm text-foreground">Rp {(item.quantity * item.price).toLocaleString('id-ID')}</p>
-                            </div>
-                        ))}
+        <DialogContent className="w-[95vw] sm:max-w-md rounded-2xl overflow-hidden p-0 border-border bg-card">
+          <div className="bg-zinc-900 px-5 py-3.5 text-white border-b border-zinc-800">
+            <DialogHeader>
+              <DialogTitle className="flex items-center justify-between pr-6 text-base font-bold text-white">
+                <span>Detail Transaksi</span>
+                <span className="text-[11px] font-mono text-zinc-400">#{selectedTransaction?.id?.substring(0, 8)}</span>
+              </DialogTitle>
+            </DialogHeader>
+          </div>
+          <div className="p-4 space-y-3.5">
+            <div className="space-y-1.5">
+              <p className="text-xs font-medium text-muted-foreground">Item</p>
+              {isLoadingItems ? (
+                <div className="flex justify-center p-4"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>
+              ) : (
+                <div className="rounded-xl border border-border divide-y divide-border max-h-[220px] overflow-y-auto">
+                  {transactionItems.map((item: any) => (
+                    <div key={item.id} className="flex justify-between items-center px-3 py-2.5">
+                      <div>
+                        <div className="flex items-center gap-1.5">
+                          <p className="text-xs font-medium text-foreground">{item.product_name || item.products?.name || 'Produk'}</p>
+                          {!item.product_id && (
+                            <span className="bg-muted text-muted-foreground px-1.5 py-0.5 rounded text-[10px] font-medium">Manual</span>
+                          )}
+                        </div>
+                        <p className="text-[11px] text-muted-foreground tabular-nums">{item.quantity}x @ Rp {Number(item.price).toLocaleString('id-ID')}</p>
+                      </div>
+                      <p className="font-semibold text-xs text-foreground tabular-nums">Rp {(item.quantity * item.price).toLocaleString('id-ID')}</p>
                     </div>
-                )}
+                  ))}
+                </div>
+              )}
             </div>
 
-            <div className="bg-primary/5 p-4 rounded-2xl flex justify-between items-center">
-                <div>
-                   <p className="font-black text-xs text-muted-foreground uppercase">Shop Subtotal (Excl. Bubuk)</p>
-                   <p className="text-xl font-black text-primary">Rp {selectedTransaction?.adjustedTotal.toLocaleString('id-ID')}</p>
-                </div>
-                <div className="text-right">
-                   <p className="font-black text-[10px] text-muted-foreground uppercase">Grand Total (Struk)</p>
-                   <p className="text-sm font-bold text-muted-foreground">Rp {Number(selectedTransaction?.total_amount).toLocaleString('id-ID')}</p>
-                </div>
+            <div className="bg-zinc-900 text-white px-4 py-3 rounded-xl flex justify-between items-center">
+              <div>
+                <p className="font-medium text-[11px] text-zinc-400">Total Bersih</p>
+                <p className="text-lg font-bold tabular-nums">Rp {selectedTransaction?.adjustedTotal.toLocaleString('id-ID')}</p>
+              </div>
+              <div className="text-right">
+                <p className="font-medium text-[11px] text-zinc-400">Grand Total</p>
+                <p className="text-xs font-semibold text-zinc-200 tabular-nums">Rp {Number(selectedTransaction?.total_amount).toLocaleString('id-ID')}</p>
+              </div>
             </div>
           </div>
-          <DialogFooter className="p-6 bg-muted/20 border-t border-border mt-0">
-             <Button variant="ghost" className="w-full rounded-2xl font-black h-12 text-foreground" onClick={() => setSelectedTransaction(null)}>TUTUP</Button>
+          <DialogFooter className="px-4 py-3 bg-muted/20 border-t border-border">
+            <Button variant="outline" className="w-full rounded-xl h-9 text-xs font-medium" onClick={() => setSelectedTransaction(null)}>Tutup</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
-
       {/* Report Preview Dialog */}
       <Dialog open={isPreviewOpen} onOpenChange={setIsPreviewOpen}>
-        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto sm:rounded-3xl border-border bg-card p-0">
-          <DialogHeader className="p-6 bg-primary/5 border-b border-border/50 sticky top-0 z-10 backdrop-blur-md">
-            <DialogTitle className="flex justify-between items-center text-foreground">
-              <span className="flex items-center gap-2 font-black uppercase text-sm tracking-widest"><Eye className="h-5 w-5 text-primary" /> Pratinjau Laporan Penjualan</span>
-              <Button onClick={() => handlePrint()} className="gradient-primary text-white rounded-xl h-10 px-6 font-black shadow-lg">
-                <Printer className="mr-2 h-4 w-4" /> CETAK LAPORAN
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto sm:rounded-2xl border-border bg-card p-0">
+          <DialogHeader className="px-5 py-3.5 bg-zinc-900 text-white border-b border-zinc-800 sticky top-0 z-10">
+            <DialogTitle className="flex justify-between items-center pr-6">
+              <span className="flex items-center gap-2 font-bold text-sm"><Eye className="h-4 w-4 text-zinc-400" /> Pratinjau Laporan Penjualan</span>
+              <Button onClick={() => handlePrint()} size="sm" className="bg-white text-zinc-900 hover:bg-zinc-200 rounded-lg h-8 px-4 text-xs font-semibold">
+                <Printer className="mr-1.5 h-3.5 w-3.5" /> Cetak
               </Button>
             </DialogTitle>
           </DialogHeader>

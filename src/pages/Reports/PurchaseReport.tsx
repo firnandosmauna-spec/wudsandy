@@ -289,34 +289,34 @@ export default function PurchaseReport() {
   };
 
   return (
-    <div className="space-y-6 animate-fade-in pb-10">
-      <div className="flex flex-col xl:flex-row xl:items-start justify-between gap-6 mb-2">
-        <div className="space-y-4">
-          <div>
-            <h1 className="text-2xl md:text-3xl font-black tracking-tighter text-foreground uppercase italic leading-none">Laporan Pembelian</h1>
-            <p className="text-muted-foreground text-[10px] md:text-xs font-bold uppercase tracking-widest opacity-70">Kelola data belanja stok dan biaya operasional.</p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <Button 
-              variant="outline" 
-              className="rounded-xl border-border bg-card shadow-sm font-bold text-xs hover:bg-accent transition-all h-10 px-3"
+    <div className="space-y-4 pb-8">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-xl md:text-2xl font-bold tracking-tight text-foreground">Laporan Pembelian</h1>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <Button
+              variant="outline"
+              size="sm"
+              className="rounded-lg border-border bg-card font-medium text-xs h-9 px-3"
               onClick={() => setIsPreviewOpen(true)}
             >
-              <Eye className="mr-2 h-3.5 w-3.5 text-primary" /> Preview
+              <Eye className="mr-1.5 h-3.5 w-3.5" /> Preview
             </Button>
-            <Button 
-              variant="outline" 
-              className="rounded-xl border-border bg-card shadow-sm font-bold text-xs hover:bg-accent transition-all h-10 px-3"
+            <Button
+              variant="outline"
+              size="sm"
+              className="rounded-lg border-border bg-card font-medium text-xs h-9 px-3"
               onClick={handleExportExcel}
             >
-              <TableIcon className="mr-2 h-3.5 w-3.5 text-emerald-500" /> Export Excel
+              <TableIcon className="mr-1.5 h-3.5 w-3.5" /> Excel
             </Button>
-            <Button 
+            <Button
               variant="outline"
-              className="rounded-xl border-red-200 bg-red-50/50 text-red-600 hover:bg-red-50 hover:text-red-700 shadow-sm font-bold text-xs transition-all h-10 px-3"
+              size="sm"
+              className="rounded-lg border-border bg-card font-medium text-xs h-9 px-3"
               onClick={() => handlePrint()}
             >
-              <FileText className="mr-2 h-3.5 w-3.5 text-red-500" /> Export PDF
+              <FileText className="mr-1.5 h-3.5 w-3.5" /> PDF
             </Button>
             <Dialog open={isAddOpen || !!editingPurchase} onOpenChange={(open) => {
               if (open) {
@@ -328,17 +328,17 @@ export default function PurchaseReport() {
               }
             }}>
                <DialogTrigger asChild>
-                  <Button className="gradient-primary text-white rounded-xl h-10 px-4 font-black shadow-sm transition-all">
-                      <Plus className="mr-2 h-3.5 w-3.5" /> Catat Baru
+                  <Button size="sm" className="bg-zinc-900 hover:bg-zinc-800 text-white rounded-lg h-9 px-3.5 text-xs font-medium">
+                      <Plus className="mr-1.5 h-3.5 w-3.5" /> Tambah
                   </Button>
                </DialogTrigger>
-               <DialogContent className="sm:rounded-3xl border-border bg-card p-0 overflow-hidden">
-                  <DialogHeader className="bg-primary/5 p-6 border-b border-border/50">
-                      <DialogTitle className="flex items-center gap-2 text-foreground uppercase tracking-widest font-black"><ShoppingCart className="h-5 w-5" /> {editingPurchase ? 'Edit Data' : 'Catat Belanja'}</DialogTitle>
+               <DialogContent className="sm:rounded-2xl border-border bg-card p-0 overflow-hidden">
+                  <DialogHeader className="bg-zinc-900 text-white px-5 py-3.5 border-b border-zinc-800">
+                      <DialogTitle className="text-base font-bold text-white">{editingPurchase ? 'Edit Pembelian' : 'Catat Pembelian'}</DialogTitle>
                   </DialogHeader>
                   <form onSubmit={(e) => {
                       e.preventDefault();
-                      
+
                       let finalCreatedAt = new Date().toISOString();
                       if (editingPurchase && formData.created_at === format(new Date(editingPurchase.created_at), 'yyyy-MM-dd')) {
                           finalCreatedAt = editingPurchase.created_at;
@@ -355,33 +355,33 @@ export default function PurchaseReport() {
                           description: formData.description,
                           created_at: finalCreatedAt
                       });
-                  }} className="p-6 space-y-4">
-                      <div className="grid grid-cols-2 gap-4">
-                          <div className="space-y-2">
-                              <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground">Tanggal</Label>
-                              <Input type="date" value={formData.created_at} onChange={(e) => setFormData({...formData, created_at: e.target.value})} required className="rounded-2xl bg-secondary/50 h-12" />
+                  }} className="p-4 space-y-3.5">
+                      <div className="grid grid-cols-2 gap-3">
+                          <div className="space-y-1.5">
+                              <Label className="text-xs font-medium">Tanggal</Label>
+                              <Input type="date" value={formData.created_at} onChange={(e) => setFormData({...formData, created_at: e.target.value})} required className="rounded-xl h-10 text-sm" />
                           </div>
-                          <div className="space-y-2">
-                              <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground">Supplier</Label>
-                              <Input value={formData.supplier_name} onChange={(e) => setFormData({...formData, supplier_name: e.target.value})} placeholder="Nama Supplier" required className="rounded-2xl bg-secondary/50 h-12" />
-                          </div>
-                      </div>
-                      <div className="grid grid-cols-2 gap-4">
-                          <div className="space-y-2">
-                              <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground">Total (Rp)</Label>
-                              <Input type="number" value={formData.total_amount} onChange={(e) => setFormData({...formData, total_amount: e.target.value})} placeholder="0" required className="rounded-2xl bg-secondary/50 h-12" />
-                          </div>
-                          <div className="space-y-2">
-                              <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground">No. Invoice</Label>
-                              <Input value={formData.invoice_number} onChange={(e) => setFormData({...formData, invoice_number: e.target.value})} placeholder="Opsional" className="rounded-2xl bg-secondary/50 h-12" />
+                          <div className="space-y-1.5">
+                              <Label className="text-xs font-medium">Supplier</Label>
+                              <Input value={formData.supplier_name} onChange={(e) => setFormData({...formData, supplier_name: e.target.value})} required className="rounded-xl h-10 text-sm" />
                           </div>
                       </div>
-                      <div className="space-y-2">
-                          <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground">Keterangan</Label>
-                          <Textarea value={formData.description} onChange={(e) => setFormData({...formData, description: e.target.value})} placeholder="Detail belanja stok..." className="rounded-2xl bg-secondary/50 min-h-[100px]" />
+                      <div className="grid grid-cols-2 gap-3">
+                          <div className="space-y-1.5">
+                              <Label className="text-xs font-medium">Total (Rp)</Label>
+                              <Input type="number" value={formData.total_amount} onChange={(e) => setFormData({...formData, total_amount: e.target.value})} required className="rounded-xl h-10 text-sm" />
+                          </div>
+                          <div className="space-y-1.5">
+                              <Label className="text-xs font-medium">No. Invoice</Label>
+                              <Input value={formData.invoice_number} onChange={(e) => setFormData({...formData, invoice_number: e.target.value})} className="rounded-xl h-10 text-sm" />
+                          </div>
                       </div>
-                      <Button type="submit" className="w-full h-12 gradient-primary text-white font-black rounded-2xl shadow-xl" disabled={mutation.isPending}>
-                          {mutation.isPending ? <Loader2 className="h-5 w-5 animate-spin" /> : 'SIMPAN DATA'}
+                      <div className="space-y-1.5">
+                          <Label className="text-xs font-medium">Keterangan</Label>
+                          <Textarea value={formData.description} onChange={(e) => setFormData({...formData, description: e.target.value})} className="rounded-xl min-h-[80px] text-sm" />
+                      </div>
+                      <Button type="submit" className="w-full h-10 bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium rounded-xl" disabled={mutation.isPending}>
+                          {mutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Simpan'}
                       </Button>
                   </form>
                </DialogContent>
@@ -389,149 +389,152 @@ export default function PurchaseReport() {
           </div>
         </div>
 
-        <div className="bg-card p-3 rounded-2xl border border-border shadow-sm w-full xl:w-auto">
-          <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-            <div className="flex flex-wrap items-center gap-1.5 bg-muted/30 p-1 rounded-xl border border-border/50">
-              {[
-                { id: 'today', label: 'Hari Ini' },
-                { id: 'yesterday', label: 'Kemarin' },
-                { id: 'last7days', label: '7 Hari' },
-                { id: 'last30days', label: '30 Hari' },
-              ].map((p) => (
-                <Button
-                  key={p.id}
-                  variant={rangePreset === p.id ? "default" : "ghost"}
-                  size="sm"
-                  onClick={() => handlePresetChange(p.id)}
-                  className={cn(
-                    "rounded-lg h-8 font-bold px-3 transition-all text-[10px] sm:text-xs",
-                    rangePreset === p.id ? "gradient-primary text-white shadow-md" : "hover:bg-accent text-muted-foreground"
-                  )}
-                >
-                  {p.label}
-                </Button>
-              ))}
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2 bg-card p-1.5 rounded-xl border border-border">
+          <div className="flex flex-wrap items-center gap-1">
+            {[
+              { id: 'today', label: 'Hari Ini' },
+              { id: 'yesterday', label: 'Kemarin' },
+              { id: 'last7days', label: '7 Hari' },
+              { id: 'last30days', label: '30 Hari' },
+            ].map((p) => (
+              <Button
+                key={p.id}
+                variant="ghost"
+                size="sm"
+                onClick={() => handlePresetChange(p.id)}
+                className={cn(
+                  "rounded-lg h-8 font-medium px-2.5 text-xs transition-colors",
+                  rangePreset === p.id ? "bg-zinc-900 text-white hover:bg-zinc-800 hover:text-white" : "text-muted-foreground hover:bg-muted"
+                )}
+              >
+                {p.label}
+              </Button>
+            ))}
+          </div>
+
+          <div className="hidden sm:block h-5 w-px bg-border" />
+
+          <div className="grid grid-cols-2 gap-1.5">
+            <div className="flex items-center gap-1.5 px-2 py-1 bg-muted/40 rounded-lg border border-border/60">
+              <Label className="text-[11px] font-medium text-muted-foreground whitespace-nowrap">Dari</Label>
+              <Input
+                type="date"
+                className="h-6 w-full bg-transparent border-none font-medium text-xs p-0 focus-visible:ring-0"
+                value={dateRange?.from ? format(dateRange.from, 'yyyy-MM-dd') : ''}
+                onChange={(e) => {
+                  const newDate = e.target.value ? new Date(e.target.value) : undefined;
+                  setDateRange(prev => ({ ...prev, from: newDate }));
+                  setRangePreset('custom');
+                }}
+              />
             </div>
-
-            <div className="hidden sm:block h-8 w-px bg-border mx-1" />
-
-            <div className="grid grid-cols-2 gap-2 bg-muted/30 p-1 rounded-xl border border-border/50 flex-1 sm:flex-none">
-              <div className="flex items-center gap-2 px-2 py-1 bg-background/50 rounded-lg">
-                <Label className="text-[9px] font-black uppercase text-muted-foreground whitespace-nowrap">Dari</Label>
-                <Input 
-                  type="date" 
-                  className="h-7 w-full bg-transparent border-none font-bold text-[10px] sm:text-xs p-0 focus-visible:ring-0" 
-                  value={dateRange?.from ? format(dateRange.from, 'yyyy-MM-dd') : ''}
-                  onChange={(e) => {
-                    const newDate = e.target.value ? new Date(e.target.value) : undefined;
-                    setDateRange(prev => ({ ...prev, from: newDate }));
-                    setRangePreset('custom');
-                  }}
-                />
-              </div>
-              <div className="flex items-center gap-2 px-2 py-1 bg-background/50 rounded-lg">
-                <Label className="text-[9px] font-black uppercase text-muted-foreground whitespace-nowrap">Sampai</Label>
-                <Input 
-                  type="date" 
-                  className="h-7 w-full bg-transparent border-none font-bold text-[10px] sm:text-xs p-0 focus-visible:ring-0" 
-                  value={dateRange?.to ? format(dateRange.to, 'yyyy-MM-dd') : ''}
-                  onChange={(e) => {
-                    const newDate = e.target.value ? new Date(e.target.value) : undefined;
-                    setDateRange(prev => ({ ...prev, to: newDate }));
-                    setRangePreset('custom');
-                  }}
-                />
-              </div>
+            <div className="flex items-center gap-1.5 px-2 py-1 bg-muted/40 rounded-lg border border-border/60">
+              <Label className="text-[11px] font-medium text-muted-foreground whitespace-nowrap">Sampai</Label>
+              <Input
+                type="date"
+                className="h-6 w-full bg-transparent border-none font-medium text-xs p-0 focus-visible:ring-0"
+                value={dateRange?.to ? format(dateRange.to, 'yyyy-MM-dd') : ''}
+                onChange={(e) => {
+                  const newDate = e.target.value ? new Date(e.target.value) : undefined;
+                  setDateRange(prev => ({ ...prev, to: newDate }));
+                  setRangePreset('custom');
+                }}
+              />
             </div>
           </div>
         </div>
       </div>
 
-      <div className="bg-card border border-border p-4 sm:p-6 md:p-8 rounded-3xl shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-4 sm:gap-6">
-              <div className="h-12 w-12 sm:h-16 sm:w-16 bg-orange-500/10 rounded-2xl sm:rounded-3xl flex items-center justify-center shrink-0">
-                  <ShoppingCart className="h-6 w-6 sm:h-8 sm:w-8 text-orange-500" />
-              </div>
-              <div>
-                  <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mb-0.5 sm:mb-1">Total Pengeluaran Stok</p>
-                  <p className="text-2xl sm:text-4xl font-black text-foreground">Rp {totalExpense.toLocaleString('id-ID')}</p>
-              </div>
-          </div>
-          <div className="text-left sm:text-right bg-muted/40 px-4 sm:px-6 py-3 sm:py-4 rounded-2xl sm:rounded-3xl border border-border/50">
-              <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Periode Laporan</p>
-              <p className="text-xs sm:text-sm font-bold text-foreground">
-                  {dateRange?.from ? format(dateRange.from, 'dd MMM') : '-'} s/d {dateRange?.to ? format(dateRange.to, 'dd MMM') : format(new Date(), 'dd MMM')}
-              </p>
-          </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="bg-zinc-900 text-white p-4 rounded-xl">
+          <p className="text-[11px] font-medium text-zinc-400">Total Pengeluaran</p>
+          <p className="text-xl font-bold tabular-nums mt-0.5">Rp {totalExpense.toLocaleString('id-ID')}</p>
+        </div>
+        <div className="bg-card border border-border p-4 rounded-xl">
+          <p className="text-[11px] font-medium text-muted-foreground">Jumlah Faktur</p>
+          <p className="text-xl font-bold text-foreground tabular-nums mt-0.5">{filteredPurchases.length}</p>
+        </div>
       </div>
 
       {/* Filters */}
-      <div className="flex flex-col md:flex-row gap-3 mb-2 mt-4">
-        <div className="relative flex-1">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input 
-            placeholder="Cari supplier atau no invoice..." 
-            value={search} 
-            onChange={(e) => setSearch(e.target.value)} 
-            className="pl-11 bg-card border-border shadow-sm rounded-xl h-11 text-sm font-semibold"
-          />
-        </div>
+      <div className="relative">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+        <Input
+          aria-label="Cari pembelian"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="pl-9 bg-card border-border rounded-xl h-10 text-sm"
+        />
       </div>
 
-      <div className="responsive-table-container">
-          <Table className="min-w-[750px]">
-              <TableHeader className="bg-muted/50 border-b border-border table-header-glass">
-                  <TableRow>
-                      <TableHead className="py-5 px-6 font-black uppercase text-[10px] tracking-widest text-muted-foreground">Tgl Beli</TableHead>
-                      <TableHead className="font-black uppercase text-[10px] tracking-widest text-muted-foreground">Supplier</TableHead>
-                      <TableHead className="font-black uppercase text-[10px] tracking-widest text-muted-foreground">Invoice</TableHead>
-                      <TableHead className="font-black uppercase text-[10px] tracking-widest text-muted-foreground">Keterangan</TableHead>
-                      <TableHead className="font-black uppercase text-[10px] tracking-widest text-muted-foreground text-right px-6">Total Nilai</TableHead>
-                      <TableHead className="text-right px-6">Aksi</TableHead>
-                  </TableRow>
-              </TableHeader>
-              <TableBody>
-                  {filteredPurchases.map((p: any) => (
-                      <TableRow key={p.id} className="group hover:bg-muted/30 transition-all border-b border-border/50">
-                          <TableCell className="px-6 py-4 font-bold text-sm text-foreground">{format(new Date(p.created_at), 'dd/MM/yyyy')}</TableCell>
-                          <TableCell className="font-black text-foreground capitalize">{p.supplier_name || 'Umum'}</TableCell>
-                          <TableCell className="font-mono text-xs text-muted-foreground tracking-tighter uppercase">{p.invoice_number || '-'}</TableCell>
-                          <TableCell className="text-xs text-muted-foreground max-w-[200px] truncate" title={p.description}>{p.description || '-'}</TableCell>
-                          <TableCell className="text-right px-6 font-black text-orange-600">Rp {Number(p.total_amount).toLocaleString('id-ID')}</TableCell>
-                          <TableCell className="text-right px-6">
-                            <div className="flex justify-end gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
-                              <Button 
-                                variant="ghost" 
-                                size="icon" 
-                                className="h-8 w-8 rounded-lg text-blue-600 hover:bg-blue-50"
-                                onClick={() => handleEditClick(p)}
-                              >
-                                <Pencil className="h-4 w-4" />
-                              </Button>
-                              <Button 
-                                variant="ghost" 
-                                size="icon" 
-                                className="h-8 w-8 rounded-lg text-red-600 hover:bg-red-50"
-                                onClick={() => handleDeleteClick(p)}
-                              >
-                                <Trash2 className="h-4 w-4" />
-                              </Button>
-                            </div>
-                          </TableCell>
-                      </TableRow>
-                  ))}
-              </TableBody>
-          </Table>
+      <div className="responsive-table-container rounded-xl border border-border bg-card overflow-hidden">
+        <Table className="min-w-[700px]">
+          <TableHeader className="bg-muted/40">
+            <TableRow>
+              <TableHead className="text-xs font-medium">Tanggal</TableHead>
+              <TableHead className="text-xs font-medium">Supplier</TableHead>
+              <TableHead className="text-xs font-medium">Invoice</TableHead>
+              <TableHead className="text-xs font-medium">Keterangan</TableHead>
+              <TableHead className="text-xs font-medium text-right">Total</TableHead>
+              <TableHead className="text-xs font-medium text-right">Aksi</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {isLoading ? (
+              <TableRow>
+                <TableCell colSpan={6} className="h-24 text-center">
+                  <Loader2 className="h-5 w-5 animate-spin mx-auto text-muted-foreground" />
+                </TableCell>
+              </TableRow>
+            ) : filteredPurchases.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={6} className="h-24 text-center text-xs text-muted-foreground">
+                  Tidak ada data pembelian.
+                </TableCell>
+              </TableRow>
+            ) : (
+              filteredPurchases.map((p: any) => (
+                <TableRow key={p.id} className="hover:bg-muted/30 transition-colors">
+                  <TableCell className="text-xs font-medium text-foreground tabular-nums py-2.5">{format(new Date(p.created_at), 'dd/MM/yyyy')}</TableCell>
+                  <TableCell className="text-xs font-medium text-foreground capitalize py-2.5">{p.supplier_name || 'Umum'}</TableCell>
+                  <TableCell className="font-mono text-xs text-muted-foreground uppercase py-2.5">{p.invoice_number || '-'}</TableCell>
+                  <TableCell className="text-xs text-muted-foreground max-w-[200px] truncate py-2.5" title={p.description}>{p.description || '-'}</TableCell>
+                  <TableCell className="text-right font-semibold text-xs text-foreground tabular-nums py-2.5">Rp {Number(p.total_amount).toLocaleString('id-ID')}</TableCell>
+                  <TableCell className="text-right py-2.5">
+                    <div className="flex justify-end gap-1">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8 rounded-lg text-muted-foreground hover:text-foreground"
+                        onClick={() => handleEditClick(p)}
+                      >
+                        <Pencil className="h-3.5 w-3.5" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8 rounded-lg text-muted-foreground hover:text-red-600"
+                        onClick={() => handleDeleteClick(p)}
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))
+            )}
+          </TableBody>
+        </Table>
       </div>
 
       {/* Report Preview Dialog */}
       <Dialog open={isPreviewOpen} onOpenChange={setIsPreviewOpen}>
-        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto sm:rounded-3xl border-border bg-card p-0">
-          <DialogHeader className="p-6 bg-primary/5 border-b border-border/50 sticky top-0 z-10 backdrop-blur-md">
-            <DialogTitle className="flex justify-between items-center text-foreground">
-              <span className="flex items-center gap-2 font-black uppercase text-sm tracking-widest"><Eye className="h-5 w-5 text-primary" /> Pratinjau Laporan Pembelian</span>
-              <Button onClick={() => handlePrint()} className="gradient-primary text-white rounded-xl h-10 px-6 font-black shadow-lg">
-                <Printer className="mr-2 h-4 w-4" /> CETAK LAPORAN
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto sm:rounded-2xl border-border bg-card p-0">
+          <DialogHeader className="px-5 py-3.5 bg-zinc-900 text-white border-b border-zinc-800 sticky top-0 z-10">
+            <DialogTitle className="flex justify-between items-center pr-6">
+              <span className="flex items-center gap-2 font-bold text-sm"><Eye className="h-4 w-4 text-zinc-400" /> Pratinjau Laporan Pembelian</span>
+              <Button onClick={() => handlePrint()} size="sm" className="bg-white text-zinc-900 hover:bg-zinc-200 rounded-lg h-8 px-4 text-xs font-semibold">
+                <Printer className="mr-1.5 h-3.5 w-3.5" /> Cetak
               </Button>
             </DialogTitle>
           </DialogHeader>

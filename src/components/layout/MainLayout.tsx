@@ -1,7 +1,7 @@
 import { ReactNode } from 'react';
 import { Sidebar } from './Sidebar';
 import { BottomNav } from './BottomNav';
-import { useAuth } from '@/hooks/useAuth';
+import { useAuth, getDefaultRouteForRole } from '@/hooks/useAuth';
 import { Navigate } from 'react-router-dom';
 import { Loader2, Menu } from 'lucide-react';
 import { useState } from 'react';
@@ -18,7 +18,7 @@ interface MainLayoutProps {
 }
 
 export default function MainLayout({ children }: MainLayoutProps) {
-  const { user, loading } = useAuth();
+  const { user, profile, loading } = useAuth();
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const { data: config } = useStoreConfig();
   const [logoError, setLogoError] = useState(false);
@@ -38,15 +38,20 @@ export default function MainLayout({ children }: MainLayoutProps) {
     return <Navigate to="/login" replace />;
   }
 
+  const resolvedRole = profile?.role || user.user_metadata?.role;
+  if (resolvedRole && getDefaultRouteForRole(resolvedRole) === '/portal') {
+    return <Navigate to="/portal" replace />;
+  }
+
   return (
-    <div className="flex h-screen w-full overflow-hidden bg-background">
+    <div className="flex min-h-[100dvh] md:h-[100dvh] w-full md:overflow-hidden bg-background">
       {/* Sidebar - Desktop */}
       <div className="hidden md:flex">
         <Sidebar />
       </div>
 
       {/* Main Content Area */}
-      <div className="flex flex-1 flex-col overflow-hidden relative">
+      <div className="flex flex-1 min-w-0 md:min-h-0 flex-col md:overflow-hidden relative">
         {/* Header */}
         <header className="flex h-16 items-center justify-between border-b border-border bg-card/80 px-3 sm:px-4 md:px-8 backdrop-blur-md sticky top-0 z-30">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
@@ -84,7 +89,7 @@ export default function MainLayout({ children }: MainLayoutProps) {
         </header>
 
         {/* Content */}
-        <main className="flex-1 overflow-y-auto p-3 sm:p-4 md:p-6 lg:p-10 pb-24 md:pb-6 lg:pb-10 bg-background/50">
+        <main className="flex-1 md:min-h-0 md:overflow-y-auto overscroll-y-contain p-3 sm:p-4 md:p-6 lg:p-10 pb-24 md:pb-6 lg:pb-10 bg-background/50">
           <div className="mx-auto max-w-[1600px]">
             {children}
           </div>

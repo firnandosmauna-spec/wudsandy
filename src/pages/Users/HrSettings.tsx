@@ -1,0 +1,484 @@
+import { useState, useEffect } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import {
+  Wifi,
+  Clock,
+  Banknote,
+  Coins,
+  Save,
+  Loader2,
+  RefreshCw,
+  CheckCircle2,
+  Sliders,
+} from 'lucide-react';
+import { toast } from 'sonner';
+
+export interface HrSettingsData {
+  work_start_time: string;
+  work_end_time: string;
+  late_tolerance_minutes: number;
+  require_selfie: boolean;
+  require_company_wifi: boolean;
+  company_wifi_name: string;
+  allowed_wifi_ips: string;
+  default_work_days: number;
+  default_base_salary: number;
+  default_daily_allowance: number;
+  late_deduction_amount: number;
+  default_bonus_mode: string;
+  default_commission_rate: number;
+  default_target_sales: number;
+  default_target_bonus: number;
+  default_fixed_bonus: number;
+}
+
+export const DEFAULT_HR_SETTINGS: HrSettingsData = {
+  work_start_time: '08:00',
+  work_end_time: '17:00',
+  late_tolerance_minutes: 15,
+  require_selfie: true,
+  require_company_wifi: false,
+  company_wifi_name: '',
+  allowed_wifi_ips: '',
+  default_work_days: 26,
+  default_base_salary: 0,
+  default_daily_allowance: 0,
+  late_deduction_amount: 0,
+  default_bonus_mode: 'auto_commission',
+  default_commission_rate: 0,
+  default_target_sales: 0,
+  default_target_bonus: 0,
+  default_fixed_bonus: 0,
+};
+
+export const LOCAL_HR_SETTINGS_KEY = 'wudsandy_hr_settings';
+
+export function getLocalHrSettings(): HrSettingsData {
+  try {
+    const raw = localStorage.getItem(LOCAL_HR_SETTINGS_KEY);
+    return raw ? { ...DEFAULT_HR_SETTINGS, ...JSON.parse(raw) } : DEFAULT_HR_SETTINGS;
+  } catch {
+    return DEFAULT_HR_SETTINGS;
+  }
+}
+
+export async function fetchPublicIpAddress(): Promise<string | null> {
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 5000);
+    const res = await fetch('https://api.ipify.org?format=json', { signal: controller.signal });
+    clearTimeout(timer);
+    if (!res.ok) return null;
+    const json = await res.json();
+    return json?.ip || null;
+  } catch {
+    return null;
+  }
+}
+
+export function isIpAllowed(currentIp: string | null, allowedIpsStr: string): boolean {
+  if (!currentIp) return false;
+  const list = (allowedIpsStr || '')
+    .split(/[\n,;]+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (list.length === 0) return false;
+  return list.some((allowed) => currentIp === allowed || currentIp.startsWith(allowed));
+}
+
+export default function HrSettings() {
+  const queryClient = useQueryClient();
+  const [activeTab, setActiveTab] = useState<'attendance' | 'salary' | 'bonus'>('attendance');
+  const [formData, setFormData] = useState<HrSettingsData>(DEFAULT_HR_SETTINGS);
+  const [detectingIp, setDetectingIp] = useState(false);
+  const [currentIp, setCurrentIp] = useState<string | null>(null);
+
+  const { data: settings, isLoading } = useQuery({
+    queryKey: ['hr_settings'],
+    queryFn: async () => {
+      const { data, error } = await (supabase as any)
+        .from('hr_settings')
+        .select('*')
+        .eq('id', 1)
+        .maybeSingle();
+
+      if (!error && data) {
+        localStorage.setItem(LOCAL_HR_SETTINGS_KEY, JSON.stringify(data));
+        return { ...DEFAULT_HR_SETTINGS, ...data } as HrSettingsData;
+      }
+      return getLocalHrSettings();
+    },
+  });
+
+  useEffect(() => {
+    if (settings) {
+      setFormData(settings);
+    }
+  }, [settings]);
+
+  useEffect(() => {
+    fetchPublicIpAddress().then((ip) => setCurrentIp(ip));
+  }, []);
+
+  const handleDetectCurrentIp = async () => {
+    setDetectingIp(true);
+    try {
+      const ip = await fetchPublicIpAddress();
+      if (!ip) {
+        toast.error('Gagal mendeteksi IP WiFi saat ini');
+        return;
+      }
+      setCurrentIp(ip);
+      const existing = formData.allowed_wifi_ips
+        .split(/[\n,;]+/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+      if (!existing.includes(ip)) {
+        const nextList = [...existing, ip].join(', ');
+        setFormData((prev) => ({ ...prev, allowed_wifi_ips: nextList }));
+      }
+      toast.success(`IP WiFi terdeteksi: ${ip}`);
+    } finally {
+      setDetectingIp(false);
+    }
+  };
+
+  const saveMutation = useMutation({
+    mutationFn: async (payload: HrSettingsData) => {
+      localStorage.setItem(LOCAL_HR_SETTINGS_KEY, JSON.stringify(payload));
+      const { error } = await (supabase as any)
+        .from('hr_settings')
+        .upsert({ id: 1, ...payload, updated_at: new Date().toISOString() }, { onConflict: 'id' });
+
+      if (error) {
+        return { fallback: true };
+      }
+      return { fallback: false };
+    },
+    onSuccess: (res) => {
+      queryClient.invalidateQueries({ queryKey: ['hr_settings'] });
+      if (res.fallback) {
+        toast.info('Pengaturan tersimpan lokal (Jalankan migrasi SQL hr_settings untuk sinkronisasi cloud).');
+      } else {
+        toast.success('Pengaturan absensi, gaji & bonus disimpan');
+      }
+    },
+    onError: (err: any) => {
+      toast.error('Gagal menyimpan pengaturan', { description: err.message });
+    },
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (formData.require_company_wifi && !formData.allowed_wifi_ips.trim()) {
+      toast.error('Isi atau deteksi IP WiFi perusahaan terlebih dahulu');
+      return;
+    }
+    saveMutation.mutate(formData);
+  };
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <Loader2 className="h-6 w-6 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="w-full space-y-4 animate-fade-in pb-12">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <h1 className="text-xl font-bold text-foreground tracking-tight flex items-center gap-2">
+          <Sliders className="h-4 w-4 text-foreground" /> Pengaturan Absensi, Gaji & Bonus
+        </h1>
+
+        <Button
+          type="submit"
+          disabled={saveMutation.isPending}
+          className="bg-zinc-900 hover:bg-black text-white font-semibold rounded-lg h-9 px-4 gap-1.5 text-xs w-full sm:w-auto"
+        >
+          {saveMutation.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
+          Simpan
+        </Button>
+      </div>
+
+      {/* Segmented Tabs */}
+      <div className="flex items-center p-1 bg-secondary rounded-xl border border-border">
+        <button
+          type="button"
+          onClick={() => setActiveTab('attendance')}
+          className={`flex-1 py-2 rounded-lg font-semibold text-xs flex items-center justify-center gap-1.5 transition-all ${
+            activeTab === 'attendance'
+              ? 'bg-card text-foreground shadow-sm'
+              : 'text-muted-foreground hover:text-foreground'
+          }`}
+        >
+          <Clock className="h-3.5 w-3.5" />
+          <span>Absensi & WiFi</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab('salary')}
+          className={`flex-1 py-2 rounded-lg font-semibold text-xs flex items-center justify-center gap-1.5 transition-all ${
+            activeTab === 'salary'
+              ? 'bg-card text-foreground shadow-sm'
+              : 'text-muted-foreground hover:text-foreground'
+          }`}
+        >
+          <Banknote className="h-3.5 w-3.5" />
+          <span>Gaji</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab('bonus')}
+          className={`flex-1 py-2 rounded-lg font-semibold text-xs flex items-center justify-center gap-1.5 transition-all ${
+            activeTab === 'bonus'
+              ? 'bg-card text-foreground shadow-sm'
+              : 'text-muted-foreground hover:text-foreground'
+          }`}
+        >
+          <Coins className="h-3.5 w-3.5" />
+          <span>Bonus</span>
+        </button>
+      </div>
+
+      {/* TAB 1: ABSENSI & WIFI PERUSAHAAN */}
+      {activeTab === 'attendance' && (
+        <div className="bg-card p-5 rounded-2xl border border-border space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="space-y-1">
+              <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Jam Masuk</Label>
+              <Input
+                type="time"
+                value={formData.work_start_time}
+                onChange={(e) => setFormData({ ...formData, work_start_time: e.target.value })}
+                className="bg-secondary border-border h-9 rounded-lg text-xs font-semibold"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Jam Pulang</Label>
+              <Input
+                type="time"
+                value={formData.work_end_time}
+                onChange={(e) => setFormData({ ...formData, work_end_time: e.target.value })}
+                className="bg-secondary border-border h-9 rounded-lg text-xs font-semibold"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Toleransi (Menit)</Label>
+              <Input
+                type="number"
+                min="0"
+                value={formData.late_tolerance_minutes}
+                onChange={(e) => setFormData({ ...formData, late_tolerance_minutes: parseInt(e.target.value, 10) || 0 })}
+                className="bg-secondary border-border h-9 rounded-lg text-xs font-semibold"
+              />
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-secondary/40 border border-border">
+            <Label className="text-xs font-semibold text-foreground">Wajib Foto Selfie</Label>
+            <Switch
+              checked={formData.require_selfie}
+              onCheckedChange={(checked) => setFormData({ ...formData, require_selfie: checked })}
+            />
+          </div>
+
+          <div className="pt-1 space-y-3">
+            <div className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-secondary/40 border border-border">
+              <div className="flex items-center gap-2">
+                <Wifi className="h-4 w-4 text-foreground" />
+                <Label className="text-xs font-semibold text-foreground">Wajib WiFi Perusahaan</Label>
+              </div>
+              <Switch
+                checked={formData.require_company_wifi}
+                onCheckedChange={(checked) => setFormData({ ...formData, require_company_wifi: checked })}
+              />
+            </div>
+
+            {formData.require_company_wifi && (
+              <div className="space-y-3 p-4 rounded-xl bg-muted/40 border border-border animate-fade-in">
+                <div className="space-y-1">
+                  <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Nama WiFi</Label>
+                  <Input
+                    value={formData.company_wifi_name}
+                    onChange={(e) => setFormData({ ...formData, company_wifi_name: e.target.value })}
+                    className="bg-background border-border h-9 rounded-lg text-xs font-semibold"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                      IP WiFi Diizinkan
+                    </Label>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={detectingIp}
+                      onClick={handleDetectCurrentIp}
+                      className="h-7 px-2.5 rounded-lg text-[11px] font-semibold gap-1"
+                    >
+                      <RefreshCw className={`h-3 w-3 ${detectingIp ? 'animate-spin' : ''}`} />
+                      Gunakan IP Saat Ini
+                    </Button>
+                  </div>
+                  <Input
+                    value={formData.allowed_wifi_ips}
+                    onChange={(e) => setFormData({ ...formData, allowed_wifi_ips: e.target.value })}
+                    className="bg-background border-border h-9 rounded-lg font-mono text-xs font-semibold"
+                  />
+                  {currentIp && (
+                    <p className="text-[11px] text-muted-foreground flex items-center gap-1 font-mono">
+                      <CheckCircle2 className="h-3 w-3 text-emerald-600" /> {currentIp}
+                    </p>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* TAB 2: GAJI */}
+      {activeTab === 'salary' && (
+        <div className="bg-card p-5 rounded-2xl border border-border">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div className="space-y-1">
+              <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Hari Kerja / Bulan</Label>
+              <Input
+                type="number"
+                min="1"
+                max="31"
+                value={formData.default_work_days}
+                onChange={(e) => setFormData({ ...formData, default_work_days: parseInt(e.target.value, 10) || 26 })}
+                className="bg-secondary border-border h-9 rounded-lg text-xs font-semibold"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Potongan Telat (Rp)</Label>
+              <Input
+                type="number"
+                min="0"
+                value={formData.late_deduction_amount}
+                onChange={(e) => setFormData({ ...formData, late_deduction_amount: parseFloat(e.target.value) || 0 })}
+                className="bg-secondary border-border h-9 rounded-lg text-xs font-semibold"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Gaji Pokok Default (Rp)</Label>
+              <Input
+                type="number"
+                min="0"
+                value={formData.default_base_salary}
+                onChange={(e) => setFormData({ ...formData, default_base_salary: parseFloat(e.target.value) || 0 })}
+                className="bg-secondary border-border h-9 rounded-lg text-xs font-semibold"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Tunjangan Harian Default (Rp)</Label>
+              <Input
+                type="number"
+                min="0"
+                value={formData.default_daily_allowance}
+                onChange={(e) => setFormData({ ...formData, default_daily_allowance: parseFloat(e.target.value) || 0 })}
+                className="bg-secondary border-border h-9 rounded-lg text-xs font-semibold"
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* TAB 3: BONUS */}
+      {activeTab === 'bonus' && (
+        <div className="bg-card p-5 rounded-2xl border border-border space-y-3.5">
+          <div className="space-y-1">
+            <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Metode Bonus Default</Label>
+            <Select
+              value={formData.default_bonus_mode}
+              onValueChange={(v) => setFormData({ ...formData, default_bonus_mode: v })}
+            >
+              <SelectTrigger className="bg-secondary border-border h-9 rounded-lg text-xs font-semibold">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent className="bg-card border-border">
+                <SelectItem value="auto_commission">Otomatis POS (Komisi % & Target)</SelectItem>
+                <SelectItem value="manual_fixed">Manual Tetap</SelectItem>
+                <SelectItem value="hybrid">Kombinasi (POS + Manual)</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div className="space-y-1">
+              <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Komisi Default (%)</Label>
+              <Input
+                type="number"
+                min="0"
+                max="100"
+                step="0.1"
+                value={formData.default_commission_rate}
+                onChange={(e) => setFormData({ ...formData, default_commission_rate: parseFloat(e.target.value) || 0 })}
+                className="bg-secondary border-border h-9 rounded-lg text-xs font-semibold"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Bonus Tetap Default (Rp)</Label>
+              <Input
+                type="number"
+                min="0"
+                value={formData.default_fixed_bonus}
+                onChange={(e) => setFormData({ ...formData, default_fixed_bonus: parseFloat(e.target.value) || 0 })}
+                className="bg-secondary border-border h-9 rounded-lg text-xs font-semibold"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Target Omset Default (Rp)</Label>
+              <Input
+                type="number"
+                min="0"
+                value={formData.default_target_sales}
+                onChange={(e) => setFormData({ ...formData, default_target_sales: parseFloat(e.target.value) || 0 })}
+                className="bg-secondary border-border h-9 rounded-lg text-xs font-semibold"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Bonus Target Default (Rp)</Label>
+              <Input
+                type="number"
+                min="0"
+                value={formData.default_target_bonus}
+                onChange={(e) => setFormData({ ...formData, default_target_bonus: parseFloat(e.target.value) || 0 })}
+                className="bg-secondary border-border h-9 rounded-lg text-xs font-semibold"
+              />
+            </div>
+          </div>
+        </div>
+      )}
+    </form>
+  );
+}

@@ -239,100 +239,97 @@ export default function StoreManagement() {
   const resetForm = () => setFormData({ name: '', address: '', phone: '' });
 
   return (
-    <div className="space-y-8 animate-fade-in">
-      <div>
-        <h1 className="text-3xl font-black text-foreground uppercase tracking-tight">Kelola Toko & Cabang</h1>
-        <p className="text-muted-foreground mt-1 font-bold text-xs uppercase tracking-widest">Konfigurasi pusat outlet, identitas bisnis, dan daftar cabang Anda.</p>
+    <div className="space-y-4 pb-8">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <h1 className="text-xl md:text-2xl font-bold tracking-tight text-foreground">Kelola Toko & Cabang</h1>
       </div>
 
       <Tabs defaultValue="identity" className="w-full">
-        <TabsList className="grid w-full grid-cols-2 bg-muted/40 p-1 rounded-2xl h-12 max-w-[400px] border border-border">
-          <TabsTrigger value="identity" className="rounded-xl font-bold data-[state=active]:bg-zinc-900 data-[state=active]:text-white text-muted-foreground">
-            <Store className="h-4 w-4 mr-2" /> Identitas Utama
+        <TabsList className="grid w-full grid-cols-2 bg-muted/40 p-1 rounded-xl h-10 max-w-[360px] border border-border">
+          <TabsTrigger value="identity" className="rounded-lg text-xs font-medium data-[state=active]:bg-zinc-900 data-[state=active]:text-white text-muted-foreground">
+            <Store className="h-3.5 w-3.5 mr-1.5" /> Identitas Toko
           </TabsTrigger>
-          <TabsTrigger value="branches" className="rounded-xl font-bold data-[state=active]:bg-zinc-900 data-[state=active]:text-white text-muted-foreground">
-            <Building2 className="h-4 w-4 mr-2" /> Daftar Cabang
+          <TabsTrigger value="branches" className="rounded-lg text-xs font-medium data-[state=active]:bg-zinc-900 data-[state=active]:text-white text-muted-foreground">
+            <Building2 className="h-3.5 w-3.5 mr-1.5" /> Daftar Cabang
           </TabsTrigger>
         </TabsList>
 
         {/* Tab 1: Identitas Utama Toko */}
-        <TabsContent value="identity" className="mt-8">
-          <div className="max-w-4xl grid gap-8 md:grid-cols-2">
-            <div className="space-y-8">
-              <Card className="border-border bg-white rounded-3xl overflow-hidden shadow-sm">
-                <CardHeader className="bg-muted/30 pb-6">
-                  <CardTitle className="text-lg flex items-center gap-2 text-foreground font-black uppercase tracking-tight">
-                    <Store className="h-5 w-5 text-foreground" /> Informasi Bisnis
+        <TabsContent value="identity" className="mt-4">
+          <div className="w-full grid gap-4 md:grid-cols-2">
+            <div className="space-y-4">
+              <Card className="border-border bg-card rounded-xl overflow-hidden shadow-none">
+                <CardHeader className="bg-muted/30 px-4 py-3 border-b border-border">
+                  <CardTitle className="text-sm flex items-center gap-2 text-foreground font-semibold">
+                    <Store className="h-4 w-4" /> Informasi Bisnis
                   </CardTitle>
-                  <CardDescription className="text-muted-foreground">Informasi yang akan muncul pada struk dan laporan global.</CardDescription>
                 </CardHeader>
-                <CardContent className="pt-6 space-y-6">
+                <CardContent className="p-4 space-y-3.5">
                   {isLoadingConfig || !storeConfig ? (
-                    <div className="flex justify-center py-8"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>
+                    <div className="flex justify-center py-6"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>
                   ) : (
                     <>
                       {/* Logo Upload Section */}
-                      <div className="flex flex-col items-center gap-4 p-6 rounded-2xl bg-muted/20 border border-dashed border-border mb-4">
-                        <div className="relative group">
-                          <div className="h-24 w-24 rounded-2xl bg-white border border-border flex items-center justify-center overflow-hidden pos-shadow">
+                      <div className="flex items-center gap-4 p-3 rounded-xl bg-muted/20 border border-dashed border-border">
+                        <div className="relative group shrink-0">
+                          <div className="h-16 w-16 rounded-xl bg-white border border-border flex items-center justify-center overflow-hidden">
                             {storeConfig.logo_url ? (
-                              <img 
-                                src={storeConfig.logo_url} 
-                                alt="Logo Toko" 
+                              <img
+                                src={storeConfig.logo_url}
+                                alt="Logo Toko"
                                 className="h-full w-full object-contain"
                               />
                             ) : (
-                              <ImageIcon className="h-10 w-10 text-muted-foreground/30" />
+                              <ImageIcon className="h-6 w-6 text-muted-foreground/40" />
                             )}
                           </div>
                           {storeConfig.logo_url && (
-                            <button 
+                            <button
                               onClick={removeLogo}
-                              className="absolute -top-2 -right-2 h-6 w-6 rounded-full bg-destructive text-destructive-foreground flex items-center justify-center shadow-lg opacity-0 group-hover:opacity-100 transition-opacity"
+                              className="absolute -top-1.5 -right-1.5 h-5 w-5 rounded-full bg-destructive text-destructive-foreground flex items-center justify-center shadow opacity-0 group-hover:opacity-100 transition-opacity"
                             >
                               <X className="h-3 w-3" />
                             </button>
                           )}
                         </div>
-                        <div className="flex flex-col items-center gap-2">
+                        <div>
                           <Label htmlFor="logo-upload" className="cursor-pointer">
-                            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-zinc-900 text-white hover:bg-black transition-colors text-sm font-bold">
-                              <Upload className="h-4 w-4" />
-                              {storeConfig.logo_url ? 'Ganti Logo' : 'Unggah Logo Toko'}
+                            <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-900 text-white hover:bg-zinc-800 transition-colors text-xs font-medium">
+                              <Upload className="h-3.5 w-3.5" />
+                              {storeConfig.logo_url ? 'Ganti Logo' : 'Unggah Logo'}
                             </div>
-                            <input 
-                              id="logo-upload" 
-                              type="file" 
-                              className="hidden" 
+                            <input
+                              id="logo-upload"
+                              type="file"
+                              className="hidden"
                               accept="image/*"
                               onChange={handleLogoUpload}
                             />
                           </Label>
-                          <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider">Format PNG/JPG, Maks 2MB</p>
                         </div>
                       </div>
-                      <div className="space-y-2">
-                        <Label className="text-foreground font-bold text-[10px] uppercase tracking-widest">Nama Bisnis / Toko Utama</Label>
-                        <Input 
-                          value={storeConfig.store_name} 
+                      <div className="space-y-1.5">
+                        <Label className="text-xs font-medium">Nama Toko</Label>
+                        <Input
+                          value={storeConfig.store_name}
                           onChange={(e) => setStoreConfig({...storeConfig, store_name: e.target.value})}
-                          className="bg-white rounded-xl border-border text-foreground font-bold"
+                          className="rounded-xl border-border h-10 text-sm font-medium"
                         />
                       </div>
-                      <div className="space-y-2">
-                        <Label className="text-foreground font-bold text-[10px] uppercase tracking-widest">Alamat Pusat</Label>
-                        <Input 
-                          value={storeConfig.store_address} 
+                      <div className="space-y-1.5">
+                        <Label className="text-xs font-medium">Alamat</Label>
+                        <Input
+                          value={storeConfig.store_address}
                           onChange={(e) => setStoreConfig({...storeConfig, store_address: e.target.value})}
-                          className="bg-white rounded-xl border-border text-foreground"
+                          className="rounded-xl border-border h-10 text-sm"
                         />
                       </div>
-                      <div className="space-y-2">
-                        <Label className="text-foreground font-bold text-[10px] uppercase tracking-widest">WhatsApp / Telp Pusat</Label>
-                        <Input 
-                          value={storeConfig.store_phone} 
+                      <div className="space-y-1.5">
+                        <Label className="text-xs font-medium">Telepon / WhatsApp</Label>
+                        <Input
+                          value={storeConfig.store_phone}
                           onChange={(e) => setStoreConfig({...storeConfig, store_phone: e.target.value})}
-                          className="bg-white rounded-xl border-border text-foreground"
+                          className="rounded-xl border-border h-10 text-sm"
                         />
                       </div>
                     </>
@@ -340,118 +337,105 @@ export default function StoreManagement() {
                 </CardContent>
               </Card>
 
-              <Card className="border-border bg-white rounded-3xl overflow-hidden shadow-sm">
-                <CardHeader className="bg-muted/30 pb-6">
-                  <CardTitle className="text-lg flex items-center gap-2 text-foreground font-black uppercase tracking-tight">
-                    <Clock className="h-5 w-5 text-foreground" /> Jam Operasional
+              <Card className="border-border bg-card rounded-xl overflow-hidden shadow-none">
+                <CardHeader className="bg-muted/30 px-4 py-3 border-b border-border">
+                  <CardTitle className="text-sm flex items-center gap-2 text-foreground font-semibold">
+                    <Clock className="h-4 w-4" /> Jam Operasional
                   </CardTitle>
-                  <CardDescription className="text-muted-foreground">Jadwal operasional toko untuk pelaporan shift.</CardDescription>
                 </CardHeader>
-                <CardContent className="pt-6 grid grid-cols-2 gap-4">
-                  {!storeConfig ? <Loader2 className="animate-spin" /> : (
+                <CardContent className="p-4 grid grid-cols-2 gap-3">
+                  {!storeConfig ? <Loader2 className="animate-spin h-5 w-5" /> : (
                     <>
-                      <div className="space-y-2">
-                        <Label className="text-foreground font-bold text-[10px] uppercase tracking-widest">Jam Buka</Label>
-                        <Input 
+                      <div className="space-y-1.5">
+                        <Label className="text-xs font-medium">Jam Buka</Label>
+                        <Input
                           type="time"
-                          value={storeConfig.open_time} 
+                          value={storeConfig.open_time}
                           onChange={(e) => setStoreConfig({...storeConfig, open_time: e.target.value})}
-                          className="bg-white rounded-xl border-border text-foreground font-bold"
+                          className="rounded-xl border-border h-10 text-sm font-medium"
                         />
                       </div>
-                      <div className="space-y-2">
-                        <Label className="text-foreground font-bold text-[10px] uppercase tracking-widest">Jam Tutup</Label>
-                        <Input 
+                      <div className="space-y-1.5">
+                        <Label className="text-xs font-medium">Jam Tutup</Label>
+                        <Input
                           type="time"
-                          value={storeConfig.close_time} 
+                          value={storeConfig.close_time}
                           onChange={(e) => setStoreConfig({...storeConfig, close_time: e.target.value})}
-                          className="bg-white rounded-xl border-border text-foreground font-bold"
+                          className="rounded-xl border-border h-10 text-sm font-medium"
                         />
                       </div>
-                    </>
-                  )}
-                </CardContent>
-              </Card>
-
-              <Card className="border-border bg-white rounded-3xl overflow-hidden shadow-sm">
-                <CardHeader className="bg-muted/30 pb-6">
-                  <CardTitle className="text-lg flex items-center gap-2 text-foreground font-black uppercase tracking-tight">
-                    <Hash className="h-5 w-5 text-foreground" /> Pengaturan Nomor Transaksi (ID)
-                  </CardTitle>
-                  <CardDescription className="text-muted-foreground">Atur bagaimana nomor struk/transaksi dibuat.</CardDescription>
-                </CardHeader>
-                <CardContent className="pt-6 space-y-4">
-                  {!storeConfig ? <Loader2 className="animate-spin" /> : (
-                    <>
-                      <div className="space-y-2">
-                        <Label className="text-foreground font-bold text-[10px] uppercase tracking-widest">Mode Penomoran</Label>
-                        <Select 
-                          value={storeConfig.transaction_id_mode || 'auto'} 
-                          onValueChange={(val) => setStoreConfig({...storeConfig, transaction_id_mode: val})}
-                        >
-                          <SelectTrigger className="bg-white rounded-xl border-border text-foreground font-bold">
-                            <SelectValue placeholder="Pilih Mode" />
-                          </SelectTrigger>
-                          <SelectContent className="rounded-xl border-border bg-white">
-                            <SelectItem value="auto" className="font-bold text-foreground">Otomatis (Sistem)</SelectItem>
-                            <SelectItem value="manual" className="font-bold text-foreground">Manual (Input Kasir)</SelectItem>
-                          </SelectContent>
-                        </Select>
-                        <p className="text-[10px] text-muted-foreground uppercase font-bold px-1">
-                          {storeConfig.transaction_id_mode === 'manual' 
-                            ? "* KASIR WAJIB INPUT NOMOR STRUK SAAT PEMBAYARAN" 
-                            : "* SISTEM AKAN GENERATE NOMOR STRUK OTOMATIS"}
-                        </p>
-                      </div>
-
-                      {storeConfig.transaction_id_mode !== 'manual' && (
-                        <div className="space-y-2 animate-in fade-in slide-in-from-top-2">
-                          <Label className="text-foreground font-bold text-[10px] uppercase tracking-widest">Prefix ID Transaksi (Otomatis)</Label>
-                          <Input 
-                            value={storeConfig.transaction_prefix || 'TRX'} 
-                            onChange={(e) => setStoreConfig({...storeConfig, transaction_prefix: e.target.value.toUpperCase()})}
-                            placeholder="Contoh: TRX, INV, WUD"
-                            className="bg-white rounded-xl border-border font-mono font-black text-foreground"
-                          />
-                          <p className="text-[10px] text-muted-foreground">
-                            Contoh ID: <span className="text-foreground font-bold font-mono">{storeConfig.transaction_prefix || 'TRX'}-20240101-ABCD</span>
-                          </p>
-                        </div>
-                      )}
                     </>
                   )}
                 </CardContent>
               </Card>
             </div>
 
-            <div className="space-y-8">
-              <Card className="border-border bg-white rounded-3xl overflow-hidden shadow-sm">
-                <CardHeader className="bg-muted/30 pb-6">
-                  <CardTitle className="text-lg flex items-center gap-2 text-foreground font-black uppercase tracking-tight">
-                    <MessageSquare className="h-5 w-5 text-foreground" /> Pesan Penutup (Footer Struk)
+            <div className="space-y-4">
+              <Card className="border-border bg-card rounded-xl overflow-hidden shadow-none">
+                <CardHeader className="bg-muted/30 px-4 py-3 border-b border-border">
+                  <CardTitle className="text-sm flex items-center gap-2 text-foreground font-semibold">
+                    <Hash className="h-4 w-4" /> Penomoran Transaksi
                   </CardTitle>
-                  <CardDescription className="text-muted-foreground">Pesan yang akan dicetak di akhir struk pembayaran.</CardDescription>
                 </CardHeader>
-                <CardContent className="pt-6">
-                  {!storeConfig ? <Loader2 className="animate-spin" /> : (
-                    <textarea 
-                      value={storeConfig.footer_message} 
+                <CardContent className="p-4 space-y-3.5">
+                  {!storeConfig ? <Loader2 className="animate-spin h-5 w-5" /> : (
+                    <>
+                      <div className="space-y-1.5">
+                        <Label className="text-xs font-medium">Mode Penomoran</Label>
+                        <Select
+                          value={storeConfig.transaction_id_mode || 'auto'}
+                          onValueChange={(val) => setStoreConfig({...storeConfig, transaction_id_mode: val})}
+                        >
+                          <SelectTrigger className="rounded-xl border-border h-10 text-sm font-medium">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent className="rounded-xl border-border bg-card">
+                            <SelectItem value="auto" className="text-xs font-medium">Otomatis</SelectItem>
+                            <SelectItem value="manual" className="text-xs font-medium">Manual</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+
+                      {storeConfig.transaction_id_mode !== 'manual' && (
+                        <div className="space-y-1.5">
+                          <Label className="text-xs font-medium">Prefix ID Transaksi</Label>
+                          <Input
+                            value={storeConfig.transaction_prefix || 'TRX'}
+                            onChange={(e) => setStoreConfig({...storeConfig, transaction_prefix: e.target.value.toUpperCase()})}
+                            className="rounded-xl border-border h-10 font-mono text-sm font-semibold"
+                          />
+                        </div>
+                      )}
+                    </>
+                  )}
+                </CardContent>
+              </Card>
+
+              <Card className="border-border bg-card rounded-xl overflow-hidden shadow-none">
+                <CardHeader className="bg-muted/30 px-4 py-3 border-b border-border">
+                  <CardTitle className="text-sm flex items-center gap-2 text-foreground font-semibold">
+                    <MessageSquare className="h-4 w-4" /> Footer Struk
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="p-4">
+                  {!storeConfig ? <Loader2 className="animate-spin h-5 w-5" /> : (
+                    <textarea
+                      value={storeConfig.footer_message}
                       onChange={(e) => setStoreConfig({...storeConfig, footer_message: e.target.value})}
-                      className="w-full p-4 rounded-2xl bg-white border border-border text-sm min-h-[140px] focus:outline-none focus:ring-1 focus:ring-primary text-foreground font-medium"
-                      placeholder="Terima kasih telah berbelanja..."
+                      className="w-full p-3 rounded-xl bg-background border border-border text-sm min-h-[110px] focus:outline-none focus:ring-1 focus:ring-zinc-400 text-foreground"
                     />
                   )}
                 </CardContent>
               </Card>
 
-              <div className="flex justify-end p-2">
-                <Button 
-                   onClick={() => configMutation.mutate(storeConfig)} 
-                   className="w-full sm:w-auto bg-zinc-900 hover:bg-black text-white font-black rounded-2xl shadow-md shadow-black/10 h-14 px-10 gap-3"
-                   disabled={configMutation.isPending}
+              <div className="flex justify-end">
+                <Button
+                  onClick={() => configMutation.mutate(storeConfig)}
+                  className="w-full sm:w-auto bg-zinc-900 hover:bg-zinc-800 text-white font-medium rounded-xl h-10 px-6 text-xs gap-2"
+                  disabled={configMutation.isPending}
                 >
-                  {configMutation.isPending ? <Loader2 className="h-5 w-5 animate-spin" /> : <Save className="h-5 w-5" />}
-                  SIMPAN PERUBAHAN IDENTITAS
+                  {configMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+                  Simpan
                 </Button>
               </div>
             </div>
@@ -459,9 +443,9 @@ export default function StoreManagement() {
         </TabsContent>
 
         {/* Tab 2: Daftar Cabang/Outlet */}
-        <TabsContent value="branches" className="mt-8">
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
-            <h2 className="text-xl font-bold flex items-center gap-2"><Building2 className="h-5 w-5" /> Daftar Outlet Terdaftar</h2>
+        <TabsContent value="branches" className="mt-4">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4">
+            <h2 className="text-base font-semibold flex items-center gap-2"><Building2 className="h-4 w-4" /> Daftar Cabang</h2>
             <Dialog open={isAddOpen || !!editingBranch} onOpenChange={(open) => {
               if (!open) {
                 setIsAddOpen(false);
@@ -470,33 +454,32 @@ export default function StoreManagement() {
               }
             }}>
               <DialogTrigger asChild>
-                <Button onClick={() => setIsAddOpen(true)} className="w-full sm:w-auto bg-zinc-900 hover:bg-black text-white font-semibold rounded-2xl shadow-md shadow-black/10">
-                  <Plus className="mr-2 h-4 w-4" /> Tambah Cabang
+                <Button size="sm" onClick={() => setIsAddOpen(true)} className="w-full sm:w-auto bg-zinc-900 hover:bg-zinc-800 text-white font-medium rounded-lg h-9 px-3.5 text-xs">
+                  <Plus className="mr-1.5 h-3.5 w-3.5" /> Tambah Cabang
                 </Button>
               </DialogTrigger>
-              <DialogContent className="w-[95vw] sm:max-w-[425px] max-h-[90vh] overflow-y-auto bg-white border-border">
-                <DialogHeader>
-                  <DialogTitle className="text-foreground font-black uppercase tracking-tight">
-                    {editingBranch ? 'Edit Cabang' : 'Tambah Cabang Baru'}
+              <DialogContent className="w-[95vw] sm:max-w-[420px] bg-card border-border rounded-2xl p-0 overflow-hidden">
+                <DialogHeader className="bg-zinc-900 text-white px-5 py-3.5 border-b border-zinc-800">
+                  <DialogTitle className="text-base font-bold text-white">
+                    {editingBranch ? 'Edit Cabang' : 'Tambah Cabang'}
                   </DialogTitle>
-                  <DialogDescription className="text-muted-foreground font-bold text-[10px] uppercase tracking-widest">Informasi outlet atau unit bisnis baru.</DialogDescription>
                 </DialogHeader>
-                <form onSubmit={(e) => { e.preventDefault(); branchMutation.mutate(formData); }} className="space-y-4 pt-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="name" className="text-foreground font-bold text-[10px] uppercase tracking-widest">Nama Cabang</Label>
-                    <Input id="name" value={formData.name} onChange={(e) => setFormData({...formData, name: e.target.value})} required className="bg-white border-border rounded-xl text-foreground font-bold" />
+                <form onSubmit={(e) => { e.preventDefault(); branchMutation.mutate(formData); }} className="space-y-3.5 p-4">
+                  <div className="space-y-1.5">
+                    <Label htmlFor="name" className="text-xs font-medium">Nama Cabang</Label>
+                    <Input id="name" value={formData.name} onChange={(e) => setFormData({...formData, name: e.target.value})} required className="border-border rounded-xl h-10 text-sm font-medium" />
                   </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="address" className="text-foreground font-bold text-[10px] uppercase tracking-widest">Alamat</Label>
-                    <Input id="address" value={formData.address} onChange={(e) => setFormData({...formData, address: e.target.value})} required className="bg-white border-border rounded-xl text-foreground" />
+                  <div className="space-y-1.5">
+                    <Label htmlFor="address" className="text-xs font-medium">Alamat</Label>
+                    <Input id="address" value={formData.address} onChange={(e) => setFormData({...formData, address: e.target.value})} required className="border-border rounded-xl h-10 text-sm" />
                   </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="phone" className="text-foreground font-bold text-[10px] uppercase tracking-widest">Telepon</Label>
-                    <Input id="phone" value={formData.phone} onChange={(e) => setFormData({...formData, phone: e.target.value})} className="bg-white border-border rounded-xl text-foreground" />
+                  <div className="space-y-1.5">
+                    <Label htmlFor="phone" className="text-xs font-medium">Telepon</Label>
+                    <Input id="phone" value={formData.phone} onChange={(e) => setFormData({...formData, phone: e.target.value})} className="border-border rounded-xl h-10 text-sm" />
                   </div>
-                  <DialogFooter>
-                    <Button type="submit" className="w-full bg-zinc-900 hover:bg-black text-white rounded-xl h-11" disabled={branchMutation.isPending}>
-                       {branchMutation.isPending ? <Loader2 className="animate-spin" /> : 'Simpan Data Cabang'}
+                  <DialogFooter className="pt-2">
+                    <Button type="submit" className="w-full bg-zinc-900 hover:bg-zinc-800 text-white rounded-xl h-10 text-xs font-medium" disabled={branchMutation.isPending}>
+                      {branchMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Simpan'}
                     </Button>
                   </DialogFooter>
                 </form>
@@ -504,31 +487,33 @@ export default function StoreManagement() {
             </Dialog>
           </div>
 
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
             {isLoadingBranches ? (
-                Array(3).fill(0).map((_, i) => <div key={i} className="h-40 bg-muted animate-pulse rounded-3xl" />)
+                Array(3).fill(0).map((_, i) => <div key={i} className="h-32 bg-muted animate-pulse rounded-xl" />)
             ) : branches.length === 0 ? (
-                <div className="col-span-full py-12 text-center bg-white border border-dashed border-border rounded-3xl">
-                    <p className="text-foreground opacity-40 font-bold">Belum ada cabang terdaftar.</p>
+                <div className="col-span-full py-10 text-center bg-card border border-dashed border-border rounded-xl">
+                    <p className="text-muted-foreground text-xs">Belum ada cabang.</p>
                 </div>
             ) : branches.map((branch: any) => (
-              <div key={branch.id} className="relative bg-white border border-border p-6 rounded-3xl shadow-sm hover:shadow-lg transition-all group overflow-hidden">
-                <div className="absolute top-0 right-0 p-4 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
-                   <div className="flex gap-2">
-                     <Button variant="secondary" size="icon" className="h-8 w-8 rounded-lg" onClick={() => {
-                        setEditingBranch(branch);
-                        setFormData({ name: branch.name, address: branch.address || '', phone: branch.phone || '' });
-                     }}><Edit2 className="h-4 w-4" /></Button>
-                     <Button variant="destructive" size="icon" className="h-8 w-8 rounded-lg" onClick={() => {
-                        if (confirm('Hapus cabang ini?')) deleteBranchSub.mutate(branch.id);
-                     }}><Trash2 className="h-4 w-4" /></Button>
-                   </div>
+              <div key={branch.id} className="relative bg-card border border-border p-4 rounded-xl group">
+                <div className="flex items-start justify-between gap-2 mb-3">
+                  <div className="flex items-center gap-2.5">
+                    <div className="h-9 w-9 rounded-lg bg-muted flex items-center justify-center"><Building2 className="h-4 w-4 text-foreground" /></div>
+                    <h3 className="text-sm font-bold text-foreground">{branch.name}</h3>
+                  </div>
+                  <div className="flex gap-1">
+                    <Button variant="ghost" size="icon" className="h-7 w-7 rounded-lg" onClick={() => {
+                      setEditingBranch(branch);
+                      setFormData({ name: branch.name, address: branch.address || '', phone: branch.phone || '' });
+                    }}><Edit2 className="h-3.5 w-3.5" /></Button>
+                    <Button variant="ghost" size="icon" className="h-7 w-7 rounded-lg text-muted-foreground hover:text-red-600" onClick={() => {
+                      if (confirm('Hapus cabang ini?')) deleteBranchSub.mutate(branch.id);
+                    }}><Trash2 className="h-3.5 w-3.5" /></Button>
+                  </div>
                 </div>
-                <div className="h-12 w-12 rounded-2xl bg-muted flex items-center justify-center mb-4"><Building2 className="h-6 w-6 text-foreground" /></div>
-                <h3 className="text-xl font-black text-foreground mb-4 uppercase tracking-tighter">{branch.name}</h3>
-                <div className="space-y-3 text-sm text-muted-foreground font-medium">
-                  <div className="flex items-start gap-2"><MapPin className="h-4 w-4 mt-0.5 text-foreground" /><p className="line-clamp-2">{branch.address || '-'}</p></div>
-                  <div className="flex items-center gap-2"><Phone className="h-4 w-4 text-foreground" /><p>{branch.phone || '-'}</p></div>
+                <div className="space-y-1.5 text-xs text-muted-foreground">
+                  <div className="flex items-start gap-2"><MapPin className="h-3.5 w-3.5 mt-0.5 shrink-0" /><p className="line-clamp-2">{branch.address || '-'}</p></div>
+                  <div className="flex items-center gap-2"><Phone className="h-3.5 w-3.5 shrink-0" /><p>{branch.phone || '-'}</p></div>
                 </div>
               </div>
             ))}

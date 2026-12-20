@@ -47,7 +47,11 @@ const menuItems = [
   { icon: "👥", label: 'Pelanggan', path: '/customers' },
   { icon: "🏠", label: 'Kelola Toko', path: '/store' },
   { icon: "🔑", label: 'Kelola Pengguna', path: '/users' },
+  { icon: "🪪", label: 'Karyawan', path: '/employees' },
   { icon: "💸", label: 'Pengaturan Gaji', path: '/users/payroll' },
+  { icon: "📸", label: 'Absensi Karyawan', path: '/attendance' },
+  { icon: "🛠️", label: 'Aturan Absen & Gaji', path: '/hr-settings' },
+  { icon: "👤", label: 'Portal Karyawan', path: '/portal' },
   { 
     label: 'Sistem', 
     isHeader: true 

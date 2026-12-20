@@ -225,13 +225,10 @@ export default function Products() {
   };
 
   return (
-    <div className="space-y-6 animate-fade-in">
-      <div className="flex flex-col xl:flex-row xl:items-start justify-between gap-6 mb-2">
-        <div className="space-y-4">
-          <div>
-            <h1 className="text-2xl md:text-3xl font-black tracking-tighter text-foreground uppercase italic leading-none">Kelola Produk</h1>
-            <p className="text-muted-foreground text-[10px] md:text-xs font-bold uppercase tracking-widest">Daftar semua produk dan pengaturan harga.</p>
-          </div>
+    <div className="space-y-4 pb-8">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-xl md:text-2xl font-bold tracking-tight text-foreground">Kelola Produk</h1>
           <Dialog open={isAddOpen || !!editingProduct} onOpenChange={(open) => {
             if (!open) {
               setIsAddOpen(false);
@@ -239,128 +236,128 @@ export default function Products() {
               resetForm();
             }
           }}>
-            <div className="flex flex-wrap gap-2">
-              <Button 
-                variant="outline" 
+            <div className="flex flex-wrap items-center gap-1.5">
+              <Button
+                variant="outline"
+                size="sm"
                 onClick={downloadTemplate}
-                className="rounded-xl border-border hover:bg-muted gap-2 hidden sm:flex text-foreground font-bold text-xs h-10 px-3 transition-all shadow-sm"
+                className="rounded-lg border-border bg-card hidden sm:flex text-foreground font-medium text-xs h-9 px-3"
               >
-                <Download className="h-3.5 w-3.5 text-foreground" />
+                <Download className="mr-1.5 h-3.5 w-3.5" />
                 Template
               </Button>
-              <Button 
-                variant="outline" 
+              <Button
+                variant="outline"
+                size="sm"
                 onClick={() => document.getElementById('product-upload')?.click()}
-                className="rounded-xl border-border hover:bg-muted gap-2 text-foreground font-bold text-xs h-10 px-3 transition-all shadow-sm"
+                className="rounded-lg border-border bg-card text-foreground font-medium text-xs h-9 px-3"
               >
-                <Upload className="h-3.5 w-3.5 text-foreground" />
+                <Upload className="mr-1.5 h-3.5 w-3.5" />
                 Impor
-                <input 
-                  id="product-upload" 
-                  type="file" 
-                  accept=".xlsx, .xls, .csv" 
-                  className="hidden" 
-                  onChange={handleFileUpload} 
+                <input
+                  id="product-upload"
+                  type="file"
+                  accept=".xlsx, .xls, .csv"
+                  className="hidden"
+                  onChange={handleFileUpload}
                 />
               </Button>
               <DialogTrigger asChild>
-                <Button onClick={() => setIsAddOpen(true)} className="bg-zinc-900 hover:bg-black text-white font-black rounded-xl h-10 px-4 shadow-sm transition-all">
-                  <Plus className="mr-2 h-3.5 w-3.5" /> Tambah Produk
+                <Button size="sm" onClick={() => setIsAddOpen(true)} className="bg-zinc-900 hover:bg-zinc-800 text-white font-medium text-xs rounded-lg h-9 px-3.5">
+                  <Plus className="mr-1.5 h-3.5 w-3.5" /> Tambah
                 </Button>
               </DialogTrigger>
             </div>
-            <DialogContent className="w-[95vw] sm:max-w-[425px] max-h-[90vh] overflow-y-auto bg-white border-border rounded-3xl p-0">
-              <DialogHeader className="bg-muted/40 p-6 border-b border-border sticky top-0 z-10">
-                <DialogTitle className="text-foreground font-black uppercase tracking-widest flex items-center gap-2">
-                  <Package className="h-5 w-5 text-foreground" />
+            <DialogContent className="w-[95vw] sm:max-w-[425px] max-h-[90vh] overflow-y-auto bg-card border-border rounded-2xl p-0">
+              <DialogHeader className="bg-zinc-900 text-white px-5 py-3.5 border-b border-zinc-800 sticky top-0 z-10">
+                <DialogTitle className="text-base font-bold text-white">
                   {editingProduct ? 'Edit Produk' : 'Tambah Produk'}
                 </DialogTitle>
               </DialogHeader>
-              <form onSubmit={handleSubmit} className="space-y-4 p-6">
-                <div className="space-y-2">
-                  <Label htmlFor="name" className="text-foreground font-bold text-[10px] uppercase tracking-widest">Nama Produk</Label>
+              <form onSubmit={handleSubmit} className="space-y-3.5 p-4">
+                <div className="space-y-1.5">
+                  <Label htmlFor="name" className="text-xs font-medium">Nama Produk</Label>
                   <Input
                     id="name"
                     value={formData.name}
                     onChange={(e) => setFormData({...formData, name: e.target.value})}
                     required
-                    className="bg-white border-border rounded-xl h-11 text-foreground font-semibold"
+                    className="border-border rounded-xl h-10 text-sm"
                   />
                 </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="capital_price" className="text-foreground font-bold text-[10px] uppercase tracking-widest">Harga Modal (Rp)</Label>
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-1.5">
+                    <Label htmlFor="capital_price" className="text-xs font-medium">Harga Modal (Rp)</Label>
                     <Input
                       id="capital_price"
                       type="number"
                       value={formData.capital_price}
                       onChange={(e) => setFormData({...formData, capital_price: e.target.value})}
                       required
-                      className="bg-white border-border rounded-xl h-11 text-foreground font-semibold"
+                      className="border-border rounded-xl h-10 text-sm"
                     />
                   </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="price" className="text-foreground font-bold text-[10px] uppercase tracking-widest">Harga Jual (Rp)</Label>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="price" className="text-xs font-medium">Harga Jual (Rp)</Label>
                     <Input
                       id="price"
                       type="number"
                       value={formData.price}
                       onChange={(e) => setFormData({...formData, price: e.target.value})}
                       required
-                      className="bg-white border-border rounded-xl h-11 text-foreground font-semibold"
+                      className="border-border rounded-xl h-10 text-sm"
                     />
                   </div>
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="category" className="text-foreground font-bold text-[10px] uppercase tracking-widest">Kategori</Label>
-                  <Select 
-                    value={formData.category_id} 
+                <div className="space-y-1.5">
+                  <Label htmlFor="category" className="text-xs font-medium">Kategori</Label>
+                  <Select
+                    value={formData.category_id}
                     onValueChange={(val) => setFormData({...formData, category_id: val})}
                   >
-                    <SelectTrigger className="bg-white border-border rounded-xl h-11 text-foreground font-semibold">
-                      <SelectValue placeholder="Pilih Kategori" />
+                    <SelectTrigger className="border-border rounded-xl h-10 text-sm font-medium">
+                      <SelectValue />
                     </SelectTrigger>
-                    <SelectContent className="bg-white border-border rounded-xl">
+                    <SelectContent className="bg-card border-border rounded-xl">
                       {categories?.map((cat) => (
-                        <SelectItem key={cat.id} value={cat.id} className="font-semibold">{cat.name}</SelectItem>
+                        <SelectItem key={cat.id} value={cat.id} className="text-xs font-medium">{cat.name}</SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="image" className="text-foreground font-bold text-[10px] uppercase tracking-widest">Foto Produk</Label>
-                  <div className="flex flex-col gap-4">
-                    <div 
+                <div className="space-y-1.5">
+                  <Label htmlFor="image" className="text-xs font-medium">Foto</Label>
+                  <div className="flex flex-col gap-3">
+                    <div
                       onClick={() => document.getElementById('image-upload')?.click()}
-                      className="h-40 w-full rounded-2xl border-2 border-dashed border-border bg-muted/40 flex items-center justify-center overflow-hidden relative group cursor-pointer hover:bg-muted transition-colors"
+                      className="h-32 w-full rounded-xl border border-dashed border-border bg-muted/30 flex items-center justify-center overflow-hidden relative group cursor-pointer hover:bg-muted/50 transition-colors"
                     >
                       {formData.image_url ? (
                         <>
                           <img src={formData.image_url} alt="Preview" className="h-full w-full object-cover" />
-                          <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-2">
-                            <Button 
-                              type="button" 
-                              variant="destructive" 
-                              size="sm" 
+                          <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                            <Button
+                              type="button"
+                              variant="destructive"
+                              size="sm"
                               onClick={(e) => {
                                 e.stopPropagation();
                                 if (confirm('Hapus foto ini?')) {
                                   setFormData({...formData, image_url: ''});
-                                  toast.success('Foto dihapus dari formulir');
+                                  toast.success('Foto dihapus');
                                 }
                               }}
-                              className="rounded-xl h-10 bg-white text-rose-500 hover:bg-rose-50 font-bold px-4 gap-2 shadow-xl"
+                              className="rounded-lg h-8 bg-white text-rose-600 hover:bg-rose-50 text-xs font-medium px-3 gap-1.5"
                             >
-                              <Trash2 className="h-4 w-4" />
-                              Hapus Foto
+                              <Trash2 className="h-3.5 w-3.5" />
+                              Hapus
                             </Button>
-                            <p className="text-[10px] text-white font-bold uppercase tracking-widest drop-shadow-md">Klik area lain untuk ganti</p>
                           </div>
                         </>
                       ) : (
-                        <div className="flex flex-col items-center gap-2 text-foreground opacity-20 group-hover:opacity-60 transition-opacity text-center px-4">
-                          <Upload className="h-8 w-8" />
-                          <p className="text-[10px] font-bold uppercase tracking-widest">Klik di sini untuk Upload Foto</p>
+                        <div className="flex flex-col items-center gap-1.5 text-muted-foreground">
+                          <Upload className="h-5 w-5" />
+                          <span className="text-xs font-medium">Upload Foto</span>
                         </div>
                       )}
                     </div>
@@ -368,27 +365,27 @@ export default function Products() {
                       id="image-upload"
                       type="file"
                       accept="image/*"
-                      className="hidden" // Hide the original ugly input
+                      className="hidden"
                       onChange={async (e) => {
                         const file = e.target.files?.[0];
                         if (!file) return;
-  
+
                         try {
-                          toast.info('Sedang mengunggah gambar...');
+                          toast.info('Mengunggah gambar...');
                           const fileExt = file.name.split('.').pop();
                           const fileName = `${Math.random()}.${fileExt}`;
                           const filePath = `${fileName}`;
-  
+
                           const { error: uploadError } = await supabase.storage
                             .from('store-logos')
                             .upload(filePath, file);
-  
+
                           if (uploadError) throw uploadError;
-  
+
                           const { data: { publicUrl } } = supabase.storage
                             .from('store-logos')
                             .getPublicUrl(filePath);
-  
+
                           setFormData({ ...formData, image_url: publicUrl });
                           toast.success('Gambar berhasil diunggah');
                         } catch (error: any) {
@@ -398,15 +395,15 @@ export default function Products() {
                     />
                   </div>
                 </div>
-                <Button 
-                  type="submit" 
-                  className="w-full bg-zinc-900 hover:bg-black text-white h-12 rounded-xl font-black mt-4 shadow-lg shadow-black/20"
+                <Button
+                  type="submit"
+                  className="w-full bg-zinc-900 hover:bg-zinc-800 text-white h-10 rounded-xl text-xs font-medium"
                   disabled={createMutation.isPending || updateMutation.isPending}
                 >
                   {(createMutation.isPending || updateMutation.isPending) ? (
-                    <Loader2 className="h-5 w-5 animate-spin" />
+                    <Loader2 className="h-4 w-4 animate-spin" />
                   ) : (
-                    editingProduct ? 'SIMPAN PERUBAHAN' : 'SIMPAN PRODUK'
+                    'Simpan'
                   )}
                 </Button>
               </form>
@@ -414,105 +411,100 @@ export default function Products() {
           </Dialog>
         </div>
 
-        {/* Filters inline at the top right */}
-        <div className="bg-white p-3 rounded-2xl border border-border shadow-sm w-full xl:w-auto">
-          <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-            <div className="relative flex-1 sm:w-[250px]">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-foreground" />
-              <Input 
-                placeholder="Cari nama produk..." 
-                className="pl-10 bg-muted/40 border-none rounded-xl h-10 text-foreground font-semibold text-xs focus-visible:ring-1 focus-visible:ring-zinc-400"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
-            </div>
-            <div className="hidden sm:block h-8 w-px bg-border mx-1" />
-            <div className="flex items-center gap-2 flex-1 sm:flex-none">
-              <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-                <SelectTrigger className="w-full sm:w-[160px] bg-muted/40 border-none rounded-xl h-10 text-foreground font-semibold text-xs focus-visible:ring-1 focus-visible:ring-zinc-400">
-                  <SelectValue placeholder="Semua Kategori" />
-                </SelectTrigger>
-                <SelectContent className="bg-white border-border rounded-xl">
-                  <SelectItem value="all" className="font-bold text-xs">Semua Kategori</SelectItem>
-                  {categories?.map((cat) => (
-                    <SelectItem key={cat.id} value={cat.id} className="font-semibold text-xs">{cat.name}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+        {/* Filters */}
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2 bg-card p-1.5 rounded-xl border border-border w-full lg:w-auto">
+          <div className="relative flex-1 sm:w-[220px]">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              aria-label="Cari produk"
+              className="pl-9 bg-transparent border-none rounded-lg h-8 text-xs focus-visible:ring-0"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
           </div>
+          <div className="hidden sm:block h-5 w-px bg-border" />
+          <Select value={categoryFilter} onValueChange={setCategoryFilter}>
+            <SelectTrigger className="w-full sm:w-[160px] bg-transparent border-none rounded-lg h-8 text-xs font-medium focus:ring-0">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent className="bg-card border-border rounded-xl">
+              <SelectItem value="all" className="text-xs font-medium">Semua Kategori</SelectItem>
+              {categories?.map((cat) => (
+                <SelectItem key={cat.id} value={cat.id} className="text-xs font-medium">{cat.name}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
       </div>
 
       {/* Product List */}
-      <div className="responsive-table-container">
+      <div className="responsive-table-container rounded-xl border border-border bg-card overflow-hidden">
         <Table className="min-w-[650px]">
-          <TableHeader className="bg-muted/50 table-header-glass">
+          <TableHeader className="bg-muted/40">
             <TableRow className="border-border hover:bg-transparent">
-              <TableHead className="text-foreground font-black uppercase text-[10px] tracking-widest">Produk</TableHead>
-              <TableHead className="text-foreground font-black uppercase text-[10px] tracking-widest">Kategori</TableHead>
-              <TableHead className="text-foreground font-black uppercase text-[10px] tracking-widest">Stok</TableHead>
-              <TableHead className="text-foreground font-black uppercase text-[10px] tracking-widest">Harga Modal</TableHead>
-              <TableHead className="text-foreground font-black uppercase text-[10px] tracking-widest">Harga Jual</TableHead>
-              <TableHead className="text-right text-foreground font-black uppercase text-[10px] tracking-widest">Aksi</TableHead>
+              <TableHead className="text-xs font-medium">Produk</TableHead>
+              <TableHead className="text-xs font-medium">Kategori</TableHead>
+              <TableHead className="text-xs font-medium">Stok</TableHead>
+              <TableHead className="text-xs font-medium">Harga Modal</TableHead>
+              <TableHead className="text-xs font-medium">Harga Jual</TableHead>
+              <TableHead className="text-right text-xs font-medium">Aksi</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {isLoadingProducts ? (
               <TableRow>
-                <TableCell colSpan={4} className="h-24 text-center">
-                  <Loader2 className="h-6 w-6 animate-spin mx-auto text-foreground" />
+                <TableCell colSpan={6} className="h-24 text-center">
+                  <Loader2 className="h-5 w-5 animate-spin mx-auto text-muted-foreground" />
                 </TableCell>
               </TableRow>
             ) : filteredProducts?.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={4} className="h-24 text-center text-foreground opacity-40 font-bold">
-                  Tidak ada produk ditemukan.
+                <TableCell colSpan={6} className="h-24 text-center text-xs text-muted-foreground">
+                  Tidak ada produk.
                 </TableCell>
               </TableRow>
             ) : (
               filteredProducts?.map((p) => (
                 <TableRow key={p.id} className="border-border hover:bg-muted/30 transition-colors">
-                  <TableCell>
-                    <div className="flex items-center gap-3">
-                      <div className="h-10 w-10 rounded-xl bg-muted/40 flex items-center justify-center shrink-0 border border-border">
+                  <TableCell className="py-2.5">
+                    <div className="flex items-center gap-2.5">
+                      <div className="h-8 w-8 rounded-lg bg-muted/40 flex items-center justify-center shrink-0 border border-border">
                         {p.image_url ? (
-                          <img src={p.image_url} alt={p.name} className="h-full w-full object-cover rounded-xl" />
+                          <img src={p.image_url} alt={p.name} className="h-full w-full object-cover rounded-lg" />
                         ) : (
-                          <Package className="h-5 w-5 text-muted-foreground opacity-40" />
+                          <Package className="h-4 w-4 text-muted-foreground" />
                         )}
                       </div>
-                      <div className="font-bold text-foreground truncate max-w-[200px]">
+                      <div className="text-xs font-medium text-foreground truncate max-w-[220px]">
                         {p.name}
                       </div>
                     </div>
                   </TableCell>
-                  <TableCell>
-                    <div className="inline-flex items-center rounded-lg bg-secondary px-2.5 py-0.5 text-xs font-semibold text-foreground">
-                      {p.categories?.name || 'Tanpa Kategori'}
-                    </div>
+                  <TableCell className="py-2.5">
+                    <span className="inline-flex items-center rounded bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+                      {p.categories?.name || '-'}
+                    </span>
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="py-2.5">
                     <div className={cn(
-                      "font-black text-sm",
-                      (p.stock || 0) <= 5 ? "text-rose-500 animate-pulse" : "text-foreground"
+                      "font-semibold text-xs tabular-nums",
+                      (p.stock || 0) <= 5 ? "text-rose-600" : "text-foreground"
                     )}>
                       {p.stock || 0}
-                      {(p.stock || 0) <= 5 && <span className="ml-2 text-[8px] uppercase tracking-tighter bg-rose-100 px-1.5 py-0.5 rounded">Low</span>}
                     </div>
                   </TableCell>
-                  <TableCell className="font-bold text-foreground">
+                  <TableCell className="text-xs text-muted-foreground tabular-nums py-2.5">
                     Rp {p.capital_price ? p.capital_price.toLocaleString('id-ID') : '0'}
                   </TableCell>
-                  <TableCell className="font-bold text-foreground">
+                  <TableCell className="text-xs font-semibold text-foreground tabular-nums py-2.5">
                     Rp {p.price.toLocaleString('id-ID')}
                   </TableCell>
-                  <TableCell className="text-right">
-                    <div className="flex justify-end gap-2">
+                  <TableCell className="text-right py-2.5">
+                    <div className="flex justify-end gap-1">
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="rounded-xl hover:bg-emerald-500/10 hover:text-emerald-500"
+                        className="h-8 w-8 rounded-lg text-muted-foreground hover:text-foreground"
                         onClick={() => {
                           setEditingProduct(p);
                           setFormData({
@@ -520,23 +512,24 @@ export default function Products() {
                             price: p.price.toString(),
                             capital_price: (p.capital_price || 0).toString(),
                             stock: (p.stock || 0).toString(),
-                            category_id: p.category_id || ''
+                            category_id: p.category_id || '',
+                            image_url: p.image_url || ''
                           });
                         }}
                       >
-                        <Edit2 className="h-4 w-4" />
+                        <Edit2 className="h-3.5 w-3.5" />
                       </Button>
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="rounded-xl hover:bg-destructive/10 hover:text-destructive"
+                        className="h-8 w-8 rounded-lg text-muted-foreground hover:text-red-600"
                         onClick={() => {
-                          if (confirm('Apakah Anda yakin ingin menghapus produk ini?')) {
+                          if (confirm('Hapus produk ini?')) {
                             deleteMutation.mutate(p.id);
                           }
                         }}
                       >
-                        <Trash2 className="h-4 w-4" />
+                        <Trash2 className="h-3.5 w-3.5" />
                       </Button>
                     </div>
                   </TableCell>

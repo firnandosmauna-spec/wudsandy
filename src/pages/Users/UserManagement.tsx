@@ -27,7 +27,8 @@ import {
   SelectTrigger, 
   SelectValue 
 } from "@/components/ui/select";
-import { UserPlus, UserCircle, Shield, Trash2, Loader2, Search, Mail, Lock, User, Check } from 'lucide-react';
+import { UserPlus, UserCircle, Shield, Trash2, Loader2, Search, Mail, Lock, User, Check, RefreshCw, BadgeCheck } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
@@ -56,9 +57,24 @@ export default function UserManagement() {
     }
   });
 
+  // Fetch linked employees untuk status sinkronisasi
+  const { data: employees = [] } = useQuery({
+    queryKey: ['employees_list'],
+    queryFn: async () => {
+      const { data, error } = await (supabase.from('employees') as any)
+        .select('id, user_id, employee_code, position');
+      if (error) return [];
+      return data || [];
+    }
+  });
+
   // Create User Mutation
   const createMutation = useMutation({
     mutationFn: async (data: any) => {
+      // Simpan sesi admin saat ini agar tidak terganti oleh sesi user baru jika auto-confirm aktif
+      const { data: currentSessionData } = await supabase.auth.getSession();
+      const adminSession = currentSessionData?.session;
+
       const { data: authData, error } = await supabase.auth.signUp({
         email: data.email,
         password: data.password,
@@ -70,13 +86,52 @@ export default function UserManagement() {
         }
       });
       if (error) throw error;
+
+      // Sinkronkan langsung ke tabel employees jika user berhasil dibuat
+      if (authData?.user?.id) {
+        try {
+          const rolePosition =
+            data.role === 'admin'
+              ? 'Admin'
+              : data.role === 'waiter'
+                ? 'Pelayan / Waiter'
+                : data.role === 'staff'
+                  ? 'Staff'
+                  : 'Kasir';
+          await (supabase.from('employees') as any).upsert({
+            user_id: authData.user.id,
+            employee_code: `KRY-${String(employees.length + 1).padStart(3, '0')}`,
+            full_name: data.fullName || data.email.split('@')[0],
+            email: data.email,
+            position: rolePosition,
+            department: data.role === 'admin' ? 'Manajemen' : 'Operasional',
+            employment_status: 'active',
+            employment_type: 'full_time',
+            join_date: format(new Date(), 'yyyy-MM-dd')
+          }, { onConflict: 'user_id' });
+        } catch (syncErr) {
+          console.warn('Auto sync to employees failed:', syncErr);
+        }
+      }
+
+      // Kembalikan sesi admin jika signUp otomatis membuat sesi baru
+      if (authData?.session && adminSession) {
+        await supabase.auth.setSession({
+          access_token: adminSession.access_token,
+          refresh_token: adminSession.refresh_token,
+        });
+      }
+
       return authData;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['profiles'] });
+      queryClient.invalidateQueries({ queryKey: ['employees_list'] });
+      queryClient.invalidateQueries({ queryKey: ['profiles_for_employees'] });
+      queryClient.invalidateQueries({ queryKey: ['staff_payroll'] });
       setIsAddOpen(false);
       resetForm();
-      toast.success('Pengguna berhasil didaftarkan. Harap verifikasi email jika diaktifkan.');
+      toast.success('Pengguna & data karyawan berhasil didaftarkan.');
     },
     onError: (error: any) => {
       toast.error('Gagal mendaftarkan pengguna', { description: error.message });
@@ -120,159 +175,161 @@ export default function UserManagement() {
   );
 
   return (
-    <div className="space-y-6 animate-fade-in">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Kelola Pengguna</h1>
-          <p className="text-muted-foreground mt-1 text-xs sm:text-sm">Atur hak akses karyawan dan administrator sistem.</p>
-        </div>
-        <Dialog open={isAddOpen} onOpenChange={(open) => {
-          if (!open) {
-            setIsAddOpen(false);
-            resetForm();
-          }
-        }}>
-          <DialogTrigger asChild>
-            <Button className="gradient-primary text-primary-foreground font-semibold rounded-xl pos-shadow w-full sm:w-auto h-11">
-              <UserPlus className="mr-2 h-4 w-4" /> Tambah Karyawan
+    <div className="space-y-4 pb-8">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <h1 className="text-xl md:text-2xl font-bold tracking-tight text-foreground">Kelola Pengguna</h1>
+        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+          <div className="relative flex-1 sm:w-[200px]">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              aria-label="Cari pengguna"
+              className="pl-9 bg-card border-border rounded-xl h-9 text-xs"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </div>
+          <Link to="/employees">
+            <Button variant="outline" size="sm" className="rounded-lg border-border font-medium h-9 px-3 text-xs gap-1.5">
+              <RefreshCw className="h-3.5 w-3.5" /> Data Karyawan
             </Button>
-          </DialogTrigger>
-          <DialogContent className="w-[95vw] sm:max-w-[425px] max-h-[90vh] overflow-y-auto bg-card border-border rounded-2xl">
-            <DialogHeader>
-              <DialogTitle>Daftarkan Pengguna Baru</DialogTitle>
-            </DialogHeader>
-            <form onSubmit={handleSubmit} className="space-y-4 pt-4">
-              <div className="space-y-2">
-                <Label htmlFor="fullName">Nama Lengkap</Label>
-                <div className="relative">
-                  <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                  <Input
-                    id="fullName"
-                    value={formData.fullName}
-                    onChange={(e) => setFormData({...formData, fullName: e.target.value})}
-                    placeholder="Nama Karyawan"
-                    required
-                    className="pl-10 bg-secondary border-border rounded-xl h-11"
-                  />
+          </Link>
+          <Dialog open={isAddOpen} onOpenChange={(open) => {
+            setIsAddOpen(open);
+            if (!open) {
+              resetForm();
+            }
+          }}>
+            <DialogTrigger asChild>
+              <Button size="sm" className="bg-zinc-900 hover:bg-zinc-800 text-white font-medium rounded-lg h-9 px-3.5 text-xs">
+                <UserPlus className="mr-1.5 h-3.5 w-3.5" /> Tambah
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="w-[95vw] sm:max-w-[420px] max-h-[90vh] overflow-y-auto bg-card border-border rounded-2xl p-0 overflow-hidden">
+              <DialogHeader className="bg-zinc-900 text-white px-5 py-3.5 border-b border-zinc-800">
+                <DialogTitle className="text-base font-bold text-white">Tambah Pengguna</DialogTitle>
+              </DialogHeader>
+              <form onSubmit={handleSubmit} className="space-y-3.5 p-4">
+                <div className="space-y-1.5">
+                  <Label htmlFor="fullName" className="text-xs font-medium">Nama Lengkap</Label>
+                  <div className="relative">
+                    <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input
+                      id="fullName"
+                      value={formData.fullName}
+                      onChange={(e) => setFormData({...formData, fullName: e.target.value})}
+                      required
+                      className="pl-9 border-border rounded-xl h-10 text-sm"
+                    />
+                  </div>
                 </div>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="email">Email Login</Label>
-                <div className="relative">
-                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                  <Input
-                    id="email"
-                    type="email"
-                    value={formData.email}
-                    onChange={(e) => setFormData({...formData, email: e.target.value})}
-                    placeholder="email@toko.com"
-                    required
-                    className="pl-10 bg-secondary border-border rounded-xl h-11"
-                  />
+                <div className="space-y-1.5">
+                  <Label htmlFor="email" className="text-xs font-medium">Email</Label>
+                  <div className="relative">
+                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input
+                      id="email"
+                      type="email"
+                      value={formData.email}
+                      onChange={(e) => setFormData({...formData, email: e.target.value})}
+                      required
+                      className="pl-9 border-border rounded-xl h-10 text-sm"
+                    />
+                  </div>
                 </div>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="password">Password</Label>
-                <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                  <Input
-                    id="password"
-                    type="password"
-                    value={formData.password}
-                    onChange={(e) => setFormData({...formData, password: e.target.value})}
-                    placeholder="Minimal 6 karakter"
-                    required
-                    className="pl-10 bg-secondary border-border rounded-xl h-11"
-                  />
+                <div className="space-y-1.5">
+                  <Label htmlFor="password" className="text-xs font-medium">Password</Label>
+                  <div className="relative">
+                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input
+                      id="password"
+                      type="password"
+                      value={formData.password}
+                      onChange={(e) => setFormData({...formData, password: e.target.value})}
+                      required
+                      className="pl-9 border-border rounded-xl h-10 text-sm"
+                    />
+                  </div>
                 </div>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="role">Peran (Role)</Label>
-                <Select 
-                  value={formData.role} 
-                  onValueChange={(val) => setFormData({...formData, role: val})}
-                >
-                  <SelectTrigger className="bg-secondary border-border rounded-xl h-11">
-                    <SelectValue placeholder="Pilih Peran" />
-                  </SelectTrigger>
-                  <SelectContent className="bg-card border-border">
-                    <SelectItem value="cashier">Kasir (Transaksi)</SelectItem>
-                    <SelectItem value="admin">Administrator (Penuh)</SelectItem>
-                    <SelectItem value="waiter">Pelayan (Hanya list)</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <DialogFooter className="pt-2">
-                <Button 
-                  type="submit" 
-                  className="w-full gradient-primary"
-                  disabled={createMutation.isPending}
-                >
-                  {createMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <><Check className="mr-2 h-4 w-4" /> Daftar Sekarang</>}
-                </Button>
-              </DialogFooter>
-            </form>
-          </DialogContent>
-        </Dialog>
-      </div>
-
-      {/* Filter */}
-      <div className="flex items-center gap-4 bg-card p-4 rounded-2xl border border-border shadow-sm">
-        <div className="relative flex-1 max-w-sm">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input 
-            placeholder="Cari nama atau email..." 
-            className="pl-10 bg-background border-border rounded-xl"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
+                <div className="space-y-1.5">
+                  <Label htmlFor="role" className="text-xs font-medium">Peran</Label>
+                  <Select
+                    value={formData.role}
+                    onValueChange={(val) => setFormData({...formData, role: val})}
+                  >
+                    <SelectTrigger className="border-border rounded-xl h-10 text-sm">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent className="bg-card border-border rounded-xl">
+                      <SelectItem value="staff" className="text-xs">Staff</SelectItem>
+                      <SelectItem value="cashier" className="text-xs">Kasir</SelectItem>
+                      <SelectItem value="waiter" className="text-xs">Pelayan</SelectItem>
+                      <SelectItem value="admin" className="text-xs">Admin</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <DialogFooter className="pt-2">
+                  <Button
+                    type="submit"
+                    className="w-full bg-zinc-900 hover:bg-zinc-800 text-white rounded-xl h-10 text-xs font-medium"
+                    disabled={createMutation.isPending}
+                  >
+                    {createMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Simpan'}
+                  </Button>
+                </DialogFooter>
+              </form>
+            </DialogContent>
+          </Dialog>
         </div>
       </div>
 
       {/* User Cards Grid */}
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
         {isLoading ? (
           Array(3).fill(0).map((_, i) => (
-            <div key={i} className="h-[150px] bg-muted animate-pulse rounded-2xl" />
+            <div key={i} className="h-[110px] bg-muted animate-pulse rounded-xl" />
           ))
         ) : filteredUsers?.length === 0 ? (
-          <div className="col-span-full py-20 text-center bg-card border border-dashed border-border rounded-2xl">
-            <UserCircle className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-            <p className="text-muted-foreground">Tidak ada pengguna ditemukan.</p>
+          <div className="col-span-full py-12 text-center bg-card border border-dashed border-border rounded-xl">
+            <UserCircle className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
+            <p className="text-xs text-muted-foreground">Tidak ada pengguna.</p>
           </div>
         ) : (
           filteredUsers?.map((user) => (
-            <div key={user.id} className="group relative bg-card border border-border p-5 rounded-2xl shadow-sm hover:shadow-md transition-all">
-              <div className="flex items-center gap-4">
-                <div className="h-12 w-12 rounded-2xl bg-primary/10 flex items-center justify-center font-black text-primary text-xl">
+            <div key={user.id} className="bg-card border border-border p-4 rounded-xl">
+              <div className="flex items-center gap-3">
+                <div className="h-10 w-10 rounded-xl bg-zinc-900 text-white flex items-center justify-center font-bold text-sm shrink-0">
                   {user.full_name ? user.full_name[0].toUpperCase() : '?'}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <h3 className="font-bold text-foreground truncate">{user.full_name || 'Tanpa Nama'}</h3>
+                  <h3 className="text-sm font-semibold text-foreground truncate">{user.full_name || 'Tanpa Nama'}</h3>
                   <p className="text-xs text-muted-foreground truncate">{user.email}</p>
                 </div>
-                <div className={cn(
-                    "flex items-center gap-1.5 px-2 py-1 rounded-lg text-[10px] font-black uppercase tracking-tight",
-                    user.role === 'admin' ? "bg-orange-500/10 text-orange-500" : "bg-blue-500/10 text-blue-500"
-                )}>
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-muted text-[11px] font-medium text-muted-foreground capitalize">
                   {user.role === 'admin' ? <Shield className="h-3 w-3" /> : <UserCircle className="h-3 w-3" />}
                   {user.role}
-                </div>
+                </span>
               </div>
-              
-              <div className="mt-4 pt-4 border-t border-border flex items-center justify-between">
-                <span className="text-[10px] text-muted-foreground">Dibuat: {user.created_at ? format(new Date(user.created_at), 'dd/MM/yyyy') : '-'}</span>
+
+              <div className="mt-3 pt-3 border-t border-border flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <span className="text-[11px] text-muted-foreground tabular-nums">{user.created_at ? format(new Date(user.created_at), 'dd/MM/yyyy') : '-'}</span>
+                  {employees.some((e: any) => e.user_id === user.id) && (
+                    <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-600 bg-emerald-500/10 px-1.5 py-0.5 rounded">
+                      <BadgeCheck className="h-3 w-3" /> Tersinkron
+                    </span>
+                  )}
+                </div>
                 <Button
-                    variant="ghost"
-                    size="sm"
-                    className="h-8 w-8 p-0 rounded-xl hover:bg-destructive/10 hover:text-destructive group-hover:opacity-100"
-                    onClick={() => {
-                        if (confirm('Apakah Anda yakin ingin menghapus profil pengguna ini?')) {
-                            deleteMutation.mutate(user.id);
-                        }
-                    }}
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7 rounded-lg text-muted-foreground hover:text-red-600"
+                  onClick={() => {
+                    if (confirm('Hapus profil pengguna ini?')) {
+                      deleteMutation.mutate(user.id);
+                    }
+                  }}
                 >
-                    <Trash2 className="h-4 w-4" />
+                  <Trash2 className="h-3.5 w-3.5" />
                 </Button>
               </div>
             </div>
