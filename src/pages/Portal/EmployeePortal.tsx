@@ -322,11 +322,14 @@ export default function EmployeePortal() {
 
   // Capture frame from video to canvas
   const captureSelfiePhoto = () => {
-    if (!videoRef.current) return;
     const video = videoRef.current;
+    if (!video || video.readyState < 2 || video.videoWidth === 0) {
+      toast.error('Kamera belum siap, tunggu sebentar');
+      return;
+    }
     const canvas = canvasRef.current || document.createElement('canvas');
     const maxWidth = 640;
-    const vw = video.videoWidth || 640;
+    const vw = video.videoWidth;
     const vh = video.videoHeight || 480;
     const scale = vw > maxWidth ? maxWidth / vw : 1;
     canvas.width = Math.round(vw * scale);
@@ -347,16 +350,36 @@ export default function EmployeePortal() {
     stopCamera();
   };
 
-  // Fallback upload from native camera/file picker
+  // Fallback upload from native camera/file picker (compressed to JPEG 640px)
   const handleFileCapture = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
 
     const reader = new FileReader();
     reader.onload = (event) => {
-      const dataUrl = event.target?.result as string;
-      setCapturedSelfie(dataUrl);
-      setIsCameraActive(false);
+      const rawUrl = event.target?.result as string;
+      const img = new Image();
+      img.onload = () => {
+        const canvas = canvasRef.current || document.createElement('canvas');
+        const maxWidth = 640;
+        const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          setCapturedSelfie(canvas.toDataURL('image/jpeg', 0.65));
+        } else {
+          setCapturedSelfie(rawUrl);
+        }
+        setIsCameraActive(false);
+      };
+      img.onerror = () => {
+        setCapturedSelfie(rawUrl);
+        setIsCameraActive(false);
+      };
+      img.src = rawUrl;
     };
     reader.readAsDataURL(file);
   };
@@ -371,15 +394,34 @@ export default function EmployeePortal() {
       return;
     }
 
+    if (attendanceType === 'in' && todayAttendance?.check_in_time) {
+      toast.error('Anda sudah absen masuk hari ini');
+      if (!todayAttendance?.check_out_time) setAttendanceType('out');
+      return;
+    }
+
+    if (attendanceType === 'out' && !todayAttendance?.check_in_time) {
+      toast.error('Harap lakukan Absen Masuk terlebih dahulu');
+      setAttendanceType('in');
+      return;
+    }
+
+    if (attendanceType === 'out' && todayAttendance?.check_out_time) {
+      toast.error('Anda sudah absen pulang hari ini');
+      return;
+    }
+
     if (hrSettings.require_selfie !== false && !capturedSelfie) {
-      toast.error('Harap ambil foto selfie terlebih dahulu!');
+      toast.error('Harap ambil foto selfie terlebih dahulu');
       return;
     }
 
     if (!user?.id) return;
     setIsSubmitting(true);
 
-    const nowIso = new Date().toISOString();
+    const now = new Date();
+    const nowIso = now.toISOString();
+    const currentDateStr = format(now, 'yyyy-MM-dd');
     let locationData: any = null;
 
     // Try getting geolocation
@@ -405,16 +447,16 @@ export default function EmployeePortal() {
         const openTime = hrSettings.work_start_time || storeConfig?.open_time || '08:00';
         const tolerance = Number(hrSettings.late_tolerance_minutes ?? 15);
         const [openHour, openMin] = openTime.split(':').map(Number);
-        const expectedTime = new Date();
+        const expectedTime = new Date(now);
         expectedTime.setHours(openHour || 8, (openMin || 0) + tolerance, 0, 0);
 
-        if (new Date() > expectedTime) {
+        if (now > expectedTime) {
           attendanceStatus = 'late';
         }
 
         const newRecord = {
           user_id: user.id,
-          date: todayDateStr,
+          date: currentDateStr,
           check_in_time: nowIso,
           check_in_photo: capturedSelfie,
           check_in_location: locationData,
@@ -422,41 +464,45 @@ export default function EmployeePortal() {
           notes: attendanceNote || (attendanceStatus === 'late' ? 'Masuk Terlambat' : 'Hadir Tepat Waktu'),
         };
 
-        // 1. Simpan ke database Supabase
         const { data, error } = await (supabase as any)
           .from('attendances')
-          .upsert(newRecord, { onConflict: 'user_id, date' })
+          .upsert(newRecord, { onConflict: 'user_id,date' })
           .select()
           .single();
 
-        // 2. Simpan ke local backup
-        saveLocalAttendance(user.id, newRecord);
+        if (error) throw error;
 
-        setTodayAttendance(newRecord);
-        toast.success('Absen Masuk Berhasil! 🎉', {
-          description: `Tercatat pukul ${format(new Date(), 'HH:mm')} WIB. Semangat bekerja!`
+        const saved = data || newRecord;
+        saveLocalAttendance(user.id, saved);
+        setTodayAttendance(saved);
+        toast.success('Absen Masuk Berhasil', {
+          description: `Tercatat pukul ${format(now, 'HH:mm')} WIB`
         });
         setAttendanceType('out');
       } else {
         // Check-out / Absen Pulang
         const updatedRecord = {
           user_id: user.id,
-          date: todayDateStr,
+          date: currentDateStr,
           check_out_time: nowIso,
           check_out_photo: capturedSelfie,
           check_out_location: locationData,
           notes: attendanceNote ? `${todayAttendance?.notes || ''} | ${attendanceNote}` : todayAttendance?.notes,
         };
 
-        const { error } = await (supabase as any)
+        const { data, error } = await (supabase as any)
           .from('attendances')
-          .upsert(updatedRecord, { onConflict: 'user_id, date' });
+          .upsert(updatedRecord, { onConflict: 'user_id,date' })
+          .select()
+          .single();
 
-        saveLocalAttendance(user.id, { ...todayAttendance, ...updatedRecord });
+        if (error) throw error;
 
-        setTodayAttendance((prev: any) => ({ ...prev, ...updatedRecord }));
-        toast.success('Absen Pulang Berhasil! 👋', {
-          description: `Tercatat pukul ${format(new Date(), 'HH:mm')} WIB. Terima kasih atas kerja keras Anda hari ini!`
+        const saved = data || { ...todayAttendance, ...updatedRecord };
+        saveLocalAttendance(user.id, saved);
+        setTodayAttendance(saved);
+        toast.success('Absen Pulang Berhasil', {
+          description: `Tercatat pukul ${format(now, 'HH:mm')} WIB`
         });
       }
 
@@ -465,11 +511,10 @@ export default function EmployeePortal() {
       loadAttendances();
     } catch (err: any) {
       console.error('Submit attendance error:', err);
-      // Fallback local save tetap jalan
       const record = {
         user_id: user.id,
-        date: todayDateStr,
-        ...(attendanceType === 'in' 
+        date: currentDateStr,
+        ...(attendanceType === 'in'
           ? { check_in_time: nowIso, check_in_photo: capturedSelfie, status: 'present' }
           : { check_out_time: nowIso, check_out_photo: capturedSelfie }
         ),
@@ -477,7 +522,10 @@ export default function EmployeePortal() {
       };
       saveLocalAttendance(user.id, record);
       setTodayAttendance((prev: any) => ({ ...prev, ...record }));
-      toast.success('Absensi tersimpan (Mode Offline / Cadangan)');
+      toast.warning('Tersimpan di perangkat (sinkronisasi server gagal)', {
+        description: err?.message || 'Periksa koneksi atau tabel attendances di database'
+      });
+      if (attendanceType === 'in') setAttendanceType('out');
       setCapturedSelfie(null);
     } finally {
       setIsSubmitting(false);
@@ -867,6 +915,7 @@ export default function EmployeePortal() {
                     autoPlay
                     playsInline
                     muted
+                    onLoadedMetadata={(e) => e.currentTarget.play().catch(() => {})}
                     className={`w-full h-full object-cover ${facingMode === 'user' ? '-scale-x-100' : ''}`}
                   />
                 )}
@@ -958,7 +1007,7 @@ export default function EmployeePortal() {
                 </div>
               )}
 
-              {capturedSelfie && (
+              {(capturedSelfie || hrSettings.require_selfie === false) && (
                 <div className="space-y-3 pt-3 border-t border-border animate-fade-in max-w-sm mx-auto">
                   <div className="space-y-1">
                     <Label className="text-[10px] font-semibold uppercase text-muted-foreground">Catatan (Opsional)</Label>
@@ -972,7 +1021,7 @@ export default function EmployeePortal() {
                   <Button
                     type="button"
                     onClick={handleSubmitAttendance}
-                    disabled={isSubmitting}
+                    disabled={isSubmitting || (!!todayAttendance?.check_in_time && !!todayAttendance?.check_out_time)}
                     className={`w-full h-10 font-semibold text-white text-xs rounded-xl gap-2 ${
                       attendanceType === 'in' ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-blue-600 hover:bg-blue-700'
                     }`}

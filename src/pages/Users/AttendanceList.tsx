@@ -285,7 +285,7 @@ export default function AttendanceList() {
                   durationStr = `${Math.floor(diff / 60)}j ${diff % 60}m`;
                 } else if (inTime) {
                   const diff = differenceInMinutes(new Date(), inTime);
-                  durationStr = `${Math.floor(diff / 60)}j (Aktif)`;
+                  durationStr = `${Math.floor(diff / 60)}j ${diff % 60}m (Aktif)`;
                 }
 
                 return (
