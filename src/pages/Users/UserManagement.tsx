@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { 
@@ -68,6 +68,43 @@ export default function UserManagement() {
       return data || [];
     }
   });
+
+  // Auto-sync pengguna (profiles) yang belum ada di tabel employees
+  const autoSyncedRef = useRef(false);
+  useEffect(() => {
+    if (autoSyncedRef.current || isLoading || !users || users.length === 0) return;
+    const linkedIds = new Set(employees.map((e: any) => e.user_id).filter(Boolean));
+    const missing = (users as any[]).filter((u) => !linkedIds.has(u.id));
+    if (missing.length === 0) return;
+
+    autoSyncedRef.current = true;
+    const rows = missing.map((u, idx) => ({
+      user_id: u.id,
+      employee_code: `KRY-${String(employees.length + idx + 1).padStart(3, '0')}`,
+      full_name: u.full_name || u.email?.split('@')[0] || 'Karyawan',
+      email: u.email || null,
+      position:
+        u.role === 'admin' || u.role === 'owner'
+          ? 'Admin'
+          : u.role === 'waiter'
+            ? 'Pelayan / Waiter'
+            : u.role === 'staff'
+              ? 'Staff'
+              : 'Kasir',
+      department: u.role === 'admin' || u.role === 'owner' ? 'Manajemen' : 'Operasional',
+      employment_status: 'active',
+      employment_type: 'full_time',
+      join_date: u.created_at ? format(new Date(u.created_at), 'yyyy-MM-dd') : format(new Date(), 'yyyy-MM-dd'),
+    }));
+
+    (supabase.from('employees') as any)
+      .upsert(rows, { onConflict: 'user_id' })
+      .then(({ error }: any) => {
+        if (!error) {
+          queryClient.invalidateQueries({ queryKey: ['employees_list'] });
+        }
+      });
+  }, [users, employees, isLoading, queryClient]);
 
   // Create User Mutation
   const createMutation = useMutation({
@@ -157,12 +194,16 @@ export default function UserManagement() {
               ? 'Staff'
               : 'Kasir';
       await (supabase.from('employees') as any)
-        .update({
+        .upsert({
+          user_id: id,
+          employee_code: `KRY-${String(id).substring(0, 5).toUpperCase()}`,
           full_name: fullName,
+          email: editingUser?.email || null,
           position: rolePosition,
           department: role === 'admin' || role === 'owner' ? 'Manajemen' : 'Operasional',
-        })
-        .eq('user_id', id);
+          employment_status: 'active',
+          employment_type: 'full_time',
+        }, { onConflict: 'user_id' });
 
       // Update password jika diisi
       let passwordUpdated = false;
@@ -208,9 +249,13 @@ export default function UserManagement() {
     }
   });
 
-  // Delete User Mutation (Profile only, auth deletion usually requires admin SDK)
+  // Delete User Mutation (Profile + linked employee record)
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
+      await (supabase.from('employees') as any)
+        .delete()
+        .eq('user_id', id);
+
       const { error } = await (supabase
         .from('profiles') as any)
         .delete()
@@ -220,8 +265,9 @@ export default function UserManagement() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['profiles'] });
       queryClient.invalidateQueries({ queryKey: ['employees_list'] });
+      queryClient.invalidateQueries({ queryKey: ['profiles_for_employees'] });
       queryClient.invalidateQueries({ queryKey: ['staff_payroll'] });
-      toast.success('Akses profil pengguna dihapus');
+      toast.success('Pengguna & data karyawan dihapus');
     },
     onError: (error: any) => {
         toast.error('Gagal menghapus profil', { description: 'Pengguna mungkin memiliki data transaksi terkait.' });

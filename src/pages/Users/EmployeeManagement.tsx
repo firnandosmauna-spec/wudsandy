@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef } from 'react';
+import { useState, useMemo, useRef, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
@@ -253,8 +253,8 @@ export default function EmployeeManagement() {
     mutationFn: async (payload: any) => {
       let resolvedUserId = payload.user_id === 'none' || !payload.user_id ? null : payload.user_id;
 
-      // Jika admin memilih "Buat Akun Login Sekaligus" pada form Tambah Karyawan
-      if (!isEditing && payload.create_login_account) {
+      // Jika admin memilih "Buat Akun Login Sekaligus" (saat tambah baru atau edit karyawan yang belum punya akun)
+      if (payload.create_login_account && (!isEditing || !resolvedUserId)) {
         if (!payload.email?.trim()) {
           throw new Error('Email login wajib diisi jika membuat akun login.');
         }
@@ -315,12 +315,21 @@ export default function EmployeeManagement() {
           .select()
           .single();
 
-        // Sinkronkan juga perubahan nama/email ke tabel profiles jika terhubung ke akun pengguna
+        // Sinkronkan juga perubahan nama/email/role ke tabel profiles jika terhubung ke akun pengguna
         if (cleanRecord.user_id) {
+          const mappedRole =
+            cleanRecord.position === 'Admin'
+              ? 'admin'
+              : cleanRecord.position === 'Pelayan / Waiter'
+                ? 'waiter'
+                : cleanRecord.position === 'Staff'
+                  ? 'staff'
+                  : 'cashier';
           await (supabase as any)
             .from('profiles')
             .update({
               full_name: cleanRecord.full_name,
+              role: mappedRole,
               ...(cleanRecord.email ? { email: cleanRecord.email } : {}),
             })
             .eq('id', cleanRecord.user_id);
@@ -336,11 +345,10 @@ export default function EmployeeManagement() {
         }
         return data;
       } else {
-        const { data, error } = await (supabase as any)
-          .from('employees')
-          .insert(cleanRecord)
-          .select()
-          .single();
+        const query = (supabase as any).from('employees');
+        const { data, error } = cleanRecord.user_id
+          ? await query.upsert(cleanRecord, { onConflict: 'user_id' }).select().single()
+          : await query.insert(cleanRecord).select().single();
 
         if (cleanRecord.user_id) {
           await (supabase as any)
@@ -380,17 +388,23 @@ export default function EmployeeManagement() {
     },
   });
 
-  // Delete Mutation
+  // Delete Mutation (sinkron hapus profile jika terhubung)
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
+      const targetEmp = employees.find((e) => e.id === id);
       const { error } = await (supabase as any).from('employees').delete().eq('id', id);
       if (error) {
         const local = getLocalEmployees().filter((e) => e.id !== id);
         saveLocalEmployees(local);
+      } else if (targetEmp?.user_id) {
+        await (supabase as any).from('profiles').delete().eq('id', targetEmp.user_id);
       }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['employees_list'] });
+      queryClient.invalidateQueries({ queryKey: ['profiles'] });
+      queryClient.invalidateQueries({ queryKey: ['profiles_for_employees'] });
+      queryClient.invalidateQueries({ queryKey: ['staff_payroll'] });
       setDeleteTarget(null);
       toast.success('Data karyawan dihapus');
     },
@@ -398,6 +412,75 @@ export default function EmployeeManagement() {
       toast.error('Gagal menghapus data karyawan', { description: err.message });
     },
   });
+
+  // Auto-sync akun pengguna (profiles) & hubungkan karyawan yang belum punya user_id jika cocok email/nama
+  const autoSyncedProfilesRef = useRef(false);
+  useEffect(() => {
+    if (autoSyncedProfilesRef.current || isLoading || profiles.length === 0) return;
+    const linkedUserIds = new Set(employees.map((e) => e.user_id).filter(Boolean));
+    const unlinkedEmployees = employees.filter((e) => !e.user_id);
+    const unlinkedProfiles = profiles.filter((p: any) => !linkedUserIds.has(p.id));
+
+    if (unlinkedProfiles.length === 0) return;
+
+    autoSyncedProfilesRef.current = true;
+
+    (async () => {
+      const matchedProfileIds = new Set<string>();
+
+      // 1. Cocokkan karyawan yang user_id-nya masih null dengan akun profiles via email atau nama
+      for (const emp of unlinkedEmployees) {
+        const empEmail = (emp.email || '').trim().toLowerCase();
+        const empName = (emp.full_name || '').trim().toLowerCase();
+        const match = unlinkedProfiles.find((p: any) => {
+          if (matchedProfileIds.has(p.id)) return false;
+          const pEmail = (p.email || '').trim().toLowerCase();
+          const pName = (p.full_name || '').trim().toLowerCase();
+          return (empEmail && pEmail && empEmail === pEmail) || (empName && pName && empName === pName);
+        });
+        if (match) {
+          matchedProfileIds.add(match.id);
+          await (supabase as any)
+            .from('employees')
+            .update({
+              user_id: match.id,
+              email: emp.email || match.email || null,
+            })
+            .eq('id', emp.id);
+        }
+      }
+
+      // 2. Buat baris karyawan baru untuk profil yang benar-benar belum ada di employees
+      const stillMissing = unlinkedProfiles.filter((p: any) => !matchedProfileIds.has(p.id));
+      if (stillMissing.length > 0) {
+        const baseIndex = employees.length + 1;
+        const newRows = stillMissing.map((p: any, idx: number) => ({
+          user_id: p.id,
+          employee_code: `KRY-${String(baseIndex + idx).padStart(3, '0')}`,
+          full_name: p.full_name || p.email?.split('@')[0] || 'Karyawan',
+          email: p.email || null,
+          position:
+            p.role === 'admin' || p.role === 'owner'
+              ? 'Admin'
+              : p.role === 'waiter'
+                ? 'Pelayan / Waiter'
+                : p.role === 'staff'
+                  ? 'Staff'
+                  : 'Kasir',
+          department: p.role === 'admin' || p.role === 'owner' ? 'Manajemen' : 'Operasional',
+          employment_status: 'active',
+          employment_type: 'full_time',
+          join_date: p.created_at ? format(new Date(p.created_at), 'yyyy-MM-dd') : format(new Date(), 'yyyy-MM-dd'),
+        }));
+
+        await (supabase as any)
+          .from('employees')
+          .upsert(newRows, { onConflict: 'user_id' });
+      }
+
+      queryClient.invalidateQueries({ queryKey: ['employees_list'] });
+    })();
+  }, [employees, profiles, isLoading, queryClient]);
 
   // Sync from profiles (import accounts that don't have an employee record yet)
   const syncFromProfilesMutation = useMutation({
@@ -1022,7 +1105,7 @@ export default function EmployeeManagement() {
                 <Select
                   value={formData.user_id}
                   onValueChange={handleLinkProfileChange}
-                  disabled={!isEditing && formData.create_login_account}
+                  disabled={formData.create_login_account}
                 >
                   <SelectTrigger className="bg-secondary border-border h-10 rounded-xl text-xs font-bold">
                     <SelectValue placeholder="Pilih Akun Pengguna (Opsional)" />
@@ -1038,7 +1121,7 @@ export default function EmployeeManagement() {
                 </Select>
               </div>
 
-              {!isEditing && (
+              {(!isEditing || !formData.user_id || formData.user_id === 'none') && (
                 <div className="p-3.5 rounded-2xl bg-primary/5 border border-primary/20 space-y-3">
                   <label className="flex items-center gap-2.5 cursor-pointer select-none">
                     <input
