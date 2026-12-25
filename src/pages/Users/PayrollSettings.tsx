@@ -275,7 +275,7 @@ export default function PayrollSettings() {
 
     const startTime = staffSchedule || hrSettings.work_start_time || '08:00';
     const earlyDays = staffAttendances.filter((a: any) =>
-      isCheckInEarly(a.check_in_time, a.date, startTime)
+      isCheckInEarly(a.check_in_time, a.date, startTime, Number(hrSettings.early_reward_min_minutes ?? 5))
     ).length;
     const earlyRewardTotal = earlyDays * (Number(hrSettings.early_reward_amount) || 0);
 

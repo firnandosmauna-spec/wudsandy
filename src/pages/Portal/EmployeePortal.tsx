@@ -541,8 +541,15 @@ export default function EmployeePortal() {
         const saved = data || newRecord;
         saveLocalAttendance(user.id, saved);
         setTodayAttendance(saved);
+
+        const minEarly = Number(hrSettings.early_reward_min_minutes ?? 5);
+        const earlyAmt = Number(hrSettings.early_reward_amount || 0);
+        const gotEarlyReward = isCheckInEarly(nowIso, currentDateStr, effectiveStartTime, minEarly) && earlyAmt > 0;
+
         toast.success('Absen Masuk Berhasil', {
-          description: `Tercatat pukul ${format(now, 'HH:mm')} WIB`
+          description: gotEarlyReward
+            ? `Tercatat pukul ${format(now, 'HH:mm')} WIB. Anda mendapatkan reward +Rp ${earlyAmt.toLocaleString('id-ID')}!`
+            : `Tercatat pukul ${format(now, 'HH:mm')} WIB`
         });
         setAttendanceType('out');
       } else {
@@ -634,7 +641,7 @@ export default function EmployeePortal() {
     const attendDays = currentMonthAttendances.length;
     const lateDays = currentMonthAttendances.filter(a => a.status === 'late').length;
     const earlyDays = currentMonthAttendances.filter(a =>
-      isCheckInEarly(a.check_in_time, a.date, effectiveStartTime)
+      isCheckInEarly(a.check_in_time, a.date, effectiveStartTime, Number(hrSettings.early_reward_min_minutes ?? 5))
     ).length;
     const totalAllowance = attendDays * daily;
     const lateDeduction = lateDays * (Number(hrSettings.late_deduction_amount) || 0);

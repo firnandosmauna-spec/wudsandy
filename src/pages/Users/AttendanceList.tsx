@@ -501,7 +501,7 @@ export default function AttendanceList() {
                         const empSched = employeeSchedules.find((e: any) => e.user_id === item.id);
                         const localSched = getLocalEmployeeWorkHours(item.id);
                         const empStartTime = empSched?.work_start_time || localSched.work_start_time || hrSettings.work_start_time || '08:00';
-                        const isEarly = isCheckInEarly(att?.check_in_time, selectedDate, empStartTime);
+                        const isEarly = isCheckInEarly(att?.check_in_time, selectedDate, empStartTime, Number(hrSettings.early_reward_min_minutes ?? 5));
 
                         if (!inTime) {
                           return (

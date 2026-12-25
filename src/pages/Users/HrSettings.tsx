@@ -49,6 +49,7 @@ export interface HrSettingsData {
   default_daily_allowance: number;
   late_deduction_amount: number;
   early_reward_amount: number;
+  early_reward_min_minutes: number;
   default_bonus_mode: string;
   default_commission_rate: number;
   default_target_sales: number;
@@ -69,6 +70,7 @@ export const DEFAULT_HR_SETTINGS: HrSettingsData = {
   default_daily_allowance: 0,
   late_deduction_amount: 0,
   early_reward_amount: 0,
+  early_reward_min_minutes: 5,
   default_bonus_mode: 'auto_commission',
   default_commission_rate: 0,
   default_target_sales: 0,
@@ -139,7 +141,8 @@ export function isIpAllowed(currentIp: string | null, allowedIpsStr: string): bo
 export function isCheckInEarly(
   checkInIso: string | null | undefined,
   dateStr: string | null | undefined,
-  scheduledStartStr: string
+  scheduledStartStr: string,
+  minEarlyMinutes = 0
 ): boolean {
   if (!checkInIso || !dateStr) return false;
   const checkIn = new Date(checkInIso);
@@ -148,7 +151,11 @@ export function isCheckInEarly(
   const [yr, mo, dy] = dateStr.split('-').map(Number);
   if (!yr || !mo || !dy) return false;
   const scheduled = new Date(yr, mo - 1, dy, h || 8, m || 0, 0, 0);
-  return checkIn.getTime() < scheduled.getTime();
+  const diffMs = scheduled.getTime() - checkIn.getTime();
+  if (minEarlyMinutes > 0) {
+    return diffMs >= minEarlyMinutes * 60_000;
+  }
+  return diffMs > 0;
 }
 
 export default function HrSettings() {
@@ -640,13 +647,24 @@ export default function HrSettings() {
               />
             </div>
 
-            <div className="space-y-1 sm:col-span-2">
-              <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Reward Datang Lebih Awal / Hari (Rp)</Label>
+            <div className="space-y-1">
+              <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Reward Datang Lebih Awal (Rp)</Label>
               <Input
                 type="number"
                 min="0"
                 value={formData.early_reward_amount}
                 onChange={(e) => setFormData({ ...formData, early_reward_amount: parseFloat(e.target.value) || 0 })}
+                className="bg-secondary border-border h-9 rounded-lg text-xs font-semibold"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Minimal Lebih Awal (Menit)</Label>
+              <Input
+                type="number"
+                min="1"
+                value={formData.early_reward_min_minutes}
+                onChange={(e) => setFormData({ ...formData, early_reward_min_minutes: parseInt(e.target.value, 10) || 0 })}
                 className="bg-secondary border-border h-9 rounded-lg text-xs font-semibold"
               />
             </div>
