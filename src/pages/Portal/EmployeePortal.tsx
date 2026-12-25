@@ -493,6 +493,19 @@ export default function EmployeePortal() {
     }
 
     try {
+      // Pastikan profil user ada di public.profiles agar FK attendances_user_id_fkey tidak gagal
+      await (supabase as any)
+        .from('profiles')
+        .upsert(
+          {
+            id: user.id,
+            email: user.email,
+            full_name: profile?.full_name || user.user_metadata?.full_name || user.email?.split('@')[0] || 'Karyawan',
+            role: profile?.role || 'staff',
+          },
+          { onConflict: 'id', ignoreDuplicates: true }
+        );
+
       if (attendanceType === 'in') {
         // Cek keterlambatan berdasarkan jadwal karyawan (jika ada) atau jam masuk global
         let attendanceStatus = 'present';
@@ -533,24 +546,21 @@ export default function EmployeePortal() {
         setAttendanceType('out');
       } else {
         // Check-out / Absen Pulang (tanpa selfie, cukup tekan tombol)
-        const updatedRecord = {
-          user_id: user.id,
-          date: currentDateStr,
+        const updateFields = {
           check_out_time: nowIso,
           check_out_photo: null,
           check_out_location: locationData,
           notes: attendanceNote ? `${todayAttendance?.notes || ''} | ${attendanceNote}` : todayAttendance?.notes,
         };
 
-        const { data, error } = await (supabase as any)
-          .from('attendances')
-          .upsert(updatedRecord, { onConflict: 'user_id,date' })
-          .select()
-          .single();
+        const query = (supabase as any).from('attendances');
+        const { data, error } = todayAttendance?.id
+          ? await query.update(updateFields).eq('id', todayAttendance.id).select().single()
+          : await query.upsert({ user_id: user.id, date: currentDateStr, ...updateFields }, { onConflict: 'user_id,date' }).select().single();
 
         if (error) throw error;
 
-        const saved = data || { ...todayAttendance, ...updatedRecord };
+        const saved = data || { ...todayAttendance, ...updateFields };
         saveLocalAttendance(user.id, saved);
         setTodayAttendance(saved);
         toast.success('Absen Pulang Berhasil', {

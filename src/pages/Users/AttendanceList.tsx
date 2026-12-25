@@ -58,6 +58,7 @@ export default function AttendanceList() {
   const [zoomedImage, setZoomedImage] = useState<{ url: string; title: string } | null>(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingStaffName, setEditingStaffName] = useState<string>('');
+  const [dbSyncError, setDbSyncError] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     user_id: '',
     date: format(new Date(), 'yyyy-MM-dd'),
@@ -173,6 +174,7 @@ export default function AttendanceList() {
     refetchOnWindowFocus: true,
     queryFn: async () => {
       let dbRows: any[] = [];
+      setDbSyncError(null);
       try {
         const { data, error } = await (supabase as any)
           .from('attendances')
@@ -181,11 +183,13 @@ export default function AttendanceList() {
 
         if (error) {
           console.warn('Error fetching attendances from DB:', error);
+          setDbSyncError(error.message || 'Gagal membaca tabel attendances');
         } else if (Array.isArray(data)) {
           dbRows = data;
         }
-      } catch (err) {
+      } catch (err: any) {
         console.warn('Error fetching attendances:', err);
+        setDbSyncError(err?.message || 'Gagal membaca tabel attendances');
       }
 
       // Gabungkan dengan localStorage fallback untuk user_id yang belum ada di dbRows
@@ -209,13 +213,27 @@ export default function AttendanceList() {
 
   // Merge staff profiles with attendance for complete view (including who hasn't checked in)
   const mergedStaffAttendance = useMemo(() => {
-    return profiles.map((p: any) => {
+    const profileIds = new Set(profiles.map((p: any) => p.id));
+    const list = profiles.map((p: any) => {
       const att = attendances.find((a: any) => a.user_id === p.id);
       return {
         ...p,
         attendance: att || null
       };
     });
+    // Sertakan juga absensi yang user_id-nya belum ada di profiles agar tidak pernah tersembunyi
+    attendances.forEach((att: any) => {
+      if (att.user_id && !profileIds.has(att.user_id)) {
+        list.push({
+          id: att.user_id,
+          full_name: att.user_id.substring(0, 8),
+          email: '-',
+          role: 'staff',
+          attendance: att,
+        });
+      }
+    });
+    return list;
   }, [profiles, attendances]);
 
   // Filtered by search and selected staff
@@ -323,6 +341,14 @@ export default function AttendanceList() {
           </div>
         </div>
       </div>
+
+      {/* DB Error Banner if any */}
+      {dbSyncError && (
+        <div className="bg-rose-500/10 border border-rose-500/30 text-rose-700 px-4 py-2.5 rounded-xl text-xs flex items-center gap-2">
+          <AlertCircle className="h-4 w-4 shrink-0" />
+          <span>Gagal memuat absensi dari server: {dbSyncError}</span>
+        </div>
+      )}
 
       {/* Filter Bar */}
       <div className="bg-card p-3 rounded-xl border border-border flex flex-col sm:flex-row items-center gap-2.5">
