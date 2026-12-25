@@ -60,73 +60,57 @@ export default function Login() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background p-3.5 sm:p-4 font-sans">
-      <div className="w-full max-w-md">
-        {/* Logo */}
-        <div className="mb-6 sm:mb-8 text-center space-y-3 sm:space-y-4">
-          <div className="mx-auto flex h-24 w-24 sm:h-32 sm:w-32 items-center justify-center rounded-[2rem] bg-transparent overflow-hidden group hover:scale-105 transition-transform duration-500">
-            <img 
-               src={logoSrc} 
-               onError={() => setLogoError(true)}
-               alt={storeName} 
-               className="h-full w-full object-contain drop-shadow-xl" 
+    <div className="flex min-h-screen items-center justify-center bg-background p-4 font-sans">
+      <div className="w-full max-w-sm space-y-5">
+        <div className="flex flex-col items-center gap-2.5 text-center">
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-card p-1.5 overflow-hidden">
+            <img
+              src={logoSrc}
+              onError={() => setLogoError(true)}
+              alt={storeName}
+              className="h-full w-full object-contain"
             />
           </div>
-          <div>
-            <h1 className="text-3xl sm:text-4xl font-black text-foreground uppercase tracking-tighter leading-none">{storeName}</h1>
-            <p className="mt-2 sm:mt-3 text-[10px] font-black text-foreground/60 uppercase tracking-[0.3em]">Admin System</p>
-          </div>
+          <h1 className="text-lg font-bold tracking-tight text-foreground">{storeName}</h1>
         </div>
 
-        {/* Form Card */}
-        <div className="rounded-3xl sm:rounded-[2.5rem] border border-border bg-card p-6 sm:p-8 md:p-10 shadow-xl shadow-black/5 animate-fade-in relative overflow-hidden">
-          <div className="absolute top-0 right-0 p-6 sm:p-8 opacity-5 text-4xl select-none">🍩</div>
-          
-          <div className="mb-6 sm:mb-8">
-            <h2 className="text-xl sm:text-2xl font-black text-foreground uppercase tracking-tight">
-              {isLogin ? 'Selamat Datang' : 'Bergabunglah'}
-            </h2>
-            <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mt-1">
-              {isLogin
-                ? 'Silakan masuk ke akun Anda'
-                : 'Buat akun baru untuk mulai'}
-            </p>
-          </div>
+        <div className="rounded-2xl border border-border bg-card p-6 shadow-sm">
+          <h2 className="text-base font-bold text-foreground mb-4">
+            {isLogin ? 'Masuk' : 'Daftar Akun'}
+          </h2>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="email" className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">
-                Alamat Email
+          <form onSubmit={handleSubmit} className="space-y-3.5">
+            <div className="space-y-1.5">
+              <Label htmlFor="email" className="text-xs font-medium text-foreground">
+                Email
               </Label>
-              <div className="relative group">
-                <div className="absolute left-4 top-1/2 -translate-y-1/2 text-xl drop-shadow-sm group-focus-within:scale-110 transition-transform">📧</div>
+              <div className="relative">
+                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
                   id="email"
                   type="email"
-                  placeholder=""
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
-                  className="pl-12 h-14 bg-muted/40 border-border rounded-2xl focus:ring-primary focus:border-primary font-bold text-foreground"
+                  className="pl-9 h-10 bg-background border-border rounded-xl text-sm"
                 />
               </div>
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="password" className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">
-                Kata Sandi
+            <div className="space-y-1.5">
+              <Label htmlFor="password" className="text-xs font-medium text-foreground">
+                Password
               </Label>
-              <div className="relative group">
-                <div className="absolute left-4 top-1/2 -translate-y-1/2 text-xl drop-shadow-sm group-focus-within:scale-110 transition-transform">🔒</div>
+              <div className="relative">
+                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
                   id="password"
                   type="password"
-                  placeholder=""
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
                   minLength={6}
-                  className="pl-12 h-14 bg-muted/40 border-border rounded-2xl focus:ring-primary focus:border-primary font-bold text-foreground"
+                  className="pl-9 h-10 bg-background border-border rounded-xl text-sm"
                 />
               </div>
             </div>
@@ -134,32 +118,28 @@ export default function Login() {
             <Button
               type="submit"
               disabled={loading}
-              className="w-full h-14 bg-zinc-900 hover:bg-black text-white font-black uppercase tracking-widest rounded-2xl shadow-lg shadow-black/20 transition-all active:scale-[0.98]"
+              className="w-full h-10 bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold rounded-xl mt-1"
             >
               {loading ? (
-                <Loader2 className="h-6 w-6 animate-spin" />
+                <Loader2 className="h-4 w-4 animate-spin" />
               ) : isLogin ? (
-                'Masuk Sekarang'
+                'Masuk'
               ) : (
-                'Daftar Akun'
+                'Daftar'
               )}
             </Button>
           </form>
 
-          <div className="mt-8 text-center">
+          <div className="mt-4 pt-4 border-t border-border text-center">
             <button
               type="button"
               onClick={() => setIsLogin(!isLogin)}
-              className="text-[10px] font-black text-foreground hover:underline uppercase tracking-widest transition-opacity"
+              className="text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
             >
-              {isLogin ? 'Belum punya akun? Daftar Baru' : 'Sudah punya akun? Masuk Saja'}
+              {isLogin ? 'Daftar akun baru' : 'Sudah punya akun? Masuk'}
             </button>
           </div>
         </div>
-
-        <p className="mt-8 text-center text-[10px] font-black text-foreground/40 uppercase tracking-[0.2em]">
-          {storeName} Admin Ecosystem • v2.0.0
-        </p>
       </div>
     </div>
   );
