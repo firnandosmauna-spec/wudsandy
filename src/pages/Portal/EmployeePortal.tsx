@@ -543,12 +543,11 @@ export default function EmployeePortal() {
         setTodayAttendance(saved);
 
         const minEarly = Number(hrSettings.early_reward_min_minutes ?? 5);
-        const earlyAmt = Number(hrSettings.early_reward_amount || 0);
-        const gotEarlyReward = isCheckInEarly(nowIso, currentDateStr, effectiveStartTime, minEarly) && earlyAmt > 0;
+        const gotEarlyReward = isCheckInEarly(nowIso, currentDateStr, effectiveStartTime, minEarly);
 
         toast.success('Absen Masuk Berhasil', {
           description: gotEarlyReward
-            ? `Tercatat pukul ${format(now, 'HH:mm')} WIB. Anda mendapatkan reward +Rp ${earlyAmt.toLocaleString('id-ID')}!`
+            ? 'Selamat anda mendapatkan REWARD datang lebih awal'
             : `Tercatat pukul ${format(now, 'HH:mm')} WIB`
         });
         setAttendanceType('out');
@@ -1323,13 +1322,6 @@ export default function EmployeePortal() {
                       <div className="flex justify-between items-center pt-1 border-t border-border/50">
                         <span className="text-muted-foreground">Bonus Tetap</span>
                         <span className="font-bold text-foreground">Rp {estimatedPayroll.fixedBonus.toLocaleString('id-ID')}</span>
-                      </div>
-                    )}
-
-                    {estimatedPayroll.earlyReward > 0 && (
-                      <div className="flex justify-between items-center pt-1 border-t border-border/50">
-                        <span className="text-emerald-600">Reward Datang Awal ({estimatedPayroll.earlyDays}x)</span>
-                        <span className="font-bold text-emerald-600">+Rp {estimatedPayroll.earlyReward.toLocaleString('id-ID')}</span>
                       </div>
                     )}
 
