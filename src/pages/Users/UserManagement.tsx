@@ -73,8 +73,13 @@ export default function UserManagement() {
   const autoSyncedRef = useRef(false);
   useEffect(() => {
     if (autoSyncedRef.current || isLoading || !users || users.length === 0) return;
+    let excludedIds = new Set<string>();
+    try {
+      const raw = localStorage.getItem('wudsandy_excluded_sync_user_ids');
+      if (raw) excludedIds = new Set(JSON.parse(raw));
+    } catch {}
     const linkedIds = new Set(employees.map((e: any) => e.user_id).filter(Boolean));
-    const missing = (users as any[]).filter((u) => !linkedIds.has(u.id));
+    const missing = (users as any[]).filter((u) => !linkedIds.has(u.id) && !excludedIds.has(u.id));
     if (missing.length === 0) return;
 
     autoSyncedRef.current = true;

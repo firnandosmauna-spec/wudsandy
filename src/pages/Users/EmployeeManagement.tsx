@@ -80,6 +80,24 @@ interface EmployeeRecord {
 }
 
 const LOCAL_EMPLOYEES_KEY = 'wudsandy_employees_fallback';
+const EXCLUDED_SYNC_USERS_KEY = 'wudsandy_excluded_sync_user_ids';
+
+const getExcludedSyncUserIds = (): string[] => {
+  try {
+    const raw = localStorage.getItem(EXCLUDED_SYNC_USERS_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+};
+
+const addExcludedSyncUserId = (userId: string) => {
+  try {
+    const current = new Set(getExcludedSyncUserIds());
+    current.add(userId);
+    localStorage.setItem(EXCLUDED_SYNC_USERS_KEY, JSON.stringify(Array.from(current)));
+  } catch {}
+};
 
 const STATUS_CONFIG: Record<string, { label: string; className: string }> = {
   active: { label: 'Aktif', className: 'bg-emerald-500/10 text-emerald-600 border-emerald-300' },
@@ -411,10 +429,25 @@ export default function EmployeeManagement() {
       const targetEmp = employees.find((e) => e.id === id);
       const { error } = await (supabase as any).from('employees').delete().eq('id', id);
       if (error) {
-        const local = getLocalEmployees().filter((e) => e.id !== id);
-        saveLocalEmployees(local);
-      } else if (targetEmp?.user_id) {
-        await (supabase as any).from('profiles').delete().eq('id', targetEmp.user_id);
+        if (error.code === '42P01' || error.message?.includes('does not exist')) {
+          const local = getLocalEmployees().filter((e) => e.id !== id);
+          saveLocalEmployees(local);
+          return;
+        }
+        throw error;
+      }
+
+      saveLocalEmployees(getLocalEmployees().filter((e) => e.id !== id));
+
+      if (targetEmp?.user_id) {
+        const { error: profileErr } = await (supabase as any)
+          .from('profiles')
+          .delete()
+          .eq('id', targetEmp.user_id);
+        if (profileErr) {
+          // Jika profiles gagal dihapus karena relasi transaksi POS, tandai agar tidak di-auto-sync kembali
+          addExcludedSyncUserId(targetEmp.user_id);
+        }
       }
     },
     onSuccess: () => {
@@ -434,10 +467,11 @@ export default function EmployeeManagement() {
   const autoSyncedProfilesRef = useRef(false);
   useEffect(() => {
     if (autoSyncedProfilesRef.current || isLoading || profiles.length === 0) return;
+    const excludedIds = new Set(getExcludedSyncUserIds());
     const linkedEmployees = employees.filter((e) => Boolean(e.user_id));
     const linkedUserIds = new Set(linkedEmployees.map((e) => e.user_id));
     const unlinkedEmployees = employees.filter((e) => !e.user_id);
-    const unlinkedProfiles = profiles.filter((p: any) => !linkedUserIds.has(p.id));
+    const unlinkedProfiles = profiles.filter((p: any) => !linkedUserIds.has(p.id) && !excludedIds.has(p.id));
 
     // Cek apakah ada duplikat (baris tanpa user_id yang email/namanya sama dengan baris yang sudah punya user_id)
     const duplicateUnlinked = unlinkedEmployees.filter((u) => {
