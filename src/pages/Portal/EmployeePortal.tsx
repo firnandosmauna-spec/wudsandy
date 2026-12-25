@@ -11,6 +11,7 @@ import {
   fetchPublicIpAddress,
   isIpAllowed,
   isCheckInEarly,
+  resolveShiftStartTime,
 } from '@/pages/Users/HrSettings';
 import { useNavigate, Navigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -83,6 +84,9 @@ export default function EmployeePortal() {
   const [isCameraActive, setIsCameraActive] = useState(false);
   const [facingMode, setFacingMode] = useState<'user' | 'environment'>('user');
   const [attendanceType, setAttendanceType] = useState<'in' | 'out'>('in');
+  const [selectedShift, setSelectedShift] = useState<'pagi' | 'sore'>(() =>
+    new Date().getHours() >= 12 ? 'sore' : 'pagi'
+  );
   const [capturedSelfie, setCapturedSelfie] = useState<string | null>(null);
   const [attendanceNote, setAttendanceNote] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -428,8 +432,25 @@ export default function EmployeePortal() {
     reader.readAsDataURL(file);
   };
 
-  const effectiveStartTime = employeeSchedule.work_start_time || hrSettings.work_start_time || storeConfig?.open_time || '08:00';
-  const effectiveEndTime = employeeSchedule.work_end_time || hrSettings.work_end_time || '17:00';
+  const pagiStartTime = useMemo(() => {
+    const custom = employeeSchedule.work_start_time;
+    if (custom) {
+      const [h] = custom.split(':').map(Number);
+      if (h < 12) return custom;
+    }
+    return hrSettings.work_start_time || storeConfig?.open_time || '08:00';
+  }, [employeeSchedule.work_start_time, hrSettings.work_start_time, storeConfig?.open_time]);
+
+  const soreStartTime = useMemo(() => {
+    const custom = employeeSchedule.work_start_time;
+    if (custom) {
+      const [h] = custom.split(':').map(Number);
+      if (h >= 12) return custom;
+    }
+    return hrSettings.shift2_start_time || '15:00';
+  }, [employeeSchedule.work_start_time, hrSettings.shift2_start_time]);
+
+  const effectiveStartTime = selectedShift === 'sore' ? soreStartTime : pagiStartTime;
 
   const isWifiValid = !hrSettings.require_company_wifi || isIpAllowed(currentIp, hrSettings.allowed_wifi_ips);
 
@@ -639,9 +660,10 @@ export default function EmployeePortal() {
     });
     const attendDays = currentMonthAttendances.length;
     const lateDays = currentMonthAttendances.filter(a => a.status === 'late').length;
-    const earlyDays = currentMonthAttendances.filter(a =>
-      isCheckInEarly(a.check_in_time, a.date, effectiveStartTime, Number(hrSettings.early_reward_min_minutes ?? 5))
-    ).length;
+    const earlyDays = currentMonthAttendances.filter(a => {
+      const shiftStart = resolveShiftStartTime(a.check_in_time, employeeSchedule.work_start_time, hrSettings);
+      return isCheckInEarly(a.check_in_time, a.date, shiftStart, Number(hrSettings.early_reward_min_minutes ?? 5));
+    }).length;
     const totalAllowance = attendDays * daily;
     const lateDeduction = lateDays * (Number(hrSettings.late_deduction_amount) || 0);
     const earlyReward = earlyDays * (Number(hrSettings.early_reward_amount) || 0);
@@ -1012,6 +1034,34 @@ export default function EmployeePortal() {
 
               {attendanceType === 'in' && (
                 <>
+                  {/* Pilihan Shift Pagi / Sore */}
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedShift('pagi')}
+                      className={`py-2 px-3 rounded-xl border text-xs font-semibold transition-all flex items-center justify-between ${
+                        selectedShift === 'pagi'
+                          ? 'bg-zinc-900 text-white border-zinc-900'
+                          : 'bg-secondary/40 border-border text-muted-foreground hover:text-foreground'
+                      }`}
+                    >
+                      <span>Shift Pagi</span>
+                      <span className="font-mono text-[11px] opacity-80">{pagiStartTime}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedShift('sore')}
+                      className={`py-2 px-3 rounded-xl border text-xs font-semibold transition-all flex items-center justify-between ${
+                        selectedShift === 'sore'
+                          ? 'bg-zinc-900 text-white border-zinc-900'
+                          : 'bg-secondary/40 border-border text-muted-foreground hover:text-foreground'
+                      }`}
+                    >
+                      <span>Shift Sore</span>
+                      <span className="font-mono text-[11px] opacity-80">{soreStartTime}</span>
+                    </button>
+                  </div>
+
                   {/* Viewport Kamera Video / Hasil Preview */}
                   <div className="relative w-full max-w-sm mx-auto aspect-[4/3] rounded-2xl bg-zinc-950 overflow-hidden border border-border flex items-center justify-center">
                     {isCameraActive && (

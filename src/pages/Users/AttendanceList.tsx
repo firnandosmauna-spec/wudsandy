@@ -54,6 +54,7 @@ import {
   getLocalHrSettings,
   getLocalEmployeeWorkHours,
   isCheckInEarly,
+  resolveShiftStartTime,
 } from '@/pages/Users/HrSettings';
 import { format, startOfDay, endOfDay, differenceInMinutes } from 'date-fns';
 import { id as idLocale } from 'date-fns/locale';
@@ -500,7 +501,8 @@ export default function AttendanceList() {
                       {(() => {
                         const empSched = employeeSchedules.find((e: any) => e.user_id === item.id);
                         const localSched = getLocalEmployeeWorkHours(item.id);
-                        const empStartTime = empSched?.work_start_time || localSched.work_start_time || hrSettings.work_start_time || '08:00';
+                        const customStart = empSched?.work_start_time || localSched.work_start_time || '';
+                        const empStartTime = resolveShiftStartTime(att?.check_in_time, customStart, hrSettings);
                         const isEarly = isCheckInEarly(att?.check_in_time, selectedDate, empStartTime, Number(hrSettings.early_reward_min_minutes ?? 5));
 
                         if (!inTime) {

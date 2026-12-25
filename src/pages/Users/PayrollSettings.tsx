@@ -8,6 +8,7 @@ import {
   getLocalHrSettings,
   getLocalEmployeeWorkHours,
   isCheckInEarly,
+  resolveShiftStartTime,
 } from '@/pages/Users/HrSettings';
 import { useReactToPrint } from 'react-to-print';
 import { 
@@ -273,10 +274,10 @@ export default function PayrollSettings() {
     const autoLateDeduction = lateDays * (Number(hrSettings.late_deduction_amount) || 0);
     setDeductions(String(autoLateDeduction));
 
-    const startTime = staffSchedule || hrSettings.work_start_time || '08:00';
-    const earlyDays = staffAttendances.filter((a: any) =>
-      isCheckInEarly(a.check_in_time, a.date, startTime, Number(hrSettings.early_reward_min_minutes ?? 5))
-    ).length;
+    const earlyDays = staffAttendances.filter((a: any) => {
+      const startTime = resolveShiftStartTime(a.check_in_time, staffSchedule, hrSettings);
+      return isCheckInEarly(a.check_in_time, a.date, startTime, Number(hrSettings.early_reward_min_minutes ?? 5));
+    }).length;
     const earlyRewardTotal = earlyDays * (Number(hrSettings.early_reward_amount) || 0);
 
     setManualBonusItems((prev) => {

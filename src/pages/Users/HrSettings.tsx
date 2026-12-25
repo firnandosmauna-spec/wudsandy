@@ -39,6 +39,8 @@ import { toast } from 'sonner';
 export interface HrSettingsData {
   work_start_time: string;
   work_end_time: string;
+  shift2_start_time: string;
+  shift2_end_time: string;
   late_tolerance_minutes: number;
   require_selfie: boolean;
   require_company_wifi: boolean;
@@ -60,6 +62,8 @@ export interface HrSettingsData {
 export const DEFAULT_HR_SETTINGS: HrSettingsData = {
   work_start_time: '08:00',
   work_end_time: '17:00',
+  shift2_start_time: '15:00',
+  shift2_end_time: '23:00',
   late_tolerance_minutes: 15,
   require_selfie: true,
   require_company_wifi: false,
@@ -136,6 +140,35 @@ export function isIpAllowed(currentIp: string | null, allowedIpsStr: string): bo
     .filter(Boolean);
   if (list.length === 0) return false;
   return list.some((allowed) => currentIp === allowed || currentIp.startsWith(allowed));
+}
+
+export function resolveShiftStartTime(
+  checkInIso: string | null | undefined,
+  customStartTime: string | null | undefined,
+  hrSettings: HrSettingsData
+): string {
+  const pagiStart = hrSettings.work_start_time || '08:00';
+  const soreStart = hrSettings.shift2_start_time || '15:00';
+
+  if (checkInIso) {
+    const checkIn = new Date(checkInIso);
+    if (!isNaN(checkIn.getTime())) {
+      const hour = checkIn.getHours();
+      if (hour >= 12) {
+        if (customStartTime) {
+          const [ch] = customStartTime.split(':').map(Number);
+          if (ch >= 12) return customStartTime;
+        }
+        return soreStart;
+      }
+      if (customStartTime) {
+        const [ch] = customStartTime.split(':').map(Number);
+        if (ch < 12) return customStartTime;
+      }
+      return pagiStart;
+    }
+  }
+  return customStartTime || pagiStart;
 }
 
 export function isCheckInEarly(
@@ -464,7 +497,7 @@ export default function HrSettings() {
         <div className="bg-card p-5 rounded-2xl border border-border space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="space-y-1">
-              <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Jam Masuk</Label>
+              <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Jam Masuk (Shift Pagi)</Label>
               <Time24Input
                 value={formData.work_start_time}
                 onChange={(val) => setFormData({ ...formData, work_start_time: val })}
@@ -473,7 +506,7 @@ export default function HrSettings() {
             </div>
 
             <div className="space-y-1">
-              <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Jam Pulang</Label>
+              <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Jam Pulang (Shift Pagi)</Label>
               <Time24Input
                 value={formData.work_end_time}
                 onChange={(val) => setFormData({ ...formData, work_end_time: val })}
@@ -489,6 +522,26 @@ export default function HrSettings() {
                 value={formData.late_tolerance_minutes}
                 onChange={(e) => setFormData({ ...formData, late_tolerance_minutes: parseInt(e.target.value, 10) || 0 })}
                 className="bg-secondary border-border h-9 rounded-lg text-xs font-semibold"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="space-y-1">
+              <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Jam Masuk (Shift Sore)</Label>
+              <Time24Input
+                value={formData.shift2_start_time}
+                onChange={(val) => setFormData({ ...formData, shift2_start_time: val })}
+                className="h-9 rounded-lg"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Jam Pulang (Shift Sore)</Label>
+              <Time24Input
+                value={formData.shift2_end_time}
+                onChange={(val) => setFormData({ ...formData, shift2_end_time: val })}
+                className="h-9 rounded-lg"
               />
             </div>
           </div>

@@ -1,3 +1,5 @@
 ALTER TABLE public.hr_settings
 ADD COLUMN IF NOT EXISTS early_reward_amount NUMERIC DEFAULT 0,
-ADD COLUMN IF NOT EXISTS early_reward_min_minutes INTEGER DEFAULT 5;
+ADD COLUMN IF NOT EXISTS early_reward_min_minutes INTEGER DEFAULT 5,
+ADD COLUMN IF NOT EXISTS shift2_start_time TEXT DEFAULT '15:00',
+ADD COLUMN IF NOT EXISTS shift2_end_time TEXT DEFAULT '23:00';
