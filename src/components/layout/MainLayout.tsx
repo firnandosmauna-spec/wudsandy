@@ -20,6 +20,7 @@ interface MainLayoutProps {
 export default function MainLayout({ children }: MainLayoutProps) {
   const { user, profile, loading } = useAuth();
   const [isMobileOpen, setIsMobileOpen] = useState(false);
+  const [isDesktopOpen, setIsDesktopOpen] = useState(true);
   const { data: config } = useStoreConfig();
   const [logoError, setLogoError] = useState(false);
   const storeName = config?.store_name || 'WUDkopi';
@@ -46,7 +47,11 @@ export default function MainLayout({ children }: MainLayoutProps) {
   return (
     <div className="flex min-h-[100dvh] md:h-[100dvh] w-full md:overflow-hidden bg-background">
       {/* Sidebar - Desktop */}
-      <div className="hidden md:flex">
+      <div
+        className={`hidden md:flex transition-all duration-300 ease-in-out overflow-hidden ${
+          isDesktopOpen ? 'w-64 opacity-100' : 'w-0 opacity-0'
+        }`}
+      >
         <Sidebar />
       </div>
 
@@ -55,6 +60,17 @@ export default function MainLayout({ children }: MainLayoutProps) {
         {/* Header */}
         <header className="flex h-16 items-center justify-between border-b border-border bg-card/80 px-3 sm:px-4 md:px-8 backdrop-blur-md sticky top-0 z-30">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            {/* Desktop Burger Menu Trigger */}
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setIsDesktopOpen((prev) => !prev)}
+              className="hidden md:inline-flex h-9 w-9 rounded-xl hover:bg-accent transition-colors shrink-0"
+              aria-label="Toggle Menu Sidebar"
+            >
+              <Menu className="h-5 w-5 text-foreground" />
+            </Button>
+
             {/* Mobile Menu Trigger */}
             <Sheet open={isMobileOpen} onOpenChange={setIsMobileOpen}>
               <SheetTrigger asChild>
