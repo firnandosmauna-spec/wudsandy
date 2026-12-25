@@ -274,18 +274,44 @@ export default function UserManagement() {
     }
   });
 
-  // Delete User Mutation (Profile + linked employee record)
+  // Delete User Mutation (RPC admin_delete_user + fallback delete)
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
-      await (supabase.from('employees') as any)
-        .delete()
-        .eq('user_id', id);
+      const { data: sessionData } = await supabase.auth.getSession();
+      if (sessionData?.session?.user?.id === id) {
+        throw new Error('Tidak dapat menghapus akun yang sedang digunakan untuk login');
+      }
 
-      const { error } = await (supabase
-        .from('profiles') as any)
-        .delete()
-        .eq('id', id);
-      if (error) throw error;
+      const { error: rpcError } = await (supabase as any).rpc('admin_delete_user', {
+        target_user_id: id,
+      });
+
+      if (rpcError) {
+        const isMissingRpc =
+          rpcError.code === '42883' ||
+          rpcError.message?.includes('Could not find the function') ||
+          rpcError.message?.includes('admin_delete_user');
+
+        if (!isMissingRpc) {
+          throw rpcError;
+        }
+
+        // Fallback jika migrasi RPC belum dijalankan di Supabase
+        await (supabase.from('employees') as any).delete().eq('user_id', id);
+        await (supabase.from('payroll_settings') as any).delete().eq('user_id', id);
+        await (supabase.from('attendances') as any).delete().eq('user_id', id);
+
+        const { error } = await (supabase.from('profiles') as any)
+          .delete()
+          .eq('id', id);
+        if (error) {
+          throw new Error(
+            error.code === '23503'
+              ? 'Pengguna memiliki riwayat transaksi POS. Jalankan migrasi SQL admin_delete_user agar bisa dihapus.'
+              : error.message
+          );
+        }
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['profiles'] });
@@ -295,7 +321,7 @@ export default function UserManagement() {
       toast.success('Pengguna & data karyawan dihapus');
     },
     onError: (error: any) => {
-        toast.error('Gagal menghapus profil', { description: 'Pengguna mungkin memiliki data transaksi terkait.' });
+      toast.error('Gagal menghapus pengguna', { description: error.message });
     }
   });
 
