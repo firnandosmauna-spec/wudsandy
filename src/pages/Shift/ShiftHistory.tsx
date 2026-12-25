@@ -53,7 +53,6 @@ export default function ShiftHistory() {
   const [statusFilter, setStatusFilter] = useState('all');
   const [dateFilter, setDateFilter] = useState('');
   const [selectedShift, setSelectedShift] = useState<any>(null);
-  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const printRef = useRef<HTMLDivElement>(null);
   const handlePrint = useReactToPrint({
     contentRef: printRef,
@@ -111,207 +110,199 @@ export default function ShiftHistory() {
   const totalActual = filteredShifts?.filter(s => s.status === 'closed').reduce((sum, s) => sum + Number(s.actual_balance || 0), 0) || 0;
   const totalDiff = totalActual - totalExpected;
 
+  const activeShiftCount = filteredShifts?.filter(s => s.status === 'open').length || 0;
+
   return (
-    <div className="space-y-6 animate-fade-in">
-      <div className="flex flex-col xl:flex-row xl:items-start justify-between gap-6 mb-2">
-        <div className="space-y-4">
-          <div>
-            <h1 className="text-2xl md:text-3xl font-black tracking-tighter text-foreground uppercase italic leading-none">Shift Kasir</h1>
-            <p className="text-muted-foreground text-[10px] md:text-xs font-bold uppercase tracking-widest opacity-70">Pantau sesi kerja kasir dan rekonsiliasi uang tunai secara riil-time.</p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <Button 
-              variant="outline" 
-              className="rounded-xl border-border bg-card shadow-sm font-bold text-xs hover:bg-accent transition-all h-10 px-3"
-              onClick={() => setIsPreviewOpen(true)}
-              disabled={isLoading || !filteredShifts?.length}
-            >
-              <Eye className="mr-2 h-3.5 w-3.5 text-primary" /> Preview
-            </Button>
-            <Button 
-              variant="outline"
-              className="rounded-xl border-red-200 bg-red-50/50 text-red-600 hover:bg-red-50 hover:text-red-700 shadow-sm font-bold text-xs transition-all h-10 px-3"
-              onClick={() => {
-                setIsPreviewOpen(true);
-                setTimeout(() => handlePrint(), 500);
-              }}
-              disabled={isLoading || !filteredShifts?.length}
-            >
-              <FileText className="mr-2 h-3.5 w-3.5 text-red-500" /> Export PDF
-            </Button>
-          </div>
-        </div>
+    <div className="w-full space-y-4 pb-6">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <h1 className="text-xl font-bold tracking-tight text-foreground">Shift Kasir</h1>
+        <Button
+          variant="outline"
+          size="sm"
+          className="rounded-lg h-9 px-3 text-xs font-medium w-fit"
+          onClick={() => handlePrint()}
+          disabled={isLoading || !filteredShifts?.length}
+        >
+          <Printer className="mr-1.5 h-3.5 w-3.5" /> Cetak PDF
+        </Button>
       </div>
 
       {/* Summary Stats */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
-        <div className="bg-card border border-border p-3.5 sm:p-5 rounded-2xl shadow-sm hover:border-primary/50 transition-colors">
-          <p className="text-[10px] sm:text-xs font-bold text-muted-foreground uppercase mb-1 sm:mb-2 flex items-center gap-1.5 sm:gap-2 truncate">
-            <TrendingUp className="h-3 w-3 text-primary shrink-0" /> Total Penjualan
-          </p>
-          <h3 className="text-lg sm:text-2xl font-black text-foreground truncate">
-            Rp {totalSales.toLocaleString('id-ID')}
-          </h3>
-          <p className="text-[9px] sm:text-[10px] text-muted-foreground mt-1 truncate">{filteredShifts?.length || 0} sesi terfilter</p>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="bg-zinc-900 text-white border border-zinc-900 p-3.5 rounded-xl flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <p className="text-[11px] font-medium text-zinc-300 truncate">Total Penjualan</p>
+            <p className="text-lg sm:text-xl font-bold tracking-tight tabular-nums mt-1 truncate">
+              Rp {totalSales.toLocaleString('id-ID')}
+            </p>
+          </div>
+          <div className="h-8 w-8 rounded-lg bg-white/10 flex items-center justify-center shrink-0">
+            <TrendingUp className="h-4 w-4 text-white" />
+          </div>
         </div>
-        <div className="bg-card border border-border p-3.5 sm:p-5 rounded-2xl shadow-sm">
-          <p className="text-[10px] sm:text-xs font-bold text-muted-foreground uppercase mb-1 sm:mb-2 flex items-center gap-1.5 sm:gap-2 truncate">
-             <DollarSign className="h-3 w-3 text-blue-500 shrink-0" /> Saldo Aktual
-          </p>
-          <h3 className="text-lg sm:text-2xl font-black text-blue-500 truncate">
-            Rp {totalActual.toLocaleString('id-ID')}
-          </h3>
-          <p className="text-[9px] sm:text-[10px] text-muted-foreground mt-1 text-blue-400 truncate">Uang dilaporkan</p>
+
+        <div className="bg-card border border-border p-3.5 rounded-xl flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <p className="text-[11px] font-medium text-muted-foreground truncate">Saldo Aktual</p>
+            <p className="text-lg sm:text-xl font-bold tracking-tight tabular-nums text-foreground mt-1 truncate">
+              Rp {totalActual.toLocaleString('id-ID')}
+            </p>
+          </div>
+          <div className="h-8 w-8 rounded-lg bg-muted flex items-center justify-center shrink-0 text-foreground">
+            <DollarSign className="h-4 w-4" />
+          </div>
         </div>
-        <div className="bg-card border border-border p-3.5 sm:p-5 rounded-2xl shadow-sm">
-          <p className="text-[10px] sm:text-xs font-bold text-muted-foreground uppercase mb-1 sm:mb-2 flex items-center gap-1.5 sm:gap-2 truncate">
-             <AlertCircle className="h-3 w-3 text-amber-500 shrink-0" /> Selisih
-          </p>
-          <h3 className={cn(
-            "text-lg sm:text-2xl font-black truncate",
-            totalDiff < 0 ? "text-destructive" : totalDiff > 0 ? "text-emerald-500" : "text-foreground"
-          )}>
-            {totalDiff > 0 ? '+' : ''}{totalDiff.toLocaleString('id-ID')}
-          </h3>
-          <p className="text-[9px] sm:text-[10px] text-muted-foreground mt-1 truncate">Aktual vs Sistem</p>
+
+        <div className="bg-card border border-border p-3.5 rounded-xl flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <p className="text-[11px] font-medium text-muted-foreground truncate">Selisih</p>
+            <p className={cn(
+              "text-lg sm:text-xl font-bold tracking-tight tabular-nums mt-1 truncate",
+              totalDiff < 0 ? "text-destructive" : totalDiff > 0 ? "text-emerald-600" : "text-foreground"
+            )}>
+              {totalDiff > 0 ? '+' : ''}Rp {totalDiff.toLocaleString('id-ID')}
+            </p>
+          </div>
+          <div className="h-8 w-8 rounded-lg bg-muted flex items-center justify-center shrink-0 text-foreground">
+            <AlertCircle className="h-4 w-4" />
+          </div>
         </div>
-        <div className="bg-card border border-border p-3.5 sm:p-5 rounded-2xl shadow-sm flex flex-col justify-center items-center text-center">
-            <div className="flex -space-x-2 mb-1 sm:mb-2">
-                {[1,2,3].map(i => (
-                    <div key={i} className="h-7 w-7 sm:h-8 sm:w-8 rounded-full border-2 border-card bg-secondary flex items-center justify-center font-bold text-[10px]">
-                        {filteredShifts?.filter(s => s.status === 'open').length || 0}
-                    </div>
-                ))}
-            </div>
-            <p className="text-[10px] sm:text-xs font-bold uppercase text-emerald-500">Sesi Aktif</p>
+
+        <div className="bg-card border border-border p-3.5 rounded-xl flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <p className="text-[11px] font-medium text-muted-foreground truncate">Sesi Aktif</p>
+            <p className="text-lg sm:text-xl font-bold tracking-tight tabular-nums text-foreground mt-1">
+              {activeShiftCount}
+            </p>
+          </div>
+          <div className="h-8 w-8 rounded-lg bg-muted flex items-center justify-center shrink-0 text-foreground">
+            <Clock className="h-4 w-4" />
+          </div>
         </div>
       </div>
 
       {/* Filter */}
-      <div className="flex flex-col md:flex-row gap-3">
+      <div className="flex flex-col md:flex-row gap-2">
         <div className="relative flex-1">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input 
             placeholder="Cari kasir atau ID..." 
-            className="pl-11 bg-card border-border shadow-sm rounded-xl h-11 text-sm font-semibold"
+            className="pl-9 bg-card border-border rounded-lg h-9 text-xs font-medium"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
         
         <Select value={statusFilter} onValueChange={setStatusFilter}>
-          <SelectTrigger className="bg-card border-border shadow-sm rounded-xl h-11 w-full md:w-[180px] font-semibold">
-            <SelectValue placeholder="Semua Status" />
+          <SelectTrigger className="bg-card border-border rounded-lg h-9 w-full md:w-[160px] text-xs font-medium">
+            <SelectValue placeholder="Status" />
           </SelectTrigger>
-          <SelectContent className="bg-card border-border rounded-xl">
+          <SelectContent className="bg-card border-border rounded-lg">
             <SelectItem value="all">Semua Status</SelectItem>
-            <SelectItem value="open">Terbuka (Aktif)</SelectItem>
-            <SelectItem value="closed">Ditutup</SelectItem>
+            <SelectItem value="open">Aktif</SelectItem>
+            <SelectItem value="closed">Selesai</SelectItem>
           </SelectContent>
         </Select>
 
-        <div className="relative w-full md:w-[200px]">
-          <Calendar className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+        <div className="relative w-full md:w-[170px]">
+          <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
           <Input 
             type="date"
-            className="pl-11 bg-card border-border shadow-sm rounded-xl h-11 text-sm font-semibold"
+            className="pl-8 bg-card border-border rounded-lg h-9 text-xs font-medium"
             value={dateFilter}
             onChange={(e) => setDateFilter(e.target.value)}
           />
         </div>
 
-        <Button 
-          variant="outline" 
-          onClick={() => {setSearch(''); setStatusFilter('all'); setDateFilter('');}}
-          className="rounded-xl h-11 border-border bg-card shadow-sm text-xs font-bold uppercase tracking-widest hover:bg-accent px-6"
-        >
+        {(search || statusFilter !== 'all' || dateFilter) && (
+          <Button 
+            variant="ghost" 
+            size="sm"
+            onClick={() => {setSearch(''); setStatusFilter('all'); setDateFilter('');}}
+            className="rounded-lg h-9 text-xs font-medium px-3 text-muted-foreground hover:text-foreground"
+          >
             Reset
-        </Button>
+          </Button>
+        )}
       </div>
 
       {/* Shifts Table */}
-      <div className="responsive-table-container">
-        <Table className="min-w-[650px]">
-          <TableHeader className="bg-muted/50 table-header-glass">
-            <TableRow className="border-border">
-              <TableHead className="font-bold text-xs uppercase text-muted-foreground">Waktu</TableHead>
-              <TableHead className="font-bold text-xs uppercase text-muted-foreground">Kasir</TableHead>
-              <TableHead className="font-bold text-xs uppercase text-muted-foreground">Status</TableHead>
-              <TableHead className="font-bold text-xs uppercase text-muted-foreground">Modal</TableHead>
-              <TableHead className="font-bold text-xs uppercase text-muted-foreground">Penjualan</TableHead>
-              <TableHead className="text-right font-bold text-xs uppercase text-muted-foreground">Aksi</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {isLoading ? (
-              <TableRow>
-                <TableCell colSpan={6} className="h-32 text-center">
-                  <div className="flex flex-col items-center gap-2">
-                    <Loader2 className="h-8 w-8 animate-spin text-primary" />
-                    <p className="text-sm text-muted-foreground">Memuat riwayat...</p>
-                  </div>
-                </TableCell>
+      <div className="bg-card border border-border rounded-xl overflow-hidden">
+        <div className="overflow-x-auto">
+          <Table className="min-w-[640px]">
+            <TableHeader className="bg-muted/40">
+              <TableRow className="border-border hover:bg-transparent">
+                <TableHead className="text-xs font-semibold text-muted-foreground h-10">Waktu</TableHead>
+                <TableHead className="text-xs font-semibold text-muted-foreground h-10">Kasir</TableHead>
+                <TableHead className="text-xs font-semibold text-muted-foreground h-10">Status</TableHead>
+                <TableHead className="text-xs font-semibold text-muted-foreground h-10 text-right">Modal</TableHead>
+                <TableHead className="text-xs font-semibold text-muted-foreground h-10 text-right">Penjualan</TableHead>
+                <TableHead className="text-right text-xs font-semibold text-muted-foreground h-10">Aksi</TableHead>
               </TableRow>
-            ) : filteredShifts?.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={6} className="h-48 text-center text-muted-foreground">
-                  <div className="flex flex-col items-center gap-2 opacity-50">
-                    <History className="h-10 w-10 mb-2" />
-                    <p className="font-semibold">Tidak ada riwayat ditemukan</p>
-                    <p className="text-xs">Ubah filter atau cari kata kunci lain</p>
-                  </div>
-                </TableCell>
-              </TableRow>
-            ) : (
-              filteredShifts?.map((s) => (
-                <TableRow key={s.id} className="hover:bg-muted/30 transition-colors border-border group">
-                  <TableCell>
-                    <div className="space-y-1">
-                        <p className="text-sm font-bold text-foreground">{format(new Date(s.opening_time), 'HH:mm')}</p>
-                        <p className="text-[10px] text-muted-foreground uppercase">{format(new Date(s.opening_time), 'dd MMM yyyy', { locale: id })}</p>
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex items-center gap-3">
-                       <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center font-black text-primary text-[10px]">
-                            {s.profiles?.full_name?.substring(0, 2).toUpperCase() || 'ST'}
-                       </div>
-                       <span className="font-semibold text-sm">{s.profiles?.full_name || 'System'}</span>
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <div className={cn(
-                      "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[10px] font-black uppercase tracking-wider",
-                      s.status === 'open' ? "bg-emerald-500/10 text-emerald-500 border border-emerald-500/20" : "bg-muted text-muted-foreground border border-border"
-                    )}>
-                      {s.status === 'open' ? <div className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" /> : <CheckCircle2 className="h-3 w-3" />}
-                      {s.status === 'open' ? 'Aktif' : 'Selesai'}
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-sm font-medium">
-                    Rp {Number(s.opening_balance).toLocaleString('id-ID')}
-                  </TableCell>
-                  <TableCell>
-                    <div className="space-y-0.5">
-                        <p className="font-black text-primary text-sm">Rp {Number(s.total_sales || 0).toLocaleString('id-ID')}</p>
-                        <p className="text-[10px] text-muted-foreground">Diharapkan: {Number(s.expected_balance || 0).toLocaleString('id-ID')}</p>
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="rounded-xl hover:bg-primary/10 hover:text-primary gap-2 h-9 px-4 opacity-0 group-hover:opacity-100 transition-opacity"
-                      onClick={() => setSelectedShift(s)}
-                    >
-                      <Eye className="h-4 w-4" /> <span className="text-xs font-bold uppercase">Detail</span>
-                    </Button>
+            </TableHeader>
+            <TableBody>
+              {isLoading ? (
+                <TableRow>
+                  <TableCell colSpan={6} className="h-32 text-center">
+                    <Loader2 className="h-6 w-6 animate-spin text-muted-foreground mx-auto" />
                   </TableCell>
                 </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
+              ) : filteredShifts?.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={6} className="h-32 text-center text-muted-foreground text-xs">
+                    Tidak ada riwayat shift.
+                  </TableCell>
+                </TableRow>
+              ) : (
+                filteredShifts?.map((s) => (
+                  <TableRow key={s.id} className="hover:bg-muted/30 transition-colors border-border">
+                    <TableCell className="py-2.5">
+                      <p className="text-xs font-semibold text-foreground tabular-nums">{format(new Date(s.opening_time), 'HH:mm')}</p>
+                      <p className="text-[11px] text-muted-foreground">{format(new Date(s.opening_time), 'dd MMM yyyy', { locale: id })}</p>
+                    </TableCell>
+                    <TableCell className="py-2.5">
+                      <div className="flex items-center gap-2.5">
+                        <div className="h-7 w-7 rounded-full bg-muted flex items-center justify-center font-semibold text-foreground text-[11px] shrink-0">
+                          {s.profiles?.full_name?.substring(0, 2).toUpperCase() || 'ST'}
+                        </div>
+                        <span className="font-medium text-xs text-foreground">{s.profiles?.full_name || 'System'}</span>
+                      </div>
+                    </TableCell>
+                    <TableCell className="py-2.5">
+                      <span className={cn(
+                        "inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-[11px] font-medium border",
+                        s.status === 'open'
+                          ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/20"
+                          : "bg-muted text-muted-foreground border-border"
+                      )}>
+                        {s.status === 'open' && <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />}
+                        {s.status === 'open' ? 'Aktif' : 'Selesai'}
+                      </span>
+                    </TableCell>
+                    <TableCell className="py-2.5 text-right text-xs font-medium tabular-nums text-foreground">
+                      Rp {Number(s.opening_balance).toLocaleString('id-ID')}
+                    </TableCell>
+                    <TableCell className="py-2.5 text-right">
+                      <p className="font-semibold text-foreground text-xs tabular-nums">Rp {Number(s.total_sales || 0).toLocaleString('id-ID')}</p>
+                      <p className="text-[11px] text-muted-foreground tabular-nums">Sistem: {Number(s.expected_balance || 0).toLocaleString('id-ID')}</p>
+                    </TableCell>
+                    <TableCell className="py-2.5 text-right">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="rounded-lg h-8 px-2.5 text-xs font-medium text-muted-foreground hover:text-foreground"
+                        onClick={() => setSelectedShift(s)}
+                      >
+                        <Eye className="h-3.5 w-3.5 mr-1" /> Detail
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
+            </TableBody>
+          </Table>
+        </div>
       </div>
 
       {/* Shift Detail Dialog */}

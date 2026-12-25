@@ -209,15 +209,14 @@ export default function ProfitLoss() {
 
   if (isLoadingSales || isLoadingPurchases) {
     return (
-        <div className="flex flex-col h-96 items-center justify-center gap-4">
-            <Loader2 className="h-10 w-10 animate-spin text-primary" />
-            <p className="text-sm font-black text-muted-foreground animate-pulse uppercase tracking-widest">Menghitung Profit...</p>
-        </div>
+      <div className="flex h-96 items-center justify-center">
+        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+      </div>
     );
   }
 
   return (
-    <div className="space-y-4 pb-8">
+    <div className="w-full space-y-4 pb-8">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-xl md:text-2xl font-bold tracking-tight text-foreground">Laporan Laba Rugi</h1>

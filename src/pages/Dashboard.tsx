@@ -128,7 +128,7 @@ export default function Dashboard() {
       return isWithinInterval(date, { start, end });
     }).length;
 
-    const lowStockCount = products.filter(p => (p.stock || 0) <= 10).length;
+    const lowStockCount = products.filter(p => (p.stock ?? 0) <= (p.min_stock ?? 5)).length;
 
     // Chart Data (Group by date)
     const dailyData: Record<string, number> = {};
@@ -145,29 +145,22 @@ export default function Dashboard() {
           title: "Total Penjualan",
           value: `Rp ${totalSales.toLocaleString('id-ID')}`,
           icon: TrendingUp,
-          color: "text-emerald-500",
-          bg: "bg-emerald-500/10"
+          primary: true,
         },
         {
           title: "Total Transaksi",
           value: totalTransactions.toString(),
           icon: ShoppingCart,
-          color: "text-blue-500",
-          bg: "bg-blue-500/10"
         },
         {
           title: "Pelanggan Baru",
           value: newCustomers.toString(),
           icon: Users,
-          color: "text-orange-500",
-          bg: "bg-orange-500/10"
         },
         {
-          title: "Stok Menipis (<10)",
+          title: "Stok Menipis",
           value: lowStockCount.toString(),
           icon: Package,
-          color: "text-rose-500",
-          bg: "bg-rose-500/10"
         }
       ],
       chartData,
@@ -198,70 +191,68 @@ export default function Dashboard() {
   const isLoading = isLoadingTransactions || isLoadingCustomers || isLoadingProducts;
 
   return (
-    <div className="w-full space-y-4 animate-fade-in pb-8">
+    <div className="w-full space-y-4 pb-6">
       {/* Header & Date Filter */}
       <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
-        <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">Dashboard</h1>
+        <h1 className="text-xl font-bold tracking-tight text-foreground">Dashboard</h1>
 
-        <div className="bg-card p-1.5 rounded-xl border border-border w-full xl:w-auto">
-          <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-            <div className="flex flex-wrap items-center gap-1 bg-muted/40 p-1 rounded-lg">
-              {[
-                { id: 'today', label: 'Hari Ini' },
-                { id: 'yesterday', label: 'Kemarin' },
-                { id: 'last7days', label: '7 Hari' },
-                { id: 'last30days', label: '30 Hari' },
-              ].map((p) => (
-                <Button
-                  key={p.id}
-                  variant={rangePreset === p.id ? "default" : "ghost"}
-                  size="sm"
-                  onClick={() => handlePresetChange(p.id)}
-                  className={cn(
-                    "rounded-md h-7 font-semibold px-2.5 text-xs",
-                    rangePreset === p.id ? "bg-zinc-900 text-white hover:bg-black" : "hover:bg-accent text-muted-foreground"
-                  )}
-                >
-                  {p.label}
-                </Button>
-              ))}
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full xl:w-auto">
+          <div className="flex flex-wrap items-center gap-1 bg-muted/50 p-1 rounded-lg border border-border">
+            {[
+              { id: 'today', label: 'Hari Ini' },
+              { id: 'yesterday', label: 'Kemarin' },
+              { id: 'last7days', label: '7 Hari' },
+              { id: 'last30days', label: '30 Hari' },
+            ].map((p) => (
+              <Button
+                key={p.id}
+                variant={rangePreset === p.id ? "default" : "ghost"}
+                size="sm"
+                onClick={() => handlePresetChange(p.id)}
+                className={cn(
+                  "rounded-md h-7 font-medium px-2.5 text-xs",
+                  rangePreset === p.id ? "bg-zinc-900 text-white hover:bg-black" : "hover:bg-background text-muted-foreground"
+                )}
+              >
+                {p.label}
+              </Button>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-2 gap-1.5 flex-1 sm:flex-none">
+            <div className="flex items-center gap-1.5 px-2.5 h-9 bg-card border border-border rounded-lg">
+              <Label className="text-[11px] font-medium text-muted-foreground">Dari</Label>
+              <Input 
+                type="date" 
+                className="h-7 w-full bg-transparent border-none font-medium text-xs p-0 focus-visible:ring-0" 
+                value={dateRange?.from ? format(dateRange.from, 'yyyy-MM-dd') : ''}
+                onChange={(e) => {
+                  let newDate = undefined;
+                  if (e.target.value) {
+                    const [year, month, day] = e.target.value.split('-');
+                    newDate = new Date(Number(year), Number(month) - 1, Number(day));
+                  }
+                  setDateRange(prev => ({ ...prev, from: newDate }));
+                  setRangePreset('custom');
+                }}
+              />
             </div>
-
-            <div className="grid grid-cols-2 gap-1.5 bg-muted/40 p-1 rounded-lg flex-1 sm:flex-none">
-              <div className="flex items-center gap-1.5 px-2 py-0.5 bg-background rounded-md">
-                <Label className="text-[10px] font-semibold text-muted-foreground">Dari</Label>
-                <Input 
-                  type="date" 
-                  className="h-6 w-full bg-transparent border-none font-semibold text-xs p-0 focus-visible:ring-0" 
-                  value={dateRange?.from ? format(dateRange.from, 'yyyy-MM-dd') : ''}
-                  onChange={(e) => {
-                    let newDate = undefined;
-                    if (e.target.value) {
-                      const [year, month, day] = e.target.value.split('-');
-                      newDate = new Date(Number(year), Number(month) - 1, Number(day));
-                    }
-                    setDateRange(prev => ({ ...prev, from: newDate }));
-                    setRangePreset('custom');
-                  }}
-                />
-              </div>
-              <div className="flex items-center gap-1.5 px-2 py-0.5 bg-background rounded-md">
-                <Label className="text-[10px] font-semibold text-muted-foreground">Sampai</Label>
-                <Input 
-                  type="date" 
-                  className="h-6 w-full bg-transparent border-none font-semibold text-xs p-0 focus-visible:ring-0" 
-                  value={dateRange?.to ? format(dateRange.to, 'yyyy-MM-dd') : ''}
-                  onChange={(e) => {
-                    let newDate = undefined;
-                    if (e.target.value) {
-                      const [year, month, day] = e.target.value.split('-');
-                      newDate = new Date(Number(year), Number(month) - 1, Number(day));
-                    }
-                    setDateRange(prev => ({ ...prev, to: newDate }));
-                    setRangePreset('custom');
-                  }}
-                />
-              </div>
+            <div className="flex items-center gap-1.5 px-2.5 h-9 bg-card border border-border rounded-lg">
+              <Label className="text-[11px] font-medium text-muted-foreground">Sampai</Label>
+              <Input 
+                type="date" 
+                className="h-7 w-full bg-transparent border-none font-medium text-xs p-0 focus-visible:ring-0" 
+                value={dateRange?.to ? format(dateRange.to, 'yyyy-MM-dd') : ''}
+                onChange={(e) => {
+                  let newDate = undefined;
+                  if (e.target.value) {
+                    const [year, month, day] = e.target.value.split('-');
+                    newDate = new Date(Number(year), Number(month) - 1, Number(day));
+                  }
+                  setDateRange(prev => ({ ...prev, to: newDate }));
+                  setRangePreset('custom');
+                }}
+              />
             </div>
           </div>
         </div>
@@ -269,20 +260,37 @@ export default function Dashboard() {
 
       {isLoading ? (
         <div className="flex h-[320px] items-center justify-center">
-          <Loader2 className="h-7 w-7 animate-spin text-primary" />
+          <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
         </div>
       ) : (
         <>
           {/* Stats Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             {filteredData.stats.map((stat, index) => (
-              <Card key={index} className="border-border bg-card rounded-xl p-4 shadow-none">
+              <Card
+                key={index}
+                className={cn(
+                  "rounded-xl p-3.5 shadow-none border",
+                  stat.primary
+                    ? "bg-zinc-900 text-white border-zinc-900"
+                    : "bg-card text-foreground border-border"
+                )}
+              >
                 <div className="flex items-center justify-between gap-2">
-                  <div>
-                    <p className="text-[11px] font-medium text-muted-foreground">{stat.title}</p>
-                    <p className="text-xl sm:text-2xl font-bold text-foreground tracking-tight mt-1">{stat.value}</p>
+                  <div className="min-w-0">
+                    <p className={cn("text-[11px] font-medium truncate", stat.primary ? "text-zinc-300" : "text-muted-foreground")}>
+                      {stat.title}
+                    </p>
+                    <p className="text-lg sm:text-xl font-bold tracking-tight tabular-nums mt-1 truncate">
+                      {stat.value}
+                    </p>
                   </div>
-                  <div className="h-9 w-9 rounded-lg bg-muted flex items-center justify-center shrink-0 text-foreground">
+                  <div
+                    className={cn(
+                      "h-8 w-8 rounded-lg flex items-center justify-center shrink-0",
+                      stat.primary ? "bg-white/10 text-white" : "bg-muted text-foreground"
+                    )}
+                  >
                     <stat.icon className="h-4 w-4" />
                   </div>
                 </div>
@@ -291,12 +299,12 @@ export default function Dashboard() {
           </div>
 
           {/* Charts Grid */}
-          <div className="grid gap-4 grid-cols-1 lg:grid-cols-7">
+          <div className="grid gap-3 grid-cols-1 lg:grid-cols-7">
             <Card className="lg:col-span-4 border-border bg-card rounded-xl overflow-hidden shadow-none">
-              <CardHeader className="border-b border-border px-5 py-3.5">
-                <CardTitle className="text-xs font-bold uppercase tracking-wider text-foreground">Tren Penjualan</CardTitle>
+              <CardHeader className="border-b border-border px-4 py-3">
+                <CardTitle className="text-sm font-semibold text-foreground">Tren Penjualan</CardTitle>
               </CardHeader>
-              <CardContent className="h-[260px] md:h-[340px] pt-5 px-2 md:px-5">
+              <CardContent className="h-[240px] md:h-[300px] pt-4 px-2 md:px-4">
                 {filteredData.chartData.length > 0 ? (
                     <ResponsiveContainer width="100%" height="100%">
                     <AreaChart data={filteredData.chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
@@ -348,39 +356,35 @@ export default function Dashboard() {
             </Card>
 
             <Card className="lg:col-span-3 border-border bg-card rounded-xl overflow-hidden shadow-none flex flex-col">
-              <CardHeader className="border-b border-border px-5 py-3.5">
-                <CardTitle className="text-xs font-bold uppercase tracking-wider text-foreground">Aktivitas Terakhir</CardTitle>
+              <CardHeader className="border-b border-border px-4 py-3 flex flex-row items-center justify-between">
+                <CardTitle className="text-sm font-semibold text-foreground">Transaksi Terbaru</CardTitle>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="h-7 px-2 text-xs font-medium text-muted-foreground hover:text-foreground"
+                  onClick={() => navigate('/transactions')}
+                >
+                  Semua
+                </Button>
               </CardHeader>
-              <CardContent className="p-4 flex-1 flex flex-col justify-between">
-                <div className="space-y-3">
+              <CardContent className="p-3.5 flex-1">
+                <div className="divide-y divide-border/60">
                   {filteredData.recent.length === 0 ? (
                     <div className="text-center py-10 text-muted-foreground text-xs">Belum ada transaksi.</div>
                   ) : filteredData.recent.map((t) => (
-                    <div key={t.id} className="flex items-center gap-3 py-1.5 border-b border-border/50 last:border-none">
-                      <div className="h-8 w-8 rounded-lg bg-muted flex items-center justify-center shrink-0">
-                        <ShoppingCart className="h-4 w-4 text-foreground" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-xs font-bold text-foreground truncate">INV-{t.id.slice(0, 8).toUpperCase()}</p>
+                    <div key={t.id} className="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0">
+                      <div className="min-w-0">
+                        <p className="text-xs font-semibold text-foreground truncate">INV-{t.id.slice(0, 8).toUpperCase()}</p>
                         <p className="text-[11px] text-muted-foreground">
-                          {format(parseISO(t.created_at), 'HH:mm • dd MMM yyyy', { locale: id })}
+                          {format(parseISO(t.created_at), 'HH:mm • dd MMM', { locale: id })}
                         </p>
                       </div>
-                      <div className="text-xs font-bold text-emerald-600">
+                      <div className="text-xs font-semibold text-emerald-600 tabular-nums shrink-0">
                         +Rp {(t.adjustedTotal || 0).toLocaleString('id-ID')}
                       </div>
                     </div>
                   ))}
                 </div>
-                
-                <Button 
-                  variant="outline" 
-                  size="sm"
-                  className="w-full mt-4 rounded-lg text-xs font-semibold"
-                  onClick={() => navigate('/transactions')}
-                >
-                  Semua Transaksi
-                </Button>
               </CardContent>
             </Card>
           </div>

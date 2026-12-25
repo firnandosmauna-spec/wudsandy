@@ -7,7 +7,6 @@ import { Label } from "@/components/ui/label";
 import { 
   Card, 
   CardContent, 
-  CardDescription, 
   CardHeader, 
   CardTitle 
 } from "@/components/ui/card";
@@ -98,137 +97,115 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="max-w-5xl mx-auto space-y-6 sm:space-y-8 animate-fade-in pb-12">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-black text-foreground uppercase tracking-tight">Pengaturan Sistem</h1>
-          <p className="text-muted-foreground mt-1 font-bold text-xs uppercase tracking-widest">Konfigurasi teknis, preferensi tampilan struk, dan metode pembayaran.</p>
-        </div>
-        <Button onClick={handleSave} className="bg-zinc-900 hover:bg-black text-white font-bold rounded-xl shadow-md shadow-black/10 h-11 px-6 w-full sm:w-auto" disabled={mutation.isPending}>
-          {mutation.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
-          Simpan Konfigurasi
+    <div className="w-full space-y-4 pb-8">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <h1 className="text-xl font-bold tracking-tight text-foreground">Pengaturan Sistem</h1>
+        <Button onClick={handleSave} size="sm" className="bg-zinc-900 hover:bg-black text-white font-medium rounded-lg h-9 px-4 text-xs w-fit" disabled={mutation.isPending}>
+          {mutation.isPending ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : <Save className="mr-1.5 h-3.5 w-3.5" />}
+          Simpan
         </Button>
       </div>
 
-      <div className="grid gap-8 lg:grid-cols-2">
-        {/* Hardware & UI Preferences */}
-        <div className="space-y-8">
-          <Card className="border-border bg-white rounded-3xl overflow-hidden shadow-sm">
-            <CardHeader className="bg-muted/30 pb-6">
-              <CardTitle className="text-lg flex items-center gap-2 text-foreground font-black uppercase tracking-tight">
-                <Printer className="h-5 w-5 text-foreground" /> Konfigurasi Printer
+      <div className="grid gap-4 lg:grid-cols-2">
+        <div className="space-y-4">
+          <Card className="border-border bg-card rounded-xl overflow-hidden shadow-none">
+            <CardHeader className="border-b border-border px-4 py-3">
+              <CardTitle className="text-sm font-semibold flex items-center gap-2 text-foreground">
+                <Printer className="h-4 w-4 text-muted-foreground" /> Printer & Struk
               </CardTitle>
-              <CardDescription className="text-muted-foreground">Pengaturan pencetakan struk transaksi.</CardDescription>
             </CardHeader>
-            <CardContent className="pt-6 space-y-4">
-              <div className="space-y-2">
-                <Label className="text-foreground font-bold text-[10px] uppercase tracking-widest">Ukuran Kertas Struk</Label>
+            <CardContent className="p-4 space-y-3">
+              <div className="space-y-1.5">
+                <Label className="text-xs font-medium text-muted-foreground">Ukuran Kertas</Label>
                 <select 
                   value={formData.paper_size}
                   onChange={(e) => setFormData({...formData, paper_size: e.target.value})}
-                  className="w-full h-10 px-3 rounded-xl bg-muted/40 border border-border text-sm text-foreground font-bold"
+                  className="w-full h-9 px-3 rounded-lg bg-background border border-border text-xs text-foreground font-medium"
                 >
                   <option value="58mm">58mm (Thermal Standar)</option>
                   <option value="80mm">80mm (Thermal Lebar)</option>
                 </select>
               </div>
-              <div className="flex items-center justify-between p-3 rounded-xl bg-muted/20 border border-border">
-                 <div className="space-y-0.5">
-                    <Label className="text-sm text-foreground font-bold">Auto Cetak Struk</Label>
-                    <p className="text-[10px] text-muted-foreground">Cetak otomatis setelah pembayaran sukses.</p>
-                 </div>
-                 <Switch checked={formData.auto_print} onCheckedChange={() => handleToggle('auto_print')} className="data-[state=checked]:bg-zinc-900" />
+              <div className="flex items-center justify-between px-3 py-2.5 rounded-lg bg-muted/30 border border-border">
+                <Label className="text-xs text-foreground font-medium">Auto Cetak Struk</Label>
+                <Switch checked={formData.auto_print} onCheckedChange={() => handleToggle('auto_print')} className="data-[state=checked]:bg-zinc-900" />
               </div>
             </CardContent>
           </Card>
 
-          <Card className="border-border bg-white rounded-3xl overflow-hidden shadow-sm">
-            <CardHeader className="bg-[#10b981]/5 pb-6">
-              <CardTitle className="text-lg flex items-center gap-2 text-foreground font-black uppercase tracking-tight">
-                <CreditCard className="h-5 w-5 text-[#10b981]" /> Metode Pembayaran Aktif
+          <Card className="border-border bg-card rounded-xl overflow-hidden shadow-none">
+            <CardHeader className="border-b border-border px-4 py-3">
+              <CardTitle className="text-sm font-semibold flex items-center gap-2 text-foreground">
+                <CreditCard className="h-4 w-4 text-muted-foreground" /> Metode Pembayaran
               </CardTitle>
-              <CardDescription className="text-muted-foreground">Pilih metode yang tersedia di halaman kasir.</CardDescription>
             </CardHeader>
-            <CardContent className="pt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="flex items-center justify-between p-3 rounded-xl bg-muted/20 border border-border">
-                 <Label className="text-xs text-foreground font-bold">QRIS</Label>
-                 <Switch checked={formData.enable_qris} onCheckedChange={() => handleToggle('enable_qris')} className="data-[state=checked]:bg-[#10b981]" />
+            <CardContent className="p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="flex items-center justify-between px-3 py-2.5 rounded-lg bg-muted/30 border border-border">
+                <Label className="text-xs text-foreground font-medium">QRIS</Label>
+                <Switch checked={formData.enable_qris} onCheckedChange={() => handleToggle('enable_qris')} className="data-[state=checked]:bg-zinc-900" />
               </div>
-              <div className="flex items-center justify-between p-3 rounded-xl bg-muted/20 border border-border">
-                 <Label className="text-xs text-foreground font-bold">Transfer Bank</Label>
-                 <Switch checked={formData.enable_transfer} onCheckedChange={() => handleToggle('enable_transfer')} className="data-[state=checked]:bg-[#10b981]" />
+              <div className="flex items-center justify-between px-3 py-2.5 rounded-lg bg-muted/30 border border-border">
+                <Label className="text-xs text-foreground font-medium">Transfer Bank</Label>
+                <Switch checked={formData.enable_transfer} onCheckedChange={() => handleToggle('enable_transfer')} className="data-[state=checked]:bg-zinc-900" />
               </div>
             </CardContent>
           </Card>
         </div>
 
-        {/* UI Preferences */}
-        <div className="space-y-8">
-           <Card className="border-border bg-white rounded-3xl overflow-hidden shadow-sm">
-            <CardHeader className="bg-[#3b82f6]/5 pb-6">
-              <CardTitle className="text-lg flex items-center gap-2 text-foreground font-black uppercase tracking-tight">
-                <Layout className="h-5 w-5 text-[#3b82f6]" /> Preferensi Tampilan Kasir
+        <div className="space-y-4">
+          <Card className="border-border bg-card rounded-xl overflow-hidden shadow-none">
+            <CardHeader className="border-b border-border px-4 py-3">
+              <CardTitle className="text-sm font-semibold flex items-center gap-2 text-foreground">
+                <Layout className="h-4 w-4 text-muted-foreground" /> Tampilan Kasir
               </CardTitle>
-              <CardDescription className="text-muted-foreground">Sesuaikan elemen input yang muncul saat transaksi.</CardDescription>
             </CardHeader>
-            <CardContent className="pt-6 space-y-5">
-              <div className="flex items-center justify-between p-3 rounded-xl bg-muted/20 border border-border">
-                 <div className="space-y-0.5">
-                    <Label className="text-sm text-foreground font-bold">Input Nomor Meja</Label>
-                    <p className="text-[10px] text-muted-foreground">Munculkan pilihan meja (untuk Resto/Cafe).</p>
-                 </div>
-                 <Switch checked={formData.show_table_number} onCheckedChange={() => handleToggle('show_table_number')} className="data-[state=checked]:bg-[#3b82f6]" />
+            <CardContent className="p-4 space-y-2.5">
+              <div className="flex items-center justify-between px-3 py-2.5 rounded-lg bg-muted/30 border border-border">
+                <Label className="text-xs text-foreground font-medium">Input Nomor Meja</Label>
+                <Switch checked={formData.show_table_number} onCheckedChange={() => handleToggle('show_table_number')} className="data-[state=checked]:bg-zinc-900" />
               </div>
-              <div className="flex items-center justify-between p-3 rounded-xl bg-muted/20 border border-border">
-                 <div className="space-y-0.5">
-                    <Label className="text-sm text-foreground font-bold">Input Nama Pelanggan</Label>
-                    <p className="text-[10px] text-muted-foreground">Aktifkan pencatatan database pelanggan.</p>
-                 </div>
-                 <Switch checked={formData.show_customer_name} onCheckedChange={() => handleToggle('show_customer_name')} className="data-[state=checked]:bg-[#3b82f6]" />
+              <div className="flex items-center justify-between px-3 py-2.5 rounded-lg bg-muted/30 border border-border">
+                <Label className="text-xs text-foreground font-medium">Input Nama Pelanggan</Label>
+                <Switch checked={formData.show_customer_name} onCheckedChange={() => handleToggle('show_customer_name')} className="data-[state=checked]:bg-zinc-900" />
               </div>
-              <div className="flex items-center justify-between p-3 rounded-xl bg-muted/20 border border-border">
-                 <div className="space-y-0.5">
-                    <Label className="text-sm text-foreground font-bold">Nama Kasir di Struk</Label>
-                    <p className="text-[10px] text-muted-foreground">Cetakan nama petugas yang login saat ini.</p>
-                 </div>
-                 <Switch checked={formData.show_cashier_name} onCheckedChange={() => handleToggle('show_cashier_name')} className="data-[state=checked]:bg-[#3b82f6]" />
+              <div className="flex items-center justify-between px-3 py-2.5 rounded-lg bg-muted/30 border border-border">
+                <Label className="text-xs text-foreground font-medium">Nama Kasir di Struk</Label>
+                <Switch checked={formData.show_cashier_name} onCheckedChange={() => handleToggle('show_cashier_name')} className="data-[state=checked]:bg-zinc-900" />
               </div>
             </CardContent>
           </Card>
 
-          <Card className="border-border bg-white rounded-3xl overflow-hidden shadow-sm">
-            <CardHeader className="bg-[#f97316]/5 pb-6">
-              <CardTitle className="text-lg flex items-center gap-2 text-foreground font-black uppercase tracking-tight">
-                <Settings className="h-5 w-5 text-[#f97316]" /> Pengaturan ID Transaksi
+          <Card className="border-border bg-card rounded-xl overflow-hidden shadow-none">
+            <CardHeader className="border-b border-border px-4 py-3">
+              <CardTitle className="text-sm font-semibold flex items-center gap-2 text-foreground">
+                <Settings className="h-4 w-4 text-muted-foreground" /> ID Transaksi
               </CardTitle>
-              <CardDescription className="text-muted-foreground">Pilih cara pembuatan nomor kartu/ID transaksi.</CardDescription>
             </CardHeader>
-            <CardContent className="pt-6 space-y-4">
-              <div className="space-y-2">
-                <Label className="text-foreground font-bold text-[10px] uppercase tracking-widest">Mode ID Transaksi</Label>
+            <CardContent className="p-4 space-y-3">
+              <div className="space-y-1.5">
+                <Label className="text-xs font-medium text-muted-foreground">Mode ID</Label>
                 <select 
                   value={formData.transaction_id_mode || 'auto'}
                   onChange={(e) => setFormData({...formData, transaction_id_mode: e.target.value})}
-                  className="w-full h-10 px-3 rounded-xl bg-muted/40 border border-border text-sm text-foreground font-bold"
+                  className="w-full h-9 px-3 rounded-lg bg-background border border-border text-xs text-foreground font-medium"
                 >
-                  <option value="auto">Otomatis (Sistem)</option>
-                  <option value="manual">Manual (Input Berkas)</option>
+                  <option value="auto">Otomatis</option>
+                  <option value="manual">Manual</option>
                 </select>
               </div>
               
               {formData.transaction_id_mode !== 'manual' && (
-                <div className="space-y-2 animate-in fade-in slide-in-from-top-2">
-                  <Label className="text-foreground font-bold text-[10px] uppercase tracking-widest">Awalan (Prefix) ID</Label>
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-medium text-muted-foreground">Prefix ID</Label>
                   <div className="flex flex-col sm:flex-row gap-2">
                     <input 
                       type="text"
-                      placeholder="Contoh: TRX, INV, WUD"
                       value={formData.transaction_prefix || ''}
                       onChange={(e) => setFormData({...formData, transaction_prefix: e.target.value.toUpperCase()})}
-                      className="flex-1 h-10 px-3 rounded-xl bg-muted/40 border border-border text-sm font-black text-foreground"
+                      className="flex-1 h-9 px-3 rounded-lg bg-background border border-border text-xs font-semibold text-foreground"
                     />
-                    <div className="h-10 px-3 flex items-center rounded-xl bg-muted/40 border border-border text-[10px] font-mono text-foreground font-black">
-                      Hasil: {formData.transaction_prefix || 'TRX'}-2024...
+                    <div className="h-9 px-3 flex items-center rounded-lg bg-muted/40 border border-border text-xs font-mono text-muted-foreground">
+                      {formData.transaction_prefix || 'TRX'}-...
                     </div>
                   </div>
                 </div>

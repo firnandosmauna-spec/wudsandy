@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Plus, Edit2, Trash2, Loader2, Users, Search, Phone, Mail, MapPin } from 'lucide-react';
+import { Plus, Edit2, Trash2, Loader2, Search, Phone, Mail, MapPin } from 'lucide-react';
 import { toast } from 'sonner';
 
 export default function Customers() {
@@ -107,12 +107,9 @@ export default function Customers() {
   );
 
   return (
-    <div className="space-y-6 animate-fade-in">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Daftar Pelanggan</h1>
-          <p className="text-muted-foreground mt-1 text-xs sm:text-sm">Kelola data pelanggan untuk program loyalitas dan riwayat belanja.</p>
-        </div>
+    <div className="w-full space-y-4 pb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <h1 className="text-xl font-bold tracking-tight text-foreground">Daftar Pelanggan</h1>
         <Dialog open={isAddOpen || !!editingCustomer} onOpenChange={(open) => {
           if (!open) {
             setIsAddOpen(false);
@@ -121,64 +118,61 @@ export default function Customers() {
           }
         }}>
           <DialogTrigger asChild>
-            <Button onClick={() => setIsAddOpen(true)} className="gradient-primary text-primary-foreground font-semibold rounded-xl pos-shadow w-full sm:w-auto h-11">
-              <Plus className="mr-2 h-4 w-4" /> Tambah Pelanggan
+            <Button onClick={() => setIsAddOpen(true)} size="sm" className="bg-zinc-900 hover:bg-black text-white font-medium rounded-lg h-9 px-3.5 text-xs w-fit">
+              <Plus className="mr-1.5 h-3.5 w-3.5" /> Tambah Pelanggan
             </Button>
           </DialogTrigger>
-          <DialogContent className="w-[95vw] sm:max-w-[425px] max-h-[90vh] overflow-y-auto bg-card border-border rounded-2xl">
+          <DialogContent className="w-[95vw] sm:max-w-[420px] max-h-[90vh] overflow-y-auto bg-card border-border rounded-xl p-5">
             <DialogHeader>
-              <DialogTitle>{editingCustomer ? 'Edit Pelanggan' : 'Daftar Pelanggan Baru'}</DialogTitle>
+              <DialogTitle className="text-base font-semibold">{editingCustomer ? 'Edit Pelanggan' : 'Tambah Pelanggan'}</DialogTitle>
             </DialogHeader>
-            <form onSubmit={handleSubmit} className="space-y-4 pt-4">
-              <div className="space-y-2">
-                <Label htmlFor="name">Nama Lengkap</Label>
+            <form onSubmit={handleSubmit} className="space-y-3 pt-2">
+              <div className="space-y-1.5">
+                <Label htmlFor="name" className="text-xs font-medium">Nama Lengkap</Label>
                 <Input
                   id="name"
                   value={formData.name}
                   onChange={(e) => setFormData({...formData, name: e.target.value})}
-                  placeholder="Contoh: Ahmad Subardjo"
                   required
-                  className="bg-secondary border-border rounded-xl h-11"
+                  className="bg-background border-border rounded-lg h-9 text-xs"
                 />
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="phone">Nomor Telepon</Label>
+              <div className="space-y-1.5">
+                <Label htmlFor="phone" className="text-xs font-medium">Nomor Telepon</Label>
                 <Input
                   id="phone"
                   value={formData.phone}
                   onChange={(e) => setFormData({...formData, phone: e.target.value})}
-                  placeholder="0812xxxxxxxx"
-                  className="bg-secondary border-border rounded-xl h-11"
+                  className="bg-background border-border rounded-lg h-9 text-xs"
                 />
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="email">Email (Opsional)</Label>
+              <div className="space-y-1.5">
+                <Label htmlFor="email" className="text-xs font-medium">Email</Label>
                 <Input
                   id="email"
                   type="email"
                   value={formData.email}
                   onChange={(e) => setFormData({...formData, email: e.target.value})}
-                  placeholder="email@pelanggan.com"
-                  className="bg-secondary border-border rounded-xl h-11"
+                  className="bg-background border-border rounded-lg h-9 text-xs"
                 />
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="address">Alamat</Label>
+              <div className="space-y-1.5">
+                <Label htmlFor="address" className="text-xs font-medium">Alamat</Label>
                 <Input
                   id="address"
                   value={formData.address}
                   onChange={(e) => setFormData({...formData, address: e.target.value})}
-                  placeholder="Alamat lengkap"
-                  className="bg-secondary border-border rounded-xl h-11"
+                  className="bg-background border-border rounded-lg h-9 text-xs"
                 />
               </div>
-              <DialogFooter>
+              <DialogFooter className="pt-2">
                 <Button 
                   type="submit" 
-                  className="w-full gradient-primary"
+                  size="sm"
+                  className="w-full bg-zinc-900 hover:bg-black text-white rounded-lg h-9 text-xs font-medium"
                   disabled={mutation.isPending}
                 >
-                  {mutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Simpan Data'}
+                  {mutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Simpan'}
                 </Button>
               </DialogFooter>
             </form>
@@ -186,106 +180,104 @@ export default function Customers() {
         </Dialog>
       </div>
 
-      {/* Filters */}
-      <div className="flex items-center gap-4 bg-card p-4 rounded-2xl border border-border">
-        <div className="relative flex-1 max-w-sm">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input 
-            placeholder="Cari nama, tlp, atau email..." 
-            className="pl-10 bg-background border-border rounded-xl"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-        </div>
+      {/* Filter */}
+      <div className="relative max-w-sm">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+        <Input 
+          placeholder="Cari nama, telepon, atau email..." 
+          className="pl-9 bg-card border-border rounded-lg h-9 text-xs"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
       </div>
 
       {/* Table */}
-      <div className="responsive-table-container">
-        <Table className="min-w-[600px]">
-          <TableHeader className="bg-muted/50 table-header-glass">
-            <TableRow>
-              <TableHead>Nama Pelanggan</TableHead>
-              <TableHead>Kontak</TableHead>
-              <TableHead>Alamat</TableHead>
-              <TableHead className="text-right">Aksi</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {isLoading ? (
-              <TableRow>
-                <TableCell colSpan={4} className="h-24 text-center">
-                  <Loader2 className="h-6 w-6 animate-spin mx-auto text-primary" />
-                </TableCell>
+      <div className="bg-card border border-border rounded-xl overflow-hidden">
+        <div className="overflow-x-auto">
+          <Table className="min-w-[600px]">
+            <TableHeader className="bg-muted/40">
+              <TableRow className="border-border hover:bg-transparent">
+                <TableHead className="text-xs font-semibold text-muted-foreground h-10">Pelanggan</TableHead>
+                <TableHead className="text-xs font-semibold text-muted-foreground h-10">Kontak</TableHead>
+                <TableHead className="text-xs font-semibold text-muted-foreground h-10">Alamat</TableHead>
+                <TableHead className="text-right text-xs font-semibold text-muted-foreground h-10">Aksi</TableHead>
               </TableRow>
-            ) : filteredCustomers?.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={4} className="h-24 text-center text-muted-foreground">
-                  Belum ada data pelanggan.
-                </TableCell>
-              </TableRow>
-            ) : (
-              filteredCustomers?.map((c) => (
-                <TableRow key={c.id} className="hover:bg-muted/30 transition-colors">
-                  <TableCell>
-                    <div className="flex items-center gap-3">
-                      <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center font-bold text-primary">
-                        {c.name[0].toUpperCase()}
-                      </div>
-                      <div>
-                        <p className="font-semibold text-foreground">{c.name}</p>
-                        <p className="text-xs text-muted-foreground">Dibuat: {format(new Date(c.created_at), 'dd MMM yyyy')}</p>
-                      </div>
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <div className="space-y-1">
-                      {c.phone && <div className="flex items-center gap-2 text-sm text-foreground"><Phone className="h-3 w-3 text-muted-foreground" /> {c.phone}</div>}
-                      {c.email && <div className="flex items-center gap-2 text-sm text-muted-foreground"><Mail className="h-3 w-3" /> {c.email}</div>}
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex items-center gap-2 text-sm text-foreground max-w-[200px] truncate">
-                      <MapPin className="h-3 w-3 text-muted-foreground shrink-0" />
-                      {c.address || '-'}
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <div className="flex justify-end gap-2">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="rounded-xl hover:bg-emerald-500/10 hover:text-emerald-500"
-                        onClick={() => {
-                          setEditingCustomer(c);
-                          setFormData({
-                            name: c.name,
-                            phone: c.phone || '',
-                            email: c.email || '',
-                            address: c.address || ''
-                          });
-                        }}
-                      >
-                        <Edit2 className="h-4 w-4" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="rounded-xl hover:bg-destructive/10 hover:text-destructive"
-                        onClick={() => {
-                          if (confirm('Hapus data pelanggan ini?')) {
-                            deleteMutation.mutate(c.id);
-                          }
-                        }}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    </div>
+            </TableHeader>
+            <TableBody>
+              {isLoading ? (
+                <TableRow>
+                  <TableCell colSpan={4} className="h-28 text-center">
+                    <Loader2 className="h-6 w-6 animate-spin mx-auto text-muted-foreground" />
                   </TableCell>
                 </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
+              ) : filteredCustomers?.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={4} className="h-28 text-center text-muted-foreground text-xs">
+                    Belum ada data pelanggan.
+                  </TableCell>
+                </TableRow>
+              ) : (
+                filteredCustomers?.map((c) => (
+                  <TableRow key={c.id} className="hover:bg-muted/30 transition-colors border-border">
+                    <TableCell className="py-2.5">
+                      <div className="flex items-center gap-2.5">
+                        <div className="h-8 w-8 rounded-full bg-muted flex items-center justify-center font-semibold text-foreground text-xs shrink-0">
+                          {c.name?.[0]?.toUpperCase() || 'P'}
+                        </div>
+                        <span className="font-medium text-xs text-foreground">{c.name}</span>
+                      </div>
+                    </TableCell>
+                    <TableCell className="py-2.5">
+                      <div className="space-y-0.5">
+                        {c.phone && <div className="flex items-center gap-1.5 text-xs text-foreground tabular-nums"><Phone className="h-3 w-3 text-muted-foreground" /> {c.phone}</div>}
+                        {c.email && <div className="flex items-center gap-1.5 text-xs text-muted-foreground"><Mail className="h-3 w-3" /> {c.email}</div>}
+                        {!c.phone && !c.email && <span className="text-xs text-muted-foreground">-</span>}
+                      </div>
+                    </TableCell>
+                    <TableCell className="py-2.5">
+                      <div className="flex items-center gap-1.5 text-xs text-muted-foreground max-w-[240px] truncate">
+                        <MapPin className="h-3 w-3 shrink-0" />
+                        <span>{c.address || '-'}</span>
+                      </div>
+                    </TableCell>
+                    <TableCell className="py-2.5 text-right">
+                      <div className="flex justify-end gap-1">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8 rounded-lg text-muted-foreground hover:text-foreground"
+                          onClick={() => {
+                            setEditingCustomer(c);
+                            setFormData({
+                              name: c.name,
+                              phone: c.phone || '',
+                              email: c.email || '',
+                              address: c.address || ''
+                            });
+                          }}
+                        >
+                          <Edit2 className="h-3.5 w-3.5" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8 rounded-lg text-muted-foreground hover:text-destructive"
+                          onClick={() => {
+                            if (confirm('Hapus data pelanggan ini?')) {
+                              deleteMutation.mutate(c.id);
+                            }
+                          }}
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
+            </TableBody>
+          </Table>
+        </div>
       </div>
     </div>
   );
