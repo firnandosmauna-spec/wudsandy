@@ -10,6 +10,7 @@ import {
   getLocalEmployeeWorkHours,
   fetchPublicIpAddress,
   isIpAllowed,
+  isCheckInEarly,
 } from '@/pages/Users/HrSettings';
 import { useNavigate, Navigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -632,8 +633,12 @@ export default function EmployeePortal() {
     });
     const attendDays = currentMonthAttendances.length;
     const lateDays = currentMonthAttendances.filter(a => a.status === 'late').length;
+    const earlyDays = currentMonthAttendances.filter(a =>
+      isCheckInEarly(a.check_in_time, a.date, effectiveStartTime)
+    ).length;
     const totalAllowance = attendDays * daily;
     const lateDeduction = lateDays * (Number(hrSettings.late_deduction_amount) || 0);
+    const earlyReward = earlyDays * (Number(hrSettings.early_reward_amount) || 0);
 
     // Komisi
     const commRate = useHrDefaults
@@ -656,7 +661,7 @@ export default function EmployeePortal() {
       ? (payrollSettings.fixed_bonus || hrSettings.default_fixed_bonus || 0)
       : payrollSettings.fixed_bonus;
 
-    const totalBonus = commission + targetBonusEarned + fixedBonus;
+    const totalBonus = commission + targetBonusEarned + fixedBonus + earlyReward;
     const totalTakeHome = Math.max(0, base + totalAllowance + totalBonus - lateDeduction);
 
     return {
@@ -664,6 +669,8 @@ export default function EmployeePortal() {
       daily,
       attendDays,
       lateDays,
+      earlyDays,
+      earlyReward,
       lateDeduction,
       totalAllowance,
       monthlySales,
@@ -1309,6 +1316,13 @@ export default function EmployeePortal() {
                       <div className="flex justify-between items-center pt-1 border-t border-border/50">
                         <span className="text-muted-foreground">Bonus Tetap</span>
                         <span className="font-bold text-foreground">Rp {estimatedPayroll.fixedBonus.toLocaleString('id-ID')}</span>
+                      </div>
+                    )}
+
+                    {estimatedPayroll.earlyReward > 0 && (
+                      <div className="flex justify-between items-center pt-1 border-t border-border/50">
+                        <span className="text-emerald-600">Reward Datang Awal ({estimatedPayroll.earlyDays}x)</span>
+                        <span className="font-bold text-emerald-600">+Rp {estimatedPayroll.earlyReward.toLocaleString('id-ID')}</span>
                       </div>
                     )}
 

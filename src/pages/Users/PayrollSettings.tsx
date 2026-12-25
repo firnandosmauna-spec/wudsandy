@@ -6,6 +6,8 @@ import {
   HrSettingsData,
   DEFAULT_HR_SETTINGS,
   getLocalHrSettings,
+  getLocalEmployeeWorkHours,
+  isCheckInEarly,
 } from '@/pages/Users/HrSettings';
 import { useReactToPrint } from 'react-to-print';
 import { 
@@ -239,6 +241,26 @@ export default function PayrollSettings() {
     },
   });
 
+  // 2c. Fetch custom work_start_time for calculatingStaff
+  const { data: staffSchedule } = useQuery({
+    queryKey: ['staff_work_schedule', calculatingStaff?.id],
+    enabled: !!calculatingStaff?.id,
+    queryFn: async () => {
+      if (!calculatingStaff?.id) return null;
+      const localSched = getLocalEmployeeWorkHours(calculatingStaff.id);
+      try {
+        const { data } = await (supabase as any)
+          .from('employees')
+          .select('work_start_time')
+          .eq('user_id', calculatingStaff.id)
+          .maybeSingle();
+        return data?.work_start_time || localSched.work_start_time || '';
+      } catch {
+        return localSched.work_start_time || '';
+      }
+    },
+  });
+
   useEffect(() => {
     if (!calculatingStaff) return;
     const presentDays = staffAttendances.filter((a: any) => a.check_in_time).length;
@@ -250,7 +272,24 @@ export default function PayrollSettings() {
     }
     const autoLateDeduction = lateDays * (Number(hrSettings.late_deduction_amount) || 0);
     setDeductions(String(autoLateDeduction));
-  }, [calculatingStaff, staffAttendances, hrSettings]);
+
+    const startTime = staffSchedule || hrSettings.work_start_time || '08:00';
+    const earlyDays = staffAttendances.filter((a: any) =>
+      isCheckInEarly(a.check_in_time, a.date, startTime)
+    ).length;
+    const earlyRewardTotal = earlyDays * (Number(hrSettings.early_reward_amount) || 0);
+
+    setManualBonusItems((prev) => {
+      const withoutEarly = prev.filter((item) => item.id !== 'early_reward');
+      if (earlyRewardTotal > 0) {
+        return [
+          ...withoutEarly,
+          { id: 'early_reward', name: `Reward Datang Awal (${earlyDays}x)`, amount: earlyRewardTotal },
+        ];
+      }
+      return withoutEarly;
+    });
+  }, [calculatingStaff, staffAttendances, hrSettings, staffSchedule]);
 
   // 2. Fetch Real Transactions for the Selected Staff in Calculator Dialog
   const { data: staffTransactions = [], isLoading: isFetchingTx } = useQuery({

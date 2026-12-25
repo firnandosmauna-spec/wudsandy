@@ -49,6 +49,12 @@ import {
   Trash2
 } from 'lucide-react';
 import { toast } from 'sonner';
+import {
+  DEFAULT_HR_SETTINGS,
+  getLocalHrSettings,
+  getLocalEmployeeWorkHours,
+  isCheckInEarly,
+} from '@/pages/Users/HrSettings';
 import { format, startOfDay, endOfDay, differenceInMinutes } from 'date-fns';
 import { id as idLocale } from 'date-fns/locale';
 
@@ -166,6 +172,31 @@ export default function AttendanceList() {
       if (error) throw error;
       return data || [];
     }
+  });
+
+  // 1b. Fetch HR settings & employee work schedules for early arrival indicator
+  const { data: hrSettings = DEFAULT_HR_SETTINGS } = useQuery({
+    queryKey: ['hr_settings'],
+    queryFn: async () => {
+      const { data, error } = await (supabase as any)
+        .from('hr_settings')
+        .select('*')
+        .eq('id', 1)
+        .maybeSingle();
+      if (!error && data) return { ...DEFAULT_HR_SETTINGS, ...data };
+      return getLocalHrSettings();
+    },
+  });
+
+  const { data: employeeSchedules = [] } = useQuery({
+    queryKey: ['employees_schedules_attendance'],
+    queryFn: async () => {
+      const { data, error } = await (supabase as any)
+        .from('employees')
+        .select('user_id, work_start_time');
+      if (error) return [];
+      return data || [];
+    },
   });
 
   // 2. Fetch Attendances for selected date (Supabase + localStorage merge)
@@ -466,19 +497,39 @@ export default function AttendanceList() {
                     </TableCell>
 
                     <TableCell>
-                      {!inTime ? (
-                        <Badge variant="outline" className="text-muted-foreground border-border text-[10px]">
-                          Belum Absen
-                        </Badge>
-                      ) : att?.status === 'late' ? (
-                        <Badge className="bg-amber-500/10 text-amber-600 border-amber-300 font-bold text-[10px]" variant="outline">
-                          Terlambat
-                        </Badge>
-                      ) : (
-                        <Badge className="bg-emerald-500/10 text-emerald-600 border-emerald-300 font-bold text-[10px]" variant="outline">
-                          Tepat Waktu
-                        </Badge>
-                      )}
+                      {(() => {
+                        const empSched = employeeSchedules.find((e: any) => e.user_id === item.id);
+                        const localSched = getLocalEmployeeWorkHours(item.id);
+                        const empStartTime = empSched?.work_start_time || localSched.work_start_time || hrSettings.work_start_time || '08:00';
+                        const isEarly = isCheckInEarly(att?.check_in_time, selectedDate, empStartTime);
+
+                        if (!inTime) {
+                          return (
+                            <Badge variant="outline" className="text-muted-foreground border-border text-[10px]">
+                              Belum Absen
+                            </Badge>
+                          );
+                        }
+                        if (att?.status === 'late') {
+                          return (
+                            <Badge className="bg-amber-500/10 text-amber-600 border-amber-300 font-bold text-[10px]" variant="outline">
+                              Terlambat
+                            </Badge>
+                          );
+                        }
+                        if (isEarly) {
+                          return (
+                            <Badge className="bg-emerald-500/15 text-emerald-700 border-emerald-400 font-bold text-[10px]" variant="outline">
+                              Lebih Awal
+                            </Badge>
+                          );
+                        }
+                        return (
+                          <Badge className="bg-emerald-500/10 text-emerald-600 border-emerald-300 font-bold text-[10px]" variant="outline">
+                            Tepat Waktu
+                          </Badge>
+                        );
+                      })()}
                     </TableCell>
 
                     {/* Foto Selfie Masuk & Pulang */}

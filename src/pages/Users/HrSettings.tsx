@@ -48,6 +48,7 @@ export interface HrSettingsData {
   default_base_salary: number;
   default_daily_allowance: number;
   late_deduction_amount: number;
+  early_reward_amount: number;
   default_bonus_mode: string;
   default_commission_rate: number;
   default_target_sales: number;
@@ -67,6 +68,7 @@ export const DEFAULT_HR_SETTINGS: HrSettingsData = {
   default_base_salary: 0,
   default_daily_allowance: 0,
   late_deduction_amount: 0,
+  early_reward_amount: 0,
   default_bonus_mode: 'auto_commission',
   default_commission_rate: 0,
   default_target_sales: 0,
@@ -132,6 +134,21 @@ export function isIpAllowed(currentIp: string | null, allowedIpsStr: string): bo
     .filter(Boolean);
   if (list.length === 0) return false;
   return list.some((allowed) => currentIp === allowed || currentIp.startsWith(allowed));
+}
+
+export function isCheckInEarly(
+  checkInIso: string | null | undefined,
+  dateStr: string | null | undefined,
+  scheduledStartStr: string
+): boolean {
+  if (!checkInIso || !dateStr) return false;
+  const checkIn = new Date(checkInIso);
+  if (isNaN(checkIn.getTime())) return false;
+  const [h, m] = (scheduledStartStr || '08:00').split(':').map(Number);
+  const [yr, mo, dy] = dateStr.split('-').map(Number);
+  if (!yr || !mo || !dy) return false;
+  const scheduled = new Date(yr, mo - 1, dy, h || 8, m || 0, 0, 0);
+  return checkIn.getTime() < scheduled.getTime();
 }
 
 export default function HrSettings() {
@@ -619,6 +636,17 @@ export default function HrSettings() {
                 min="0"
                 value={formData.late_deduction_amount}
                 onChange={(e) => setFormData({ ...formData, late_deduction_amount: parseFloat(e.target.value) || 0 })}
+                className="bg-secondary border-border h-9 rounded-lg text-xs font-semibold"
+              />
+            </div>
+
+            <div className="space-y-1 sm:col-span-2">
+              <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Reward Datang Lebih Awal / Hari (Rp)</Label>
+              <Input
+                type="number"
+                min="0"
+                value={formData.early_reward_amount}
+                onChange={(e) => setFormData({ ...formData, early_reward_amount: parseFloat(e.target.value) || 0 })}
                 className="bg-secondary border-border h-9 rounded-lg text-xs font-semibold"
               />
             </div>
