@@ -6,6 +6,7 @@ import {
   HrSettingsData,
   DEFAULT_HR_SETTINGS,
   getLocalHrSettings,
+  getLocalEmployeeWorkHours,
   fetchPublicIpAddress,
   isIpAllowed,
 } from '@/pages/Users/HrSettings';
@@ -108,6 +109,7 @@ export default function EmployeePortal() {
 
   // HR & Company WiFi Verification State
   const [hrSettings, setHrSettings] = useState<HrSettingsData>(DEFAULT_HR_SETTINGS);
+  const [employeeSchedule, setEmployeeSchedule] = useState<{ work_start_time?: string; work_end_time?: string }>({});
   const [currentIp, setCurrentIp] = useState<string | null>(null);
   const [checkingWifi, setCheckingWifi] = useState(false);
 
@@ -250,6 +252,22 @@ export default function EmployeePortal() {
     if (user?.id) {
       loadAttendances();
       loadEmployeePayrollAndSales();
+      (async () => {
+        const localSched = getLocalEmployeeWorkHours(user.id);
+        try {
+          const { data } = await (supabase as any)
+            .from('employees')
+            .select('work_start_time, work_end_time')
+            .eq('user_id', user.id)
+            .maybeSingle();
+          setEmployeeSchedule({
+            work_start_time: data?.work_start_time || localSched.work_start_time || '',
+            work_end_time: data?.work_end_time || localSched.work_end_time || '',
+          });
+        } catch {
+          setEmployeeSchedule(localSched);
+        }
+      })();
     }
   }, [user?.id]);
 
@@ -386,6 +404,9 @@ export default function EmployeePortal() {
     reader.readAsDataURL(file);
   };
 
+  const effectiveStartTime = employeeSchedule.work_start_time || hrSettings.work_start_time || storeConfig?.open_time || '08:00';
+  const effectiveEndTime = employeeSchedule.work_end_time || hrSettings.work_end_time || '17:00';
+
   const isWifiValid = !hrSettings.require_company_wifi || isIpAllowed(currentIp, hrSettings.allowed_wifi_ips);
 
   // Submit Attendance (Check-in or Check-out)
@@ -444,9 +465,9 @@ export default function EmployeePortal() {
 
     try {
       if (attendanceType === 'in') {
-        // Cek keterlambatan berdasarkan pengaturan jam masuk & toleransi
+        // Cek keterlambatan berdasarkan jadwal karyawan (jika ada) atau jam masuk global
         let attendanceStatus = 'present';
-        const openTime = hrSettings.work_start_time || storeConfig?.open_time || '08:00';
+        const openTime = effectiveStartTime;
         const tolerance = Number(hrSettings.late_tolerance_minutes ?? 15);
         const [openHour, openMin] = openTime.split(':').map(Number);
         const expectedTime = new Date(now);
@@ -794,9 +815,14 @@ export default function EmployeePortal() {
             {/* Kartu Status Hari Ini */}
             <div className="bg-card p-4 rounded-2xl border border-border space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-muted-foreground flex items-center gap-1.5">
-                  <Clock className="h-4 w-4 text-primary" /> Status Kehadiran Hari Ini
-                </span>
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-semibold text-muted-foreground flex items-center gap-1.5">
+                    <Clock className="h-4 w-4 text-primary" /> Status Kehadiran Hari Ini
+                  </span>
+                  <span className="text-[11px] font-medium text-muted-foreground bg-muted px-2 py-0.5 rounded">
+                    {effectiveStartTime} - {effectiveEndTime}
+                  </span>
+                </div>
 
                 {todayAttendance?.check_in_time && todayAttendance?.check_out_time ? (
                   <Badge className="bg-emerald-500 text-white font-bold text-xs gap-1">

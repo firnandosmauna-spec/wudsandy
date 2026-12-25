@@ -65,6 +65,24 @@ export const DEFAULT_HR_SETTINGS: HrSettingsData = {
 
 export const LOCAL_HR_SETTINGS_KEY = 'wudsandy_hr_settings';
 
+export function getLocalEmployeeWorkHours(userId: string): { work_start_time?: string; work_end_time?: string } {
+  try {
+    const raw = localStorage.getItem(`emp_work_hours_${userId}`);
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+}
+
+export function setLocalEmployeeWorkHours(userId: string, work_start_time: string, work_end_time: string) {
+  try {
+    localStorage.setItem(
+      `emp_work_hours_${userId}`,
+      JSON.stringify({ work_start_time: work_start_time || '', work_end_time: work_end_time || '' })
+    );
+  } catch {}
+}
+
 export function getLocalHrSettings(): HrSettingsData {
   try {
     const raw = localStorage.getItem(LOCAL_HR_SETTINGS_KEY);
@@ -104,6 +122,33 @@ export default function HrSettings() {
   const [formData, setFormData] = useState<HrSettingsData>(DEFAULT_HR_SETTINGS);
   const [detectingIp, setDetectingIp] = useState(false);
   const [currentIp, setCurrentIp] = useState<string | null>(null);
+  const [empSchedules, setEmpSchedules] = useState<Record<string, { work_start_time: string; work_end_time: string }>>({});
+
+  const { data: employees = [] } = useQuery({
+    queryKey: ['hr_employees_schedules'],
+    queryFn: async () => {
+      const { data, error } = await (supabase as any)
+        .from('employees')
+        .select('id, user_id, full_name, position, work_start_time, work_end_time')
+        .order('full_name');
+      if (error) return [];
+      return data || [];
+    },
+  });
+
+  useEffect(() => {
+    if (employees.length > 0) {
+      const next: Record<string, { work_start_time: string; work_end_time: string }> = {};
+      employees.forEach((emp: any) => {
+        const local = emp.user_id ? getLocalEmployeeWorkHours(emp.user_id) : {};
+        next[emp.id] = {
+          work_start_time: emp.work_start_time ?? local.work_start_time ?? '',
+          work_end_time: emp.work_end_time ?? local.work_end_time ?? '',
+        };
+      });
+      setEmpSchedules(next);
+    }
+  }, [employees]);
 
   const { data: settings, isLoading } = useQuery({
     queryKey: ['hr_settings'],
@@ -162,15 +207,34 @@ export default function HrSettings() {
         .from('hr_settings')
         .upsert({ id: 1, ...payload, updated_at: new Date().toISOString() }, { onConflict: 'id' });
 
-      if (error) {
+      // Simpan jam kerja khusus per karyawan
+      let scheduleFallback = false;
+      for (const emp of employees as any[]) {
+        const sched = empSchedules[emp.id];
+        if (!sched) continue;
+        if (emp.user_id) {
+          setLocalEmployeeWorkHours(emp.user_id, sched.work_start_time, sched.work_end_time);
+        }
+        const { error: empErr } = await (supabase as any)
+          .from('employees')
+          .update({
+            work_start_time: sched.work_start_time || null,
+            work_end_time: sched.work_end_time || null,
+          })
+          .eq('id', emp.id);
+        if (empErr) scheduleFallback = true;
+      }
+
+      if (error || scheduleFallback) {
         return { fallback: true };
       }
       return { fallback: false };
     },
     onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: ['hr_settings'] });
+      queryClient.invalidateQueries({ queryKey: ['hr_employees_schedules'] });
       if (res.fallback) {
-        toast.info('Pengaturan tersimpan lokal (Jalankan migrasi SQL hr_settings untuk sinkronisasi cloud).');
+        toast.info('Tersimpan lokal (jalankan migrasi SQL agar tersimpan ke cloud).');
       } else {
         toast.success('Pengaturan absensi, gaji & bonus disimpan');
       }
@@ -355,6 +419,71 @@ export default function HrSettings() {
               </div>
             )}
           </div>
+
+          {employees.length > 0 && (
+            <div className="pt-2 border-t border-border space-y-2.5">
+              <div className="flex items-center justify-between">
+                <Label className="text-xs font-semibold text-foreground">Jam Kerja Khusus per Karyawan</Label>
+                <span className="text-[11px] text-muted-foreground">Kosongkan untuk ikut jam default</span>
+              </div>
+              <div className="divide-y divide-border rounded-xl border border-border overflow-hidden">
+                {employees.map((emp: any) => {
+                  const sched = empSchedules[emp.id] || { work_start_time: '', work_end_time: '' };
+                  return (
+                    <div key={emp.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-3.5 py-2.5 bg-background">
+                      <div className="min-w-0">
+                        <p className="text-xs font-semibold text-foreground truncate">{emp.full_name}</p>
+                        <p className="text-[11px] text-muted-foreground">{emp.position || 'Staff'}</p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Input
+                          type="time"
+                          aria-label={`Jam masuk ${emp.full_name}`}
+                          value={sched.work_start_time}
+                          onChange={(e) =>
+                            setEmpSchedules((prev) => ({
+                              ...prev,
+                              [emp.id]: { ...sched, work_start_time: e.target.value },
+                            }))
+                          }
+                          className="h-8 w-28 bg-secondary border-border rounded-lg text-xs font-medium"
+                        />
+                        <span className="text-xs text-muted-foreground">-</span>
+                        <Input
+                          type="time"
+                          aria-label={`Jam pulang ${emp.full_name}`}
+                          value={sched.work_end_time}
+                          onChange={(e) =>
+                            setEmpSchedules((prev) => ({
+                              ...prev,
+                              [emp.id]: { ...sched, work_end_time: e.target.value },
+                            }))
+                          }
+                          className="h-8 w-28 bg-secondary border-border rounded-lg text-xs font-medium"
+                        />
+                        {(sched.work_start_time || sched.work_end_time) && (
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onClick={() =>
+                              setEmpSchedules((prev) => ({
+                                ...prev,
+                                [emp.id]: { work_start_time: '', work_end_time: '' },
+                              }))
+                            }
+                            className="h-8 px-2 text-[11px] text-muted-foreground hover:text-foreground"
+                          >
+                            Reset
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
       )}
 
