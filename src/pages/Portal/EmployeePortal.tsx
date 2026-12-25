@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/hooks/useAuth';
 import { useStoreConfig } from '@/hooks/useStoreConfig';
 import { supabase } from '@/integrations/supabase/client';
@@ -72,6 +73,7 @@ export default function EmployeePortal() {
   const { user, profile, loading, signOut } = useAuth();
   const { data: storeConfig } = useStoreConfig();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
   // Current Time Ticker
   const [currentTime, setCurrentTime] = useState(new Date());
@@ -558,6 +560,7 @@ export default function EmployeePortal() {
 
       setCapturedSelfie(null);
       setAttendanceNote('');
+      queryClient.invalidateQueries({ queryKey: ['admin_attendances'] });
       loadAttendances();
     } catch (err: any) {
       console.error('Submit attendance error:', err);

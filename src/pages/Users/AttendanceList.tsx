@@ -166,36 +166,44 @@ export default function AttendanceList() {
     }
   });
 
-  // 2. Fetch Attendances for selected date
+  // 2. Fetch Attendances for selected date (Supabase + localStorage merge)
   const { data: attendances = [], isLoading, error: attendanceDbError } = useQuery({
     queryKey: ['admin_attendances', selectedDate, profiles],
+    staleTime: 0,
+    refetchOnWindowFocus: true,
     queryFn: async () => {
+      let dbRows: any[] = [];
       try {
         const { data, error } = await (supabase as any)
           .from('attendances')
-          .select('*, profiles(id, full_name, email, role)')
+          .select('*')
           .eq('date', selectedDate);
 
         if (error) {
           console.warn('Error fetching attendances from DB:', error);
-          throw error;
+        } else if (Array.isArray(data)) {
+          dbRows = data;
         }
-        return data || [];
       } catch (err) {
-        // Fallback check localStorage across known profiles
-        const localRows: any[] = [];
-        profiles.forEach((p: any) => {
-          try {
-            const raw = localStorage.getItem(`attendances_${p.id}`);
-            if (raw) {
-              const list = JSON.parse(raw);
-              const match = list.find((a: any) => a.date === selectedDate);
-              if (match) localRows.push(match);
-            }
-          } catch {}
-        });
-        return localRows;
+        console.warn('Error fetching attendances:', err);
       }
+
+      // Gabungkan dengan localStorage fallback untuk user_id yang belum ada di dbRows
+      const dbUserIds = new Set(dbRows.map((r: any) => r.user_id));
+      const localRows: any[] = [];
+      profiles.forEach((p: any) => {
+        if (dbUserIds.has(p.id)) return;
+        try {
+          const raw = localStorage.getItem(`attendances_${p.id}`);
+          if (raw) {
+            const list = JSON.parse(raw);
+            const match = list.find((a: any) => a.date === selectedDate);
+            if (match) localRows.push(match);
+          }
+        } catch {}
+      });
+
+      return [...dbRows, ...localRows];
     }
   });
 
