@@ -41,6 +41,26 @@ import { toast } from 'sonner';
 import * as XLSX from 'xlsx';
 import { Upload, Download, FileSpreadsheet } from 'lucide-react';
 import { cn } from "@/lib/utils";
+import { Badge } from "@/components/ui/badge";
+
+const LOCAL_MIN_STOCK_KEY = 'wudsandy_product_min_stock';
+
+const getLocalMinStocks = (): Record<string, number> => {
+  try {
+    const raw = localStorage.getItem(LOCAL_MIN_STOCK_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+};
+
+const setLocalMinStock = (productId: string, minStock: number) => {
+  try {
+    const map = getLocalMinStocks();
+    map[productId] = minStock;
+    localStorage.setItem(LOCAL_MIN_STOCK_KEY, JSON.stringify(map));
+  } catch {}
+};
 
 export default function Products() {
   const [isAddOpen, setIsAddOpen] = useState(false);
@@ -50,6 +70,7 @@ export default function Products() {
     price: '',
     capital_price: '',
     stock: '',
+    min_stock: '5',
     category_id: '',
     image_url: ''
   });
@@ -86,10 +107,24 @@ export default function Products() {
   // Create Product
   const createMutation = useMutation({
     mutationFn: async (data: any) => {
-      const { error } = await supabase
-        .from('products')
-        .insert([data]);
-      if (error) throw error;
+      const { min_stock, ...baseData } = data;
+      const { data: inserted, error } = await (supabase.from('products') as any)
+        .insert([data])
+        .select('id')
+        .single();
+      if (error) {
+        if (error.message?.includes('min_stock') || error.code === '42703') {
+          const { data: fallbackRow, error: fbErr } = await (supabase.from('products') as any)
+            .insert([baseData])
+            .select('id')
+            .single();
+          if (fbErr) throw fbErr;
+          if (fallbackRow?.id) setLocalMinStock(fallbackRow.id, min_stock ?? 5);
+          return;
+        }
+        throw error;
+      }
+      if (inserted?.id) setLocalMinStock(inserted.id, min_stock ?? 5);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['products'] });
@@ -105,11 +140,21 @@ export default function Products() {
   // Update Product
   const updateMutation = useMutation({
     mutationFn: async ({ id, data }: { id: string, data: any }) => {
-      const { error } = await supabase
-        .from('products')
+      const { min_stock, ...baseData } = data;
+      setLocalMinStock(id, min_stock ?? 5);
+      const { error } = await (supabase.from('products') as any)
         .update(data)
         .eq('id', id);
-      if (error) throw error;
+      if (error) {
+        if (error.message?.includes('min_stock') || error.code === '42703') {
+          const { error: fbErr } = await (supabase.from('products') as any)
+            .update(baseData)
+            .eq('id', id);
+          if (fbErr) throw fbErr;
+          return;
+        }
+        throw error;
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['products'] });
@@ -141,7 +186,7 @@ export default function Products() {
   });
 
   const resetForm = () => {
-    setFormData({ name: '', price: '', capital_price: '', stock: '0', category_id: '', image_url: '' });
+    setFormData({ name: '', price: '', capital_price: '', stock: '0', min_stock: '5', category_id: '', image_url: '' });
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -150,7 +195,8 @@ export default function Products() {
       name: formData.name,
       price: parseFloat(formData.price),
       capital_price: parseFloat(formData.capital_price || '0'),
-      stock: parseInt(formData.stock || '0'),
+      stock: parseInt(formData.stock || '0', 10),
+      min_stock: parseInt(formData.min_stock || '5', 10),
       category_id: formData.category_id || null,
       image_url: formData.image_url || null
     };
@@ -224,11 +270,24 @@ export default function Products() {
     XLSX.writeFile(wb, "template-produk.xlsx");
   };
 
+  const localMinStocks = getLocalMinStocks();
+  const lowStockCount = (products || []).filter((p: any) => {
+    const minStock = Number(p.min_stock ?? localMinStocks[p.id] ?? 5);
+    return Number(p.stock || 0) <= minStock;
+  }).length;
+
   return (
     <div className="space-y-4 pb-8">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-xl md:text-2xl font-bold tracking-tight text-foreground">Kelola Produk</h1>
+          <div className="flex items-center gap-2.5">
+            <h1 className="text-xl md:text-2xl font-bold tracking-tight text-foreground">Kelola Produk</h1>
+            {lowStockCount > 0 && (
+              <Badge variant="outline" className="bg-amber-500/10 text-amber-700 border-amber-300 text-[11px] font-semibold">
+                {lowStockCount} Stok Menipis
+              </Badge>
+            )}
+          </div>
           <Dialog open={isAddOpen || !!editingProduct} onOpenChange={(open) => {
             if (!open) {
               setIsAddOpen(false);
@@ -323,21 +382,33 @@ export default function Products() {
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <Label htmlFor="category" className="text-xs font-medium">Kategori</Label>
-                    <Select
-                      value={formData.category_id}
-                      onValueChange={(val) => setFormData({...formData, category_id: val})}
-                    >
-                      <SelectTrigger className="border-border rounded-xl h-10 text-sm font-medium">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent className="bg-card border-border rounded-xl">
-                        {categories?.map((cat) => (
-                          <SelectItem key={cat.id} value={cat.id} className="text-xs font-medium">{cat.name}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <Label htmlFor="min_stock" className="text-xs font-medium">Stok Minimum</Label>
+                    <Input
+                      id="min_stock"
+                      type="number"
+                      min="0"
+                      value={formData.min_stock}
+                      onChange={(e) => setFormData({...formData, min_stock: e.target.value})}
+                      required
+                      className="border-border rounded-xl h-10 text-sm"
+                    />
                   </div>
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="category" className="text-xs font-medium">Kategori</Label>
+                  <Select
+                    value={formData.category_id}
+                    onValueChange={(val) => setFormData({...formData, category_id: val})}
+                  >
+                    <SelectTrigger className="border-border rounded-xl h-10 text-sm font-medium">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent className="bg-card border-border rounded-xl">
+                      {categories?.map((cat) => (
+                        <SelectItem key={cat.id} value={cat.id} className="text-xs font-medium">{cat.name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="image" className="text-xs font-medium">Foto</Label>
@@ -500,12 +571,33 @@ export default function Products() {
                     </span>
                   </TableCell>
                   <TableCell className="py-2.5">
-                    <div className={cn(
-                      "font-semibold text-xs tabular-nums",
-                      (p.stock || 0) <= 5 ? "text-rose-600" : "text-foreground"
-                    )}>
-                      {p.stock || 0}
-                    </div>
+                    {(() => {
+                      const stockVal = Number(p.stock || 0);
+                      const minVal = Number((p as any).min_stock ?? localMinStocks[p.id] ?? 5);
+                      return (
+                        <div className="flex items-center gap-2">
+                          <span className={cn(
+                            "font-semibold text-xs tabular-nums",
+                            stockVal <= 0 ? "text-rose-600" : stockVal <= minVal ? "text-amber-600" : "text-foreground"
+                          )}>
+                            {stockVal}
+                          </span>
+                          {stockVal <= 0 ? (
+                            <Badge variant="outline" className="bg-rose-500/10 text-rose-600 border-rose-300 text-[10px] px-1.5 py-0 font-semibold">
+                              Habis
+                            </Badge>
+                          ) : stockVal <= minVal ? (
+                            <Badge variant="outline" className="bg-amber-500/10 text-amber-700 border-amber-300 text-[10px] px-1.5 py-0 font-semibold">
+                              Menipis (Min {minVal})
+                            </Badge>
+                          ) : (
+                            <Badge variant="outline" className="bg-emerald-500/10 text-emerald-600 border-emerald-300 text-[10px] px-1.5 py-0 font-semibold">
+                              Aman
+                            </Badge>
+                          )}
+                        </div>
+                      );
+                    })()}
                   </TableCell>
                   <TableCell className="text-xs text-muted-foreground tabular-nums py-2.5">
                     Rp {p.capital_price ? p.capital_price.toLocaleString('id-ID') : '0'}
@@ -526,6 +618,7 @@ export default function Products() {
                             price: p.price.toString(),
                             capital_price: (p.capital_price || 0).toString(),
                             stock: (p.stock || 0).toString(),
+                            min_stock: String((p as any).min_stock ?? localMinStocks[p.id] ?? 5),
                             category_id: p.category_id || '',
                             image_url: p.image_url || ''
                           });
