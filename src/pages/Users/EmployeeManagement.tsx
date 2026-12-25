@@ -276,8 +276,25 @@ export default function EmployeeManagement() {
           },
         });
 
-        if (authError) throw authError;
-        if (authData?.user?.id) {
+        if (authError) {
+          const isAlreadyRegistered =
+            authError.status === 422 ||
+            authError.message?.toLowerCase().includes('already registered') ||
+            authError.message?.toLowerCase().includes('already exists');
+
+          if (isAlreadyRegistered) {
+            const { data: syncedId, error: syncErr } = await (supabase as any).rpc('admin_sync_existing_user_by_email', {
+              target_email: payload.email.trim(),
+              new_password: payload.login_password,
+              new_full_name: payload.full_name.trim(),
+              new_role: payload.login_role || 'staff',
+            });
+            if (syncErr) throw syncErr;
+            resolvedUserId = syncedId;
+          } else {
+            throw authError;
+          }
+        } else if (authData?.user?.id) {
           resolvedUserId = authData.user.id;
         }
 
@@ -413,23 +430,54 @@ export default function EmployeeManagement() {
     },
   });
 
-  // Auto-sync akun pengguna (profiles) & hubungkan karyawan yang belum punya user_id jika cocok email/nama
+  // Auto-sync akun pengguna (profiles), hubungkan karyawan tanpa user_id, & bersihkan duplikat tanpa user_id
   const autoSyncedProfilesRef = useRef(false);
   useEffect(() => {
     if (autoSyncedProfilesRef.current || isLoading || profiles.length === 0) return;
-    const linkedUserIds = new Set(employees.map((e) => e.user_id).filter(Boolean));
+    const linkedEmployees = employees.filter((e) => Boolean(e.user_id));
+    const linkedUserIds = new Set(linkedEmployees.map((e) => e.user_id));
     const unlinkedEmployees = employees.filter((e) => !e.user_id);
     const unlinkedProfiles = profiles.filter((p: any) => !linkedUserIds.has(p.id));
 
-    if (unlinkedProfiles.length === 0) return;
+    // Cek apakah ada duplikat (baris tanpa user_id yang email/namanya sama dengan baris yang sudah punya user_id)
+    const duplicateUnlinked = unlinkedEmployees.filter((u) => {
+      const uEmail = (u.email || '').trim().toLowerCase();
+      const uName = (u.full_name || '').trim().toLowerCase();
+      return linkedEmployees.some((l) => {
+        const lEmail = (l.email || '').trim().toLowerCase();
+        const lName = (l.full_name || '').trim().toLowerCase();
+        return (uEmail && lEmail && uEmail === lEmail) || (uName && lName && uName === lName);
+      });
+    });
+
+    if (unlinkedProfiles.length === 0 && duplicateUnlinked.length === 0) return;
 
     autoSyncedProfilesRef.current = true;
 
     (async () => {
+      // 0. Hapus duplikat yang belum punya user_id jika versi terhubungnya sudah ada (pertahankan tanggal masuk terlama)
+      for (const dup of duplicateUnlinked) {
+        const uEmail = (dup.email || '').trim().toLowerCase();
+        const uName = (dup.full_name || '').trim().toLowerCase();
+        const linked = linkedEmployees.find((l) => {
+          const lEmail = (l.email || '').trim().toLowerCase();
+          const lName = (l.full_name || '').trim().toLowerCase();
+          return (uEmail && lEmail && uEmail === lEmail) || (uName && lName && uName === lName);
+        });
+        if (linked && dup.join_date && (!linked.join_date || dup.join_date < linked.join_date)) {
+          await (supabase as any)
+            .from('employees')
+            .update({ join_date: dup.join_date })
+            .eq('id', linked.id);
+        }
+        await (supabase as any).from('employees').delete().eq('id', dup.id);
+      }
+
       const matchedProfileIds = new Set<string>();
 
       // 1. Cocokkan karyawan yang user_id-nya masih null dengan akun profiles via email atau nama
-      for (const emp of unlinkedEmployees) {
+      const remainingUnlinked = unlinkedEmployees.filter((u) => !duplicateUnlinked.some((d) => d.id === u.id));
+      for (const emp of remainingUnlinked) {
         const empEmail = (emp.email || '').trim().toLowerCase();
         const empName = (emp.full_name || '').trim().toLowerCase();
         const match = unlinkedProfiles.find((p: any) => {

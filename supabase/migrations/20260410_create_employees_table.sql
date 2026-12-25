@@ -59,6 +59,7 @@ RETURNS TRIGGER AS $$
 DECLARE
   mapped_position TEXT;
   mapped_dept TEXT;
+  existing_unlinked_id UUID;
 BEGIN
   mapped_position := CASE
     WHEN NEW.role = 'admin' OR NEW.role = 'owner' THEN 'Admin'
@@ -69,6 +70,27 @@ BEGIN
     WHEN NEW.role = 'admin' OR NEW.role = 'owner' THEN 'Manajemen'
     ELSE 'Operasional'
   END;
+
+  -- Jika sudah ada baris karyawan tanpa user_id dengan email atau nama yang sama, hubungkan saja (jangan buat duplikat)
+  IF NOT EXISTS (SELECT 1 FROM public.employees WHERE user_id = NEW.id) THEN
+    SELECT id INTO existing_unlinked_id
+    FROM public.employees
+    WHERE user_id IS NULL
+      AND (
+        (NEW.email IS NOT NULL AND LOWER(TRIM(email)) = LOWER(TRIM(NEW.email)))
+        OR (NEW.full_name IS NOT NULL AND LOWER(TRIM(full_name)) = LOWER(TRIM(NEW.full_name)))
+      )
+    LIMIT 1;
+
+    IF existing_unlinked_id IS NOT NULL THEN
+      UPDATE public.employees
+      SET user_id = NEW.id,
+          email = COALESCE(email, NEW.email),
+          full_name = COALESCE(NULLIF(TRIM(full_name), ''), NEW.full_name)
+      WHERE id = existing_unlinked_id;
+      RETURN NEW;
+    END IF;
+  END IF;
 
   INSERT INTO public.employees (
     user_id,

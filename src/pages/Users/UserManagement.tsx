@@ -123,10 +123,30 @@ export default function UserManagement() {
           }
         }
       });
-      if (error) throw error;
+      let resolvedUserId = authData?.user?.id || null;
 
-      // Sinkronkan langsung ke tabel employees jika user berhasil dibuat
-      if (authData?.user?.id) {
+      if (error) {
+        const isAlreadyRegistered =
+          error.status === 422 ||
+          error.message?.toLowerCase().includes('already registered') ||
+          error.message?.toLowerCase().includes('already exists');
+
+        if (isAlreadyRegistered) {
+          const { data: syncedId, error: syncErr } = await (supabase as any).rpc('admin_sync_existing_user_by_email', {
+            target_email: data.email.trim(),
+            new_password: data.password,
+            new_full_name: data.fullName,
+            new_role: data.role,
+          });
+          if (syncErr) throw syncErr;
+          resolvedUserId = syncedId;
+        } else {
+          throw error;
+        }
+      }
+
+      // Sinkronkan langsung ke tabel employees jika user berhasil dibuat/disinkronkan
+      if (resolvedUserId) {
         try {
           const rolePosition =
             data.role === 'admin'
@@ -137,7 +157,7 @@ export default function UserManagement() {
                   ? 'Staff'
                   : 'Kasir';
           await (supabase.from('employees') as any).upsert({
-            user_id: authData.user.id,
+            user_id: resolvedUserId,
             employee_code: `KRY-${String(employees.length + 1).padStart(3, '0')}`,
             full_name: data.fullName || data.email.split('@')[0],
             email: data.email,
