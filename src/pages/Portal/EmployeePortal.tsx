@@ -180,14 +180,16 @@ export default function EmployeePortal() {
       const localBonusRaw = localStorage.getItem(`payroll_bonus_${user.id}`);
       const localBonus = localBonusRaw ? JSON.parse(localBonusRaw) : {};
 
+      const hasCustom = !!pData;
       const merged = {
+        hasCustom,
         base_salary: Number(pData?.base_salary || 0),
         daily_allowance: Number(pData?.daily_allowance || 0),
         commission_rate: Number(pData?.commission_rate || 0),
         target_sales: Number(pData?.target_sales ?? localBonus.target_sales ?? 0),
         target_bonus: Number(pData?.target_bonus ?? localBonus.target_bonus ?? 0),
         fixed_bonus: Number(pData?.fixed_bonus ?? localBonus.fixed_bonus ?? 0),
-        bonus_mode: pData?.bonus_mode || localBonus.bonus_mode || 'auto_commission',
+        bonus_mode: pData?.bonus_mode || localBonus.bonus_mode || '',
       };
       setPayrollSettings(merged);
 
@@ -552,38 +554,56 @@ export default function EmployeePortal() {
   // Perhitungan Hak Gaji & Bonus Karyawan Bulan Ini
   const estimatedPayroll = useMemo(() => {
     if (!payrollSettings) return null;
-    const base = payrollSettings.base_salary || 0;
-    const daily = payrollSettings.daily_allowance || 0;
-    
-    // Total hari hadir bulan ini dari histori absensi
+    const useHrDefaults = !payrollSettings.hasCustom;
+    const base = useHrDefaults
+      ? (payrollSettings.base_salary || hrSettings.default_base_salary || 0)
+      : payrollSettings.base_salary;
+    const daily = useHrDefaults
+      ? (payrollSettings.daily_allowance || hrSettings.default_daily_allowance || 0)
+      : payrollSettings.daily_allowance;
+    const bonusMode = payrollSettings.bonus_mode || hrSettings.default_bonus_mode || 'auto_commission';
+
+    // Total hari hadir & keterlambatan bulan ini dari histori absensi
+    const now = new Date();
     const currentMonthAttendances = attendanceHistory.filter(a => {
       const d = new Date(a.date);
-      const now = new Date();
       return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
     });
     const attendDays = currentMonthAttendances.length;
+    const lateDays = currentMonthAttendances.filter(a => a.status === 'late').length;
     const totalAllowance = attendDays * daily;
+    const lateDeduction = lateDays * (Number(hrSettings.late_deduction_amount) || 0);
 
     // Komisi
-    const commRate = payrollSettings.commission_rate || 0;
-    const commission = Math.round((monthlySales * commRate) / 100);
+    const commRate = useHrDefaults
+      ? (payrollSettings.commission_rate || hrSettings.default_commission_rate || 0)
+      : payrollSettings.commission_rate;
+    const commission = bonusMode === 'manual_fixed' ? 0 : Math.round((monthlySales * commRate) / 100);
 
     // Bonus Target
-    const target = payrollSettings.target_sales || 0;
-    const targetBonus = payrollSettings.target_bonus || 0;
+    const target = useHrDefaults
+      ? (payrollSettings.target_sales || hrSettings.default_target_sales || 0)
+      : payrollSettings.target_sales;
+    const targetBonus = useHrDefaults
+      ? (payrollSettings.target_bonus || hrSettings.default_target_bonus || 0)
+      : payrollSettings.target_bonus;
     const isTargetMet = target > 0 && monthlySales >= target;
-    const targetBonusEarned = isTargetMet ? targetBonus : 0;
+    const targetBonusEarned = bonusMode === 'manual_fixed' ? 0 : (isTargetMet ? targetBonus : 0);
 
     // Bonus Tetap
-    const fixedBonus = payrollSettings.fixed_bonus || 0;
+    const fixedBonus = useHrDefaults
+      ? (payrollSettings.fixed_bonus || hrSettings.default_fixed_bonus || 0)
+      : payrollSettings.fixed_bonus;
 
     const totalBonus = commission + targetBonusEarned + fixedBonus;
-    const totalTakeHome = base + totalAllowance + totalBonus;
+    const totalTakeHome = Math.max(0, base + totalAllowance + totalBonus - lateDeduction);
 
     return {
       base,
       daily,
       attendDays,
+      lateDays,
+      lateDeduction,
       totalAllowance,
       monthlySales,
       commission,
@@ -595,7 +615,7 @@ export default function EmployeePortal() {
       totalBonus,
       totalTakeHome,
     };
-  }, [payrollSettings, attendanceHistory, monthlySales]);
+  }, [payrollSettings, hrSettings, attendanceHistory, monthlySales]);
 
   if (loading) {
     return (
@@ -1201,6 +1221,13 @@ export default function EmployeePortal() {
                       <div className="flex justify-between items-center pt-1 border-t border-border/50">
                         <span className="text-muted-foreground">Bonus Tetap</span>
                         <span className="font-bold text-foreground">Rp {estimatedPayroll.fixedBonus.toLocaleString('id-ID')}</span>
+                      </div>
+                    )}
+
+                    {estimatedPayroll.lateDeduction > 0 && (
+                      <div className="flex justify-between items-center pt-1 border-t border-border/50">
+                        <span className="text-rose-600">Potongan Telat ({estimatedPayroll.lateDays}x)</span>
+                        <span className="font-bold text-rose-600">-Rp {estimatedPayroll.lateDeduction.toLocaleString('id-ID')}</span>
                       </div>
                     )}
                   </div>

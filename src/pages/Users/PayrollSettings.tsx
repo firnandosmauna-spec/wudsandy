@@ -1,7 +1,12 @@
-import { useState, useMemo, useRef } from 'react';
+import { useState, useMemo, useRef, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useStoreConfig } from '@/hooks/useStoreConfig';
+import {
+  HrSettingsData,
+  DEFAULT_HR_SETTINGS,
+  getLocalHrSettings,
+} from '@/pages/Users/HrSettings';
 import { useReactToPrint } from 'react-to-print';
 import { 
   Table, 
@@ -147,9 +152,23 @@ export default function PayrollSettings() {
     documentTitle: `Slip_Gaji_Bonus_${calculatingStaff?.full_name || 'Karyawan'}_${format(new Date(), 'yyyyMMdd')}`,
   });
 
+  // 0. Fetch Global HR Settings (defaults & late deduction)
+  const { data: hrSettings = DEFAULT_HR_SETTINGS } = useQuery<HrSettingsData>({
+    queryKey: ['hr_settings'],
+    queryFn: async () => {
+      const { data, error } = await (supabase as any)
+        .from('hr_settings')
+        .select('*')
+        .eq('id', 1)
+        .maybeSingle();
+      if (!error && data) return { ...DEFAULT_HR_SETTINGS, ...data };
+      return getLocalHrSettings();
+    },
+  });
+
   // 1. Fetch Profiles with their Payroll Settings
   const { data: staff, isLoading, isError, error } = useQuery({
-    queryKey: ['staff_payroll'],
+    queryKey: ['staff_payroll', hrSettings],
     queryFn: async () => {
       // Fetch Profiles
       const { data: profiles, error: profilesError } = await (supabase as any)
@@ -166,18 +185,22 @@ export default function PayrollSettings() {
       
       const safePayrolls = payrolls || [];
       
-      // Merge data profiles + payroll + local storage fallback
+      // Merge data profiles + payroll + local storage fallback + HR defaults
       const mergedData = profiles.map((profile: any) => {
-        const found = safePayrolls.find((p: any) => p.user_id === profile.id) || {};
+        const found = safePayrolls.find((p: any) => p.user_id === profile.id);
         const localBonus = getLocalBonusFallback(profile.id) || {};
+        const hasCustom = !!found;
         
         const mergedPayroll = {
-          ...found,
-          target_sales: Number(found.target_sales ?? localBonus.target_sales ?? 0),
-          target_bonus: Number(found.target_bonus ?? localBonus.target_bonus ?? 0),
-          fixed_bonus: Number(found.fixed_bonus ?? localBonus.fixed_bonus ?? 0),
-          bonus_mode: found.bonus_mode || localBonus.bonus_mode || 'auto_commission',
-          manual_bonus_note: found.manual_bonus_note || localBonus.manual_bonus_note || '',
+          ...(found || {}),
+          base_salary: Number(found?.base_salary ?? (hasCustom ? 0 : hrSettings.default_base_salary)),
+          daily_allowance: Number(found?.daily_allowance ?? (hasCustom ? 0 : hrSettings.default_daily_allowance)),
+          commission_rate: Number(found?.commission_rate ?? (hasCustom ? 0 : hrSettings.default_commission_rate)),
+          target_sales: Number(found?.target_sales ?? localBonus.target_sales ?? (hasCustom ? 0 : hrSettings.default_target_sales)),
+          target_bonus: Number(found?.target_bonus ?? localBonus.target_bonus ?? (hasCustom ? 0 : hrSettings.default_target_bonus)),
+          fixed_bonus: Number(found?.fixed_bonus ?? localBonus.fixed_bonus ?? (hasCustom ? 0 : hrSettings.default_fixed_bonus)),
+          bonus_mode: found?.bonus_mode || localBonus.bonus_mode || hrSettings.default_bonus_mode || 'auto_commission',
+          manual_bonus_note: found?.manual_bonus_note || localBonus.manual_bonus_note || '',
         };
 
         return {
@@ -189,6 +212,45 @@ export default function PayrollSettings() {
       return mergedData;
     }
   });
+
+  // 2b. Fetch Attendance records for Selected Staff in Calculator Dialog
+  const { data: staffAttendances = [] } = useQuery({
+    queryKey: ['staff_attendances_payroll', calculatingStaff?.id, dateRange.from, dateRange.to],
+    enabled: !!calculatingStaff?.id,
+    queryFn: async () => {
+      if (!calculatingStaff?.id) return [];
+      const { data, error } = await (supabase as any)
+        .from('attendances')
+        .select('id, date, status, check_in_time')
+        .eq('user_id', calculatingStaff.id)
+        .gte('date', dateRange.from)
+        .lte('date', dateRange.to);
+
+      if (error || !data) {
+        try {
+          const raw = localStorage.getItem(`attendances_${calculatingStaff.id}`);
+          const list = raw ? JSON.parse(raw) : [];
+          return list.filter((a: any) => a.date >= dateRange.from && a.date <= dateRange.to);
+        } catch {
+          return [];
+        }
+      }
+      return data;
+    },
+  });
+
+  useEffect(() => {
+    if (!calculatingStaff) return;
+    const presentDays = staffAttendances.filter((a: any) => a.check_in_time).length;
+    const lateDays = staffAttendances.filter((a: any) => a.status === 'late').length;
+    if (presentDays > 0) {
+      setWorkDays(String(presentDays));
+    } else {
+      setWorkDays(String(hrSettings.default_work_days || 26));
+    }
+    const autoLateDeduction = lateDays * (Number(hrSettings.late_deduction_amount) || 0);
+    setDeductions(String(autoLateDeduction));
+  }, [calculatingStaff, staffAttendances, hrSettings]);
 
   // 2. Fetch Real Transactions for the Selected Staff in Calculator Dialog
   const { data: staffTransactions = [], isLoading: isFetchingTx } = useQuery({
@@ -299,7 +361,7 @@ export default function PayrollSettings() {
     // Set default mode kalkulator sesuai mode yang diatur pada profil
     const mode = payroll.bonus_mode === 'manual_fixed' ? 'manual' : 'auto';
     setCalcMode(mode);
-    setWorkDays('26');
+    setWorkDays(String(hrSettings.default_work_days || 26));
     setDeductions('0');
     setNotes(payroll.manual_bonus_note || '');
     setUseManualSales(false);

@@ -1,4 +1,3 @@
--- Buat tabel employees untuk Modul Karyawan
 CREATE TABLE IF NOT EXISTS public.employees (
   id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
   user_id UUID REFERENCES public.profiles(id) ON DELETE SET NULL UNIQUE,

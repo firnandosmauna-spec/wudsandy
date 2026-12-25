@@ -85,6 +85,7 @@ export default function SalesReport() {
   const [rangePreset, setRangePreset] = useState<string>('today');
   const [cashierId, setCashierId] = useState<string>('all');
   const [paymentFilter, setPaymentFilter] = useState<string>('all');
+  const [productFilter, setProductFilter] = useState<string>('all');
   const [selectedTransaction, setSelectedTransaction] = useState<any>(null);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [showManualOnly, setShowManualOnly] = useState(false);
@@ -102,6 +103,18 @@ export default function SalesReport() {
   const queryClient = useQueryClient();
 
   const { data: profiles = [] } = useProfiles();
+
+  const { data: productList = [] } = useQuery({
+    queryKey: ['products_filter_list'],
+    queryFn: async () => {
+      const { data, error } = await (supabase as any)
+        .from('products')
+        .select('id, name')
+        .order('name');
+      if (error) return [];
+      return data || [];
+    },
+  });
 
   // Fetch Transactions
   const { data: transactions = [], isLoading, error: queryError } = useQuery({
@@ -276,28 +289,42 @@ export default function SalesReport() {
   const ITEMS_PER_PAGE = 50;
 
   const filteredTransactions = useMemo(() => {
-    return processedTransactions.filter(t => {
-      const matchesSearch = t.id.toLowerCase().includes(search.toLowerCase()) ||
-                            (t.receipt_number && t.receipt_number.toLowerCase().includes(search.toLowerCase())) ||
-                            (t.payment_method || '').toLowerCase().includes(search.toLowerCase());
-      
-      const method = (t.payment_method || 'Tunai').toLowerCase().trim();
-      const isTunai = method === 'tunai' || method === 'cash';
-      const matchesPayment = paymentFilter === 'all' || 
-                            (paymentFilter === 'tunai' && isTunai) ||
-                            (paymentFilter === 'nontunai' && !isTunai);
-      
-      const hasManualItems = (t.transaction_items || []).some((item: any) => !item.product_id);
-      const matchesManualFilter = !showManualOnly || hasManualItems;
+    return processedTransactions
+      .filter(t => {
+        const matchesSearch = t.id.toLowerCase().includes(search.toLowerCase()) ||
+                              (t.receipt_number && t.receipt_number.toLowerCase().includes(search.toLowerCase())) ||
+                              (t.payment_method || '').toLowerCase().includes(search.toLowerCase());
 
-      return matchesSearch && matchesPayment && matchesManualFilter;
-    });
-  }, [processedTransactions, search, paymentFilter, showManualOnly]);
+        const method = (t.payment_method || 'Tunai').toLowerCase().trim();
+        const isTunai = method === 'tunai' || method === 'cash';
+        const matchesPayment = paymentFilter === 'all' ||
+                              (paymentFilter === 'tunai' && isTunai) ||
+                              (paymentFilter === 'nontunai' && !isTunai);
+
+        const hasManualItems = (t.transaction_items || []).some((item: any) => !item.product_id);
+        const matchesManualFilter = !showManualOnly || hasManualItems;
+
+        const matchesProduct = productFilter === 'all' ||
+          (t.transaction_items || []).some((item: any) => item.product_id === productFilter);
+
+        return matchesSearch && matchesPayment && matchesManualFilter && matchesProduct;
+      })
+      .map(t => {
+        if (productFilter === 'all') return t;
+        const singleItems = (t.transaction_items || []).filter((item: any) => item.product_id === productFilter);
+        const singleTotal = singleItems.reduce((sum: number, item: any) => sum + ((Number(item.price) || 0) * (Number(item.quantity) || 0)), 0);
+        return {
+          ...t,
+          transaction_items: singleItems,
+          adjustedTotal: singleTotal,
+        };
+      });
+  }, [processedTransactions, search, paymentFilter, showManualOnly, productFilter]);
 
   // Reset page when filters change (separate from useMemo to avoid re-render loop)
   useEffect(() => {
     setPage(1);
-  }, [search, paymentFilter, showManualOnly]);
+  }, [search, paymentFilter, showManualOnly, productFilter]);
 
   const totalSales = useMemo(() => {
     return filteredTransactions.reduce((sum, t) => sum + (Number(t.adjustedTotal) || 0), 0);
@@ -393,7 +420,10 @@ export default function SalesReport() {
         const hasManualItems = (t.transaction_items || []).some((item: any) => !item.product_id);
         const matchesManualFilter = !showManualOnly || hasManualItems;
 
-        return matchesSearch && matchesPayment && matchesManualFilter;
+        const matchesProduct = productFilter === 'all' ||
+          (t.transaction_items || []).some((item: any) => item.product_id === productFilter);
+
+        return matchesSearch && matchesPayment && matchesManualFilter && matchesProduct;
       });
 
       if (filteredExcelData.length === 0) {
@@ -406,12 +436,18 @@ export default function SalesReport() {
       const COFFEE_POWDER_CATEGORY_ID = 'ccde4373-c563-4339-b0fe-efa2ef007129';
       
       const groupedData = filteredExcelData.reduce((acc: Record<string, number>, t: any) => {
-        const bubukKopiTotal = (t.transaction_items || [])
-          .filter((item: any) => item.products?.category_id === COFFEE_POWDER_CATEGORY_ID)
-          .reduce((sum: number, item: any) => sum + (item.price * item.quantity), 0);
-        
-        const adjustedTotal = Number(t.total_amount) - bubukKopiTotal;
-        
+        let adjustedTotal = 0;
+        if (productFilter !== 'all') {
+          adjustedTotal = (t.transaction_items || [])
+            .filter((item: any) => item.product_id === productFilter)
+            .reduce((sum: number, item: any) => sum + ((Number(item.price) || 0) * (Number(item.quantity) || 0)), 0);
+        } else {
+          const bubukKopiTotal = (t.transaction_items || [])
+            .filter((item: any) => item.products?.category_id === COFFEE_POWDER_CATEGORY_ID)
+            .reduce((sum: number, item: any) => sum + (item.price * item.quantity), 0);
+          adjustedTotal = Number(t.total_amount) - bubukKopiTotal;
+        }
+
         if (adjustedTotal > 0) {
           const dateStr = format(new Date(t.created_at), 'dd/MM/yyyy');
           if (!acc[dateStr]) {
@@ -631,6 +667,21 @@ export default function SalesReport() {
             <SelectItem value="all" className="text-xs font-medium">Semua Kasir</SelectItem>
             {profiles.map(p => (
               <SelectItem key={p.id} value={p.id} className="text-xs">{p.full_name || p.email}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+
+        <Select value={productFilter} onValueChange={setProductFilter}>
+          <SelectTrigger className="w-full md:w-[190px] h-10 rounded-xl bg-card border-border text-xs font-medium">
+            <div className="flex items-center gap-2 text-muted-foreground truncate">
+              <ShoppingCart className="h-3.5 w-3.5 shrink-0" />
+              <SelectValue />
+            </div>
+          </SelectTrigger>
+          <SelectContent className="rounded-xl border-border bg-card max-h-[280px]">
+            <SelectItem value="all" className="text-xs font-medium">Semua Produk</SelectItem>
+            {productList.map((p: any) => (
+              <SelectItem key={p.id} value={p.id} className="text-xs">{p.name}</SelectItem>
             ))}
           </SelectContent>
         </Select>

@@ -309,21 +309,35 @@ export default function Products() {
                     />
                   </div>
                 </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="category" className="text-xs font-medium">Kategori</Label>
-                  <Select
-                    value={formData.category_id}
-                    onValueChange={(val) => setFormData({...formData, category_id: val})}
-                  >
-                    <SelectTrigger className="border-border rounded-xl h-10 text-sm font-medium">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent className="bg-card border-border rounded-xl">
-                      {categories?.map((cat) => (
-                        <SelectItem key={cat.id} value={cat.id} className="text-xs font-medium">{cat.name}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-1.5">
+                    <Label htmlFor="stock" className="text-xs font-medium">Stok</Label>
+                    <Input
+                      id="stock"
+                      type="number"
+                      min="0"
+                      value={formData.stock}
+                      onChange={(e) => setFormData({...formData, stock: e.target.value})}
+                      required
+                      className="border-border rounded-xl h-10 text-sm"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="category" className="text-xs font-medium">Kategori</Label>
+                    <Select
+                      value={formData.category_id}
+                      onValueChange={(val) => setFormData({...formData, category_id: val})}
+                    >
+                      <SelectTrigger className="border-border rounded-xl h-10 text-sm font-medium">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent className="bg-card border-border rounded-xl">
+                        {categories?.map((cat) => (
+                          <SelectItem key={cat.id} value={cat.id} className="text-xs font-medium">{cat.name}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="image" className="text-xs font-medium">Foto</Label>
