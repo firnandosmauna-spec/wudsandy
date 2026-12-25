@@ -217,11 +217,24 @@ export default function EmployeePortal() {
     }
   };
 
-  const checkCompanyWifi = async () => {
+  const checkCompanyWifi = async (showFeedback = false, activeHr?: HrSettingsData) => {
     setCheckingWifi(true);
     try {
       const ip = await fetchPublicIpAddress();
       setCurrentIp(ip);
+      const settingsToUse = activeHr || hrSettings;
+      if (settingsToUse.require_company_wifi) {
+        const valid = isIpAllowed(ip, settingsToUse.allowed_wifi_ips);
+        const wifiLabel = settingsToUse.company_wifi_name ? ` (${settingsToUse.company_wifi_name})` : '';
+        if (!valid) {
+          toast.warning(`Hubungkan ke WiFi perusahaan${wifiLabel} terlebih dahulu`, {
+            description: 'Absensi hanya dapat dilakukan saat terhubung ke WiFi perusahaan.',
+            duration: 6000,
+          });
+        } else if (showFeedback) {
+          toast.success(`Terhubung ke WiFi perusahaan${wifiLabel}`);
+        }
+      }
     } finally {
       setCheckingWifi(false);
     }
@@ -230,6 +243,7 @@ export default function EmployeePortal() {
   useEffect(() => {
     // Load HR Settings (Absensi, WiFi, Gaji, Bonus)
     (async () => {
+      let loadedHr = DEFAULT_HR_SETTINGS;
       try {
         const { data, error } = await (supabase as any)
           .from('hr_settings')
@@ -237,14 +251,15 @@ export default function EmployeePortal() {
           .eq('id', 1)
           .maybeSingle();
         if (!error && data) {
-          setHrSettings({ ...DEFAULT_HR_SETTINGS, ...data });
+          loadedHr = { ...DEFAULT_HR_SETTINGS, ...data };
         } else {
-          setHrSettings(getLocalHrSettings());
+          loadedHr = getLocalHrSettings();
         }
       } catch {
-        setHrSettings(getLocalHrSettings());
+        loadedHr = getLocalHrSettings();
       }
-      checkCompanyWifi();
+      setHrSettings(loadedHr);
+      checkCompanyWifi(false, loadedHr);
     })();
   }, []);
 
@@ -290,6 +305,12 @@ export default function EmployeePortal() {
 
   // Start Camera Stream
   const startCamera = async (overrideMode?: 'user' | 'environment') => {
+    if (hrSettings.require_company_wifi && !isWifiValid) {
+      const wifiLabel = hrSettings.company_wifi_name ? ` (${hrSettings.company_wifi_name})` : '';
+      toast.error(`Hubungkan ke WiFi perusahaan${wifiLabel} terlebih dahulu`);
+      return;
+    }
+
     stopCamera();
     setCameraError(null);
     setCapturedSelfie(null);
@@ -803,7 +824,7 @@ export default function EmployeePortal() {
                   variant="outline"
                   size="sm"
                   disabled={checkingWifi}
-                  onClick={checkCompanyWifi}
+                  onClick={() => checkCompanyWifi(true)}
                   className="h-7 px-2.5 rounded-lg text-[11px] font-semibold bg-background/80 shrink-0 gap-1"
                 >
                   <RefreshCw className={`h-3 w-3 ${checkingWifi ? 'animate-spin' : ''}`} />
@@ -1037,7 +1058,14 @@ export default function EmployeePortal() {
                       />
                       <button
                         type="button"
-                        onClick={() => fileInputRef.current?.click()}
+                        onClick={() => {
+                          if (hrSettings.require_company_wifi && !isWifiValid) {
+                            const wifiLabel = hrSettings.company_wifi_name ? ` (${hrSettings.company_wifi_name})` : '';
+                            toast.error(`Hubungkan ke WiFi perusahaan${wifiLabel} terlebih dahulu`);
+                            return;
+                          }
+                          fileInputRef.current?.click();
+                        }}
                         className="text-[11px] text-muted-foreground hover:text-foreground underline font-medium"
                       >
                         Atau gunakan kamera bawaan HP

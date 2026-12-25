@@ -13,6 +13,13 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '@/components/ui/dialog';
+import {
   Wifi,
   Clock,
   Banknote,
@@ -22,6 +29,9 @@ import {
   RefreshCw,
   CheckCircle2,
   Sliders,
+  Plus,
+  Edit2,
+  Trash2,
 } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -123,6 +133,90 @@ export default function HrSettings() {
   const [detectingIp, setDetectingIp] = useState(false);
   const [currentIp, setCurrentIp] = useState<string | null>(null);
   const [empSchedules, setEmpSchedules] = useState<Record<string, { work_start_time: string; work_end_time: string }>>({});
+  const [isSchedDialogOpen, setIsSchedDialogOpen] = useState(false);
+  const [editingEmpId, setEditingEmpId] = useState<string>('');
+  const [schedForm, setSchedForm] = useState({ employee_id: '', work_start_time: '08:00', work_end_time: '17:00' });
+
+  const scheduleMutation = useMutation({
+    mutationFn: async ({ employeeId, userId, start, end }: { employeeId: string; userId?: string; start: string | null; end: string | null }) => {
+      if (userId) {
+        setLocalEmployeeWorkHours(userId, start || '', end || '');
+      }
+      const { error } = await (supabase as any)
+        .from('employees')
+        .update({ work_start_time: start, work_end_time: end })
+        .eq('id', employeeId);
+      return { fallback: !!error, employeeId, start: start || '', end: end || '' };
+    },
+    onSuccess: (res) => {
+      setEmpSchedules((prev) => ({
+        ...prev,
+        [res.employeeId]: { work_start_time: res.start, work_end_time: res.end },
+      }));
+      queryClient.invalidateQueries({ queryKey: ['hr_employees_schedules'] });
+      setIsSchedDialogOpen(false);
+      setEditingEmpId('');
+      if (!res.start && !res.end) {
+        toast.success('Jam kerja khusus dihapus');
+      } else if (res.fallback) {
+        toast.info('Tersimpan lokal (jalankan migrasi SQL agar tersimpan ke cloud).');
+      } else {
+        toast.success('Jam kerja khusus disimpan');
+      }
+    },
+    onError: (err: any) => {
+      toast.error('Gagal menyimpan jadwal', { description: err.message });
+    },
+  });
+
+  const openAddSchedule = () => {
+    const firstAvailable = (employees as any[]).find((e) => {
+      const s = empSchedules[e.id];
+      return !s?.work_start_time && !s?.work_end_time;
+    });
+    setEditingEmpId('');
+    setSchedForm({
+      employee_id: firstAvailable?.id || (employees[0]?.id ?? ''),
+      work_start_time: formData.work_start_time || '08:00',
+      work_end_time: formData.work_end_time || '17:00',
+    });
+    setIsSchedDialogOpen(true);
+  };
+
+  const openEditSchedule = (emp: any) => {
+    const s = empSchedules[emp.id] || { work_start_time: '', work_end_time: '' };
+    setEditingEmpId(emp.id);
+    setSchedForm({
+      employee_id: emp.id,
+      work_start_time: s.work_start_time || formData.work_start_time || '08:00',
+      work_end_time: s.work_end_time || formData.work_end_time || '17:00',
+    });
+    setIsSchedDialogOpen(true);
+  };
+
+  const handleSaveSchedule = () => {
+    if (!schedForm.employee_id || !schedForm.work_start_time || !schedForm.work_end_time) {
+      toast.error('Pilih karyawan dan isi jam masuk & pulang');
+      return;
+    }
+    const emp = (employees as any[]).find((e) => e.id === schedForm.employee_id);
+    scheduleMutation.mutate({
+      employeeId: schedForm.employee_id,
+      userId: emp?.user_id,
+      start: schedForm.work_start_time,
+      end: schedForm.work_end_time,
+    });
+  };
+
+  const handleDeleteSchedule = (emp: any) => {
+    if (!confirm(`Hapus jam kerja khusus untuk ${emp.full_name}?`)) return;
+    scheduleMutation.mutate({
+      employeeId: emp.id,
+      userId: emp.user_id,
+      start: null,
+      end: null,
+    });
+  };
 
   const { data: employees = [] } = useQuery({
     queryKey: ['hr_employees_schedules'],
@@ -131,9 +225,20 @@ export default function HrSettings() {
         .from('employees')
         .select('id, user_id, full_name, position, work_start_time, work_end_time')
         .order('full_name');
-      if (error) return [];
-      return data || [];
+      if (!error && data) return data;
+
+      const { data: fallbackData, error: fallbackError } = await (supabase as any)
+        .from('employees')
+        .select('id, user_id, full_name, position')
+        .order('full_name');
+      if (!fallbackError && fallbackData) return fallbackData;
+      return [];
     },
+  });
+
+  const customScheduleEmployees = (employees as any[]).filter((emp) => {
+    const s = empSchedules[emp.id];
+    return Boolean(s?.work_start_time || s?.work_end_time);
   });
 
   useEffect(() => {
@@ -262,6 +367,7 @@ export default function HrSettings() {
   }
 
   return (
+    <>
     <form onSubmit={handleSubmit} className="w-full space-y-4 animate-fade-in pb-12">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -420,70 +526,67 @@ export default function HrSettings() {
             )}
           </div>
 
-          {employees.length > 0 && (
-            <div className="pt-2 border-t border-border space-y-2.5">
-              <div className="flex items-center justify-between">
-                <Label className="text-xs font-semibold text-foreground">Jam Kerja Khusus per Karyawan</Label>
-                <span className="text-[11px] text-muted-foreground">Kosongkan untuk ikut jam default</span>
+          <div className="pt-3 border-t border-border space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <Label className="text-xs font-semibold text-foreground">Jam Kerja Khusus per Karyawan</Label>
+              <Button
+                type="button"
+                size="sm"
+                onClick={openAddSchedule}
+                disabled={employees.length === 0}
+                className="bg-zinc-900 hover:bg-zinc-800 text-white rounded-lg h-8 px-3 text-xs font-medium gap-1"
+              >
+                <Plus className="h-3.5 w-3.5" /> Tambah
+              </Button>
+            </div>
+
+            {employees.length === 0 ? (
+              <div className="py-5 text-center rounded-xl border border-dashed border-border text-xs text-muted-foreground">
+                Belum ada data karyawan.
               </div>
+            ) : customScheduleEmployees.length === 0 ? (
+              <div className="py-5 text-center rounded-xl border border-dashed border-border text-xs text-muted-foreground">
+                Belum ada jam kerja khusus.
+              </div>
+            ) : (
               <div className="divide-y divide-border rounded-xl border border-border overflow-hidden">
-                {employees.map((emp: any) => {
+                {customScheduleEmployees.map((emp: any) => {
                   const sched = empSchedules[emp.id] || { work_start_time: '', work_end_time: '' };
                   return (
-                    <div key={emp.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-3.5 py-2.5 bg-background">
+                    <div key={emp.id} className="flex items-center justify-between gap-2 px-3.5 py-2.5 bg-background">
                       <div className="min-w-0">
                         <p className="text-xs font-semibold text-foreground truncate">{emp.full_name}</p>
                         <p className="text-[11px] text-muted-foreground">{emp.position || 'Staff'}</p>
                       </div>
-                      <div className="flex items-center gap-2">
-                        <Input
-                          type="time"
-                          aria-label={`Jam masuk ${emp.full_name}`}
-                          value={sched.work_start_time}
-                          onChange={(e) =>
-                            setEmpSchedules((prev) => ({
-                              ...prev,
-                              [emp.id]: { ...sched, work_start_time: e.target.value },
-                            }))
-                          }
-                          className="h-8 w-28 bg-secondary border-border rounded-lg text-xs font-medium"
-                        />
-                        <span className="text-xs text-muted-foreground">-</span>
-                        <Input
-                          type="time"
-                          aria-label={`Jam pulang ${emp.full_name}`}
-                          value={sched.work_end_time}
-                          onChange={(e) =>
-                            setEmpSchedules((prev) => ({
-                              ...prev,
-                              [emp.id]: { ...sched, work_end_time: e.target.value },
-                            }))
-                          }
-                          className="h-8 w-28 bg-secondary border-border rounded-lg text-xs font-medium"
-                        />
-                        {(sched.work_start_time || sched.work_end_time) && (
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            onClick={() =>
-                              setEmpSchedules((prev) => ({
-                                ...prev,
-                                [emp.id]: { work_start_time: '', work_end_time: '' },
-                              }))
-                            }
-                            className="h-8 px-2 text-[11px] text-muted-foreground hover:text-foreground"
-                          >
-                            Reset
-                          </Button>
-                        )}
+                      <div className="flex items-center gap-2 shrink-0">
+                        <span className="text-xs font-semibold tabular-nums bg-muted px-2.5 py-1 rounded-lg">
+                          {sched.work_start_time || formData.work_start_time} - {sched.work_end_time || formData.work_end_time}
+                        </span>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => openEditSchedule(emp)}
+                          className="h-8 w-8 rounded-lg text-muted-foreground hover:text-foreground"
+                        >
+                          <Edit2 className="h-3.5 w-3.5" />
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => handleDeleteSchedule(emp)}
+                          className="h-8 w-8 rounded-lg text-muted-foreground hover:text-red-600"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </Button>
                       </div>
                     </div>
                   );
                 })}
               </div>
-            </div>
-          )}
+            )}
+          </div>
         </div>
       )}
 
@@ -609,5 +712,71 @@ export default function HrSettings() {
         </div>
       )}
     </form>
+
+    <Dialog open={isSchedDialogOpen} onOpenChange={setIsSchedDialogOpen}>
+      <DialogContent className="w-[95vw] sm:max-w-[400px] bg-card border-border rounded-2xl p-0 overflow-hidden">
+        <DialogHeader className="bg-zinc-900 text-white px-5 py-3.5 border-b border-zinc-800">
+          <DialogTitle className="text-base font-bold text-white">
+            {editingEmpId ? 'Edit Jam Kerja' : 'Tambah Jam Kerja Khusus'}
+          </DialogTitle>
+        </DialogHeader>
+        <div className="p-4 space-y-3.5">
+          <div className="space-y-1.5">
+            <Label className="text-xs font-medium">Karyawan</Label>
+            <Select
+              value={schedForm.employee_id}
+              onValueChange={(val) => setSchedForm((prev) => ({ ...prev, employee_id: val }))}
+              disabled={!!editingEmpId}
+            >
+              <SelectTrigger className="border-border rounded-xl h-10 text-sm">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent className="bg-card border-border rounded-xl">
+                {(employees as any[]).map((emp) => (
+                  <SelectItem key={emp.id} value={emp.id} className="text-xs">
+                    {emp.full_name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <Label className="text-xs font-medium">Jam Masuk</Label>
+              <Input
+                type="time"
+                value={schedForm.work_start_time}
+                onChange={(e) => setSchedForm((prev) => ({ ...prev, work_start_time: e.target.value }))}
+                className="border-border rounded-xl h-10 text-sm"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs font-medium">Jam Pulang</Label>
+              <Input
+                type="time"
+                value={schedForm.work_end_time}
+                onChange={(e) => setSchedForm((prev) => ({ ...prev, work_end_time: e.target.value }))}
+                className="border-border rounded-xl h-10 text-sm"
+              />
+            </div>
+          </div>
+        </div>
+        <DialogFooter className="px-4 py-3 border-t border-border">
+          <Button type="button" variant="outline" className="rounded-xl h-9 text-xs" onClick={() => setIsSchedDialogOpen(false)}>
+            Batal
+          </Button>
+          <Button
+            type="button"
+            onClick={handleSaveSchedule}
+            disabled={scheduleMutation.isPending}
+            className="bg-zinc-900 hover:bg-zinc-800 text-white rounded-xl h-9 px-5 text-xs font-medium"
+          >
+            {scheduleMutation.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin mr-1.5" /> : null}
+            Simpan
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+    </>
   );
 }

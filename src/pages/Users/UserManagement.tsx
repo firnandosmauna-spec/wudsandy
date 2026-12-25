@@ -27,7 +27,7 @@ import {
   SelectTrigger, 
   SelectValue 
 } from "@/components/ui/select";
-import { UserPlus, UserCircle, Shield, Trash2, Loader2, Search, Mail, Lock, User, Check, RefreshCw, BadgeCheck } from 'lucide-react';
+import { UserPlus, UserCircle, Shield, Trash2, Edit2, Loader2, Search, Mail, Lock, User, Check, RefreshCw, BadgeCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
@@ -35,6 +35,7 @@ import { format } from 'date-fns';
 
 export default function UserManagement() {
   const [isAddOpen, setIsAddOpen] = useState(false);
+  const [editingUser, setEditingUser] = useState<any>(null);
   const [search, setSearch] = useState('');
   const [formData, setFormData] = useState({
     email: '',
@@ -138,6 +139,75 @@ export default function UserManagement() {
     }
   });
 
+  // Update User Mutation
+  const updateMutation = useMutation({
+    mutationFn: async ({ id, fullName, role, password }: { id: string; fullName: string; role: string; password?: string }) => {
+      const { error } = await (supabase.from('profiles') as any)
+        .update({ full_name: fullName, role })
+        .eq('id', id);
+      if (error) throw error;
+
+      // Sinkronkan perubahan nama & jabatan ke tabel employees
+      const rolePosition =
+        role === 'admin' || role === 'owner'
+          ? 'Admin'
+          : role === 'waiter'
+            ? 'Pelayan / Waiter'
+            : role === 'staff'
+              ? 'Staff'
+              : 'Kasir';
+      await (supabase.from('employees') as any)
+        .update({
+          full_name: fullName,
+          position: rolePosition,
+          department: role === 'admin' || role === 'owner' ? 'Manajemen' : 'Operasional',
+        })
+        .eq('user_id', id);
+
+      // Update password jika diisi
+      let passwordUpdated = false;
+      let passwordErrorMsg = '';
+      if (password && password.trim().length > 0) {
+        const { data: sessionData } = await supabase.auth.getSession();
+        if (sessionData?.session?.user?.id === id) {
+          const { error: pwError } = await supabase.auth.updateUser({ password });
+          if (pwError) throw pwError;
+          passwordUpdated = true;
+        } else {
+          const { error: rpcError } = await (supabase as any).rpc('admin_update_user_password', {
+            target_user_id: id,
+            new_password: password,
+          });
+          if (rpcError) {
+            passwordErrorMsg = rpcError.message || 'Jalankan migrasi SQL admin_update_user_password';
+          } else {
+            passwordUpdated = true;
+          }
+        }
+      }
+
+      return { passwordUpdated, passwordErrorMsg };
+    },
+    onSuccess: (res) => {
+      queryClient.invalidateQueries({ queryKey: ['profiles'] });
+      queryClient.invalidateQueries({ queryKey: ['employees_list'] });
+      queryClient.invalidateQueries({ queryKey: ['profiles_for_employees'] });
+      queryClient.invalidateQueries({ queryKey: ['staff_payroll'] });
+      setEditingUser(null);
+      resetForm();
+      if (res?.passwordErrorMsg) {
+        toast.warning('Nama & peran diperbarui, password gagal diubah', { description: res.passwordErrorMsg });
+      } else if (res?.passwordUpdated) {
+        toast.success('Data & password pengguna diperbarui');
+      } else {
+        toast.success('Data pengguna diperbarui');
+      }
+    },
+    onError: (error: any) => {
+      toast.error('Gagal memperbarui pengguna', { description: error.message });
+    }
+  });
+
   // Delete User Mutation (Profile only, auth deletion usually requires admin SDK)
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
@@ -149,6 +219,8 @@ export default function UserManagement() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['profiles'] });
+      queryClient.invalidateQueries({ queryKey: ['employees_list'] });
+      queryClient.invalidateQueries({ queryKey: ['staff_payroll'] });
       toast.success('Akses profil pengguna dihapus');
     },
     onError: (error: any) => {
@@ -160,8 +232,31 @@ export default function UserManagement() {
     setFormData({ email: '', password: '', fullName: '', role: 'cashier' });
   };
 
+  const handleOpenEdit = (user: any) => {
+    setEditingUser(user);
+    setFormData({
+      email: user.email || '',
+      password: '',
+      fullName: user.full_name || '',
+      role: user.role || 'cashier',
+    });
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (editingUser) {
+      if (formData.password && formData.password.length < 6) {
+        toast.error('Password minimal 6 karakter');
+        return;
+      }
+      updateMutation.mutate({
+        id: editingUser.id,
+        fullName: formData.fullName,
+        role: formData.role,
+        password: formData.password || undefined,
+      });
+      return;
+    }
     if (formData.password.length < 6) {
       toast.error('Password minimal 6 karakter');
       return;
@@ -193,20 +288,23 @@ export default function UserManagement() {
               <RefreshCw className="h-3.5 w-3.5" /> Data Karyawan
             </Button>
           </Link>
-          <Dialog open={isAddOpen} onOpenChange={(open) => {
-            setIsAddOpen(open);
+          <Dialog open={isAddOpen || !!editingUser} onOpenChange={(open) => {
             if (!open) {
+              setIsAddOpen(false);
+              setEditingUser(null);
               resetForm();
+            } else if (!editingUser) {
+              setIsAddOpen(true);
             }
           }}>
             <DialogTrigger asChild>
-              <Button size="sm" className="bg-zinc-900 hover:bg-zinc-800 text-white font-medium rounded-lg h-9 px-3.5 text-xs">
+              <Button size="sm" onClick={() => { setEditingUser(null); resetForm(); setIsAddOpen(true); }} className="bg-zinc-900 hover:bg-zinc-800 text-white font-medium rounded-lg h-9 px-3.5 text-xs">
                 <UserPlus className="mr-1.5 h-3.5 w-3.5" /> Tambah
               </Button>
             </DialogTrigger>
             <DialogContent className="w-[95vw] sm:max-w-[420px] max-h-[90vh] overflow-y-auto bg-card border-border rounded-2xl p-0 overflow-hidden">
               <DialogHeader className="bg-zinc-900 text-white px-5 py-3.5 border-b border-zinc-800">
-                <DialogTitle className="text-base font-bold text-white">Tambah Pengguna</DialogTitle>
+                <DialogTitle className="text-base font-bold text-white">{editingUser ? 'Edit Pengguna' : 'Tambah Pengguna'}</DialogTitle>
               </DialogHeader>
               <form onSubmit={handleSubmit} className="space-y-3.5 p-4">
                 <div className="space-y-1.5">
@@ -232,12 +330,15 @@ export default function UserManagement() {
                       value={formData.email}
                       onChange={(e) => setFormData({...formData, email: e.target.value})}
                       required
-                      className="pl-9 border-border rounded-xl h-10 text-sm"
+                      disabled={!!editingUser}
+                      className="pl-9 border-border rounded-xl h-10 text-sm disabled:opacity-60"
                     />
                   </div>
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="password" className="text-xs font-medium">Password</Label>
+                  <Label htmlFor="password" className="text-xs font-medium">
+                    {editingUser ? 'Password Baru (Opsional)' : 'Password'}
+                  </Label>
                   <div className="relative">
                     <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input
@@ -245,7 +346,7 @@ export default function UserManagement() {
                       type="password"
                       value={formData.password}
                       onChange={(e) => setFormData({...formData, password: e.target.value})}
-                      required
+                      required={!editingUser}
                       className="pl-9 border-border rounded-xl h-10 text-sm"
                     />
                   </div>
@@ -271,9 +372,9 @@ export default function UserManagement() {
                   <Button
                     type="submit"
                     className="w-full bg-zinc-900 hover:bg-zinc-800 text-white rounded-xl h-10 text-xs font-medium"
-                    disabled={createMutation.isPending}
+                    disabled={createMutation.isPending || updateMutation.isPending}
                   >
-                    {createMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Simpan'}
+                    {(createMutation.isPending || updateMutation.isPending) ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Simpan'}
                   </Button>
                 </DialogFooter>
               </form>
@@ -319,18 +420,28 @@ export default function UserManagement() {
                     </span>
                   )}
                 </div>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-7 w-7 rounded-lg text-muted-foreground hover:text-red-600"
-                  onClick={() => {
-                    if (confirm('Hapus profil pengguna ini?')) {
-                      deleteMutation.mutate(user.id);
-                    }
-                  }}
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                </Button>
+                <div className="flex items-center gap-1">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-7 w-7 rounded-lg text-muted-foreground hover:text-foreground"
+                    onClick={() => handleOpenEdit(user)}
+                  >
+                    <Edit2 className="h-3.5 w-3.5" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-7 w-7 rounded-lg text-muted-foreground hover:text-red-600"
+                    onClick={() => {
+                      if (confirm('Hapus profil pengguna ini?')) {
+                        deleteMutation.mutate(user.id);
+                      }
+                    }}
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </Button>
+                </div>
               </div>
             </div>
           ))
