@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Time24Input } from "@/components/ui/time-24-input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { 
@@ -606,20 +607,20 @@ export default function AttendanceList() {
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
                 <Label className="text-xs font-medium">Jam Masuk</Label>
-                <Input
-                  type="time"
+                <Time24Input
                   value={formData.check_in_time}
-                  onChange={(e) => setFormData({ ...formData, check_in_time: e.target.value })}
-                  className="border-border rounded-xl h-10 text-sm"
+                  onChange={(val) => setFormData({ ...formData, check_in_time: val })}
+                  allowEmpty
+                  className="bg-card"
                 />
               </div>
               <div className="space-y-1.5">
                 <Label className="text-xs font-medium">Jam Pulang</Label>
-                <Input
-                  type="time"
+                <Time24Input
                   value={formData.check_out_time}
-                  onChange={(e) => setFormData({ ...formData, check_out_time: e.target.value })}
-                  className="border-border rounded-xl h-10 text-sm"
+                  onChange={(val) => setFormData({ ...formData, check_out_time: val })}
+                  allowEmpty
+                  className="bg-card"
                 />
               </div>
             </div>

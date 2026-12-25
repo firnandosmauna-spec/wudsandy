@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Time24Input } from '@/components/ui/time-24-input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import {
@@ -440,21 +441,19 @@ export default function HrSettings() {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="space-y-1">
               <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Jam Masuk</Label>
-              <Input
-                type="time"
+              <Time24Input
                 value={formData.work_start_time}
-                onChange={(e) => setFormData({ ...formData, work_start_time: e.target.value })}
-                className="bg-secondary border-border h-9 rounded-lg text-xs font-semibold"
+                onChange={(val) => setFormData({ ...formData, work_start_time: val })}
+                className="h-9 rounded-lg"
               />
             </div>
 
             <div className="space-y-1">
               <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Jam Pulang</Label>
-              <Input
-                type="time"
+              <Time24Input
                 value={formData.work_end_time}
-                onChange={(e) => setFormData({ ...formData, work_end_time: e.target.value })}
-                className="bg-secondary border-border h-9 rounded-lg text-xs font-semibold"
+                onChange={(val) => setFormData({ ...formData, work_end_time: val })}
+                className="h-9 rounded-lg"
               />
             </div>
 
@@ -750,20 +749,18 @@ export default function HrSettings() {
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <Label className="text-xs font-medium">Jam Masuk</Label>
-              <Input
-                type="time"
+              <Time24Input
                 value={schedForm.work_start_time}
-                onChange={(e) => setSchedForm((prev) => ({ ...prev, work_start_time: e.target.value }))}
-                className="border-border rounded-xl h-10 text-sm"
+                onChange={(val) => setSchedForm((prev) => ({ ...prev, work_start_time: val }))}
+                className="bg-card"
               />
             </div>
             <div className="space-y-1.5">
               <Label className="text-xs font-medium">Jam Pulang</Label>
-              <Input
-                type="time"
+              <Time24Input
                 value={schedForm.work_end_time}
-                onChange={(e) => setSchedForm((prev) => ({ ...prev, work_end_time: e.target.value }))}
-                className="border-border rounded-xl h-10 text-sm"
+                onChange={(val) => setSchedForm((prev) => ({ ...prev, work_end_time: val }))}
+                className="bg-card"
               />
             </div>
           </div>
