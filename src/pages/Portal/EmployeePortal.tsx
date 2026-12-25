@@ -432,12 +432,6 @@ export default function EmployeePortal() {
 
   // Submit Attendance (Check-in or Check-out)
   const handleSubmitAttendance = async () => {
-    if (hrSettings.require_company_wifi && !isWifiValid) {
-      const wifiLabel = hrSettings.company_wifi_name ? ` (${hrSettings.company_wifi_name})` : '';
-      toast.error(`Absen wajib terhubung ke WiFi perusahaan${wifiLabel}`);
-      return;
-    }
-
     if (attendanceType === 'in' && todayAttendance?.check_in_time) {
       toast.error('Anda sudah absen masuk hari ini');
       if (!todayAttendance?.check_out_time) setAttendanceType('out');
@@ -455,13 +449,25 @@ export default function EmployeePortal() {
       return;
     }
 
-    if (hrSettings.require_selfie !== false && !capturedSelfie) {
+    if (attendanceType === 'in' && hrSettings.require_selfie !== false && !capturedSelfie) {
       toast.error('Harap ambil foto selfie terlebih dahulu');
       return;
     }
 
     if (!user?.id) return;
     setIsSubmitting(true);
+
+    if (hrSettings.require_company_wifi) {
+      const liveIp = await fetchPublicIpAddress();
+      if (liveIp) setCurrentIp(liveIp);
+      const ipToCheck = liveIp || currentIp;
+      if (!isIpAllowed(ipToCheck, hrSettings.allowed_wifi_ips)) {
+        setIsSubmitting(false);
+        const wifiLabel = hrSettings.company_wifi_name ? ` (${hrSettings.company_wifi_name})` : '';
+        toast.error(`Absen wajib terhubung ke WiFi perusahaan${wifiLabel}`);
+        return;
+      }
+    }
 
     const now = new Date();
     const nowIso = now.toISOString();
@@ -524,12 +530,12 @@ export default function EmployeePortal() {
         });
         setAttendanceType('out');
       } else {
-        // Check-out / Absen Pulang
+        // Check-out / Absen Pulang (tanpa selfie, cukup tekan tombol)
         const updatedRecord = {
           user_id: user.id,
           date: currentDateStr,
           check_out_time: nowIso,
-          check_out_photo: capturedSelfie,
+          check_out_photo: null,
           check_out_location: locationData,
           notes: attendanceNote ? `${todayAttendance?.notes || ''} | ${attendanceNote}` : todayAttendance?.notes,
         };
@@ -962,7 +968,11 @@ export default function EmployeePortal() {
 
                 <button
                   type="button"
-                  onClick={() => setAttendanceType('out')}
+                  onClick={() => {
+                    stopCamera();
+                    setCapturedSelfie(null);
+                    setAttendanceType('out');
+                  }}
                   className={`py-2.5 px-3 rounded-xl border text-center font-semibold text-xs transition-all flex items-center justify-center gap-2 ${
                     attendanceType === 'out'
                       ? 'bg-blue-500/10 border-blue-500 text-blue-600'
@@ -974,114 +984,120 @@ export default function EmployeePortal() {
                 </button>
               </div>
 
-              {/* Viewport Kamera Video / Hasil Preview */}
-              <div className="relative w-full max-w-sm mx-auto aspect-[4/3] rounded-2xl bg-zinc-950 overflow-hidden border border-border flex items-center justify-center">
-                {isCameraActive && (
-                  <video
-                    ref={videoRef}
-                    autoPlay
-                    playsInline
-                    muted
-                    onLoadedMetadata={(e) => e.currentTarget.play().catch(() => {})}
-                    className={`w-full h-full object-cover ${facingMode === 'user' ? '-scale-x-100' : ''}`}
-                  />
-                )}
-
-                {!isCameraActive && capturedSelfie && (
-                  <img
-                    src={capturedSelfie}
-                    alt="Hasil Selfie"
-                    className="w-full h-full object-cover"
-                  />
-                )}
-
-                {!isCameraActive && !capturedSelfie && (
-                  <div className="text-center p-5">
-                    <div className="h-12 w-12 rounded-full bg-white/10 mx-auto flex items-center justify-center text-white/70">
-                      <Camera className="h-6 w-6" />
-                    </div>
-                  </div>
-                )}
-
-                {isCameraActive && (
-                  <div className="absolute inset-8 rounded-full border border-dashed border-white/40 pointer-events-none" />
-                )}
-              </div>
-
-              {/* Tombol Aksi Kamera */}
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-2 max-w-sm mx-auto">
-                {isCameraActive ? (
-                  <>
-                    <Button
-                      type="button"
-                      onClick={captureSelfiePhoto}
-                      className="w-full sm:flex-1 h-10 bg-zinc-900 hover:bg-black text-white font-semibold rounded-xl gap-2 text-xs"
-                    >
-                      <Camera className="h-4 w-4" /> Ambil Foto
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={stopCamera}
-                      className="w-full sm:w-auto h-10 rounded-xl text-xs"
-                    >
-                      Batal
-                    </Button>
-                  </>
-                ) : capturedSelfie ? (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => startCamera()}
-                    className="w-full h-9 rounded-xl font-semibold text-xs gap-1.5"
-                  >
-                    <RefreshCw className="h-3.5 w-3.5" /> Foto Ulang
-                  </Button>
-                ) : (
-                  <div className="w-full space-y-2">
-                    <Button
-                      type="button"
-                      onClick={() => startCamera()}
-                      className="w-full h-10 bg-zinc-900 hover:bg-black text-white font-semibold rounded-xl gap-2 text-xs"
-                    >
-                      <Camera className="h-4 w-4" /> Buka Kamera Selfie
-                    </Button>
-
-                    <div className="text-center">
-                      <input
-                        type="file"
-                        accept="image/*"
-                        capture="user"
-                        ref={fileInputRef}
-                        onChange={handleFileCapture}
-                        className="hidden"
+              {attendanceType === 'in' && (
+                <>
+                  {/* Viewport Kamera Video / Hasil Preview */}
+                  <div className="relative w-full max-w-sm mx-auto aspect-[4/3] rounded-2xl bg-zinc-950 overflow-hidden border border-border flex items-center justify-center">
+                    {isCameraActive && (
+                      <video
+                        ref={videoRef}
+                        autoPlay
+                        playsInline
+                        muted
+                        onLoadedMetadata={(e) => e.currentTarget.play().catch(() => {})}
+                        className={`w-full h-full object-cover ${facingMode === 'user' ? '-scale-x-100' : ''}`}
                       />
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (hrSettings.require_company_wifi && !isWifiValid) {
-                            const wifiLabel = hrSettings.company_wifi_name ? ` (${hrSettings.company_wifi_name})` : '';
-                            toast.error(`Hubungkan ke WiFi perusahaan${wifiLabel} terlebih dahulu`);
-                            return;
-                          }
-                          fileInputRef.current?.click();
-                        }}
-                        className="text-[11px] text-muted-foreground hover:text-foreground underline font-medium"
-                      >
-                        Atau gunakan kamera bawaan HP
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </div>
+                    )}
 
-              {cameraError && (
-                <div className="p-2.5 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-xs text-center max-w-sm mx-auto">
-                  {cameraError}
-                </div>
+                    {!isCameraActive && capturedSelfie && (
+                      <img
+                        src={capturedSelfie}
+                        alt="Hasil Selfie"
+                        className="w-full h-full object-cover"
+                      />
+                    )}
+
+                    {!isCameraActive && !capturedSelfie && (
+                      <div className="text-center p-5">
+                        <div className="h-12 w-12 rounded-full bg-white/10 mx-auto flex items-center justify-center text-white/70">
+                          <Camera className="h-6 w-6" />
+                        </div>
+                      </div>
+                    )}
+
+                    {isCameraActive && (
+                      <div className="absolute inset-8 rounded-full border border-dashed border-white/40 pointer-events-none" />
+                    )}
+                  </div>
+
+                  {/* Tombol Aksi Kamera */}
+                  <div className="flex flex-col sm:flex-row items-center justify-center gap-2 max-w-sm mx-auto">
+                    {isCameraActive ? (
+                      <>
+                        <Button
+                          type="button"
+                          onClick={captureSelfiePhoto}
+                          className="w-full sm:flex-1 h-10 bg-zinc-900 hover:bg-black text-white font-semibold rounded-xl gap-2 text-xs"
+                        >
+                          <Camera className="h-4 w-4" /> Ambil Foto
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={stopCamera}
+                          className="w-full sm:w-auto h-10 rounded-xl text-xs"
+                        >
+                          Batal
+                        </Button>
+                      </>
+                    ) : capturedSelfie ? (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => startCamera()}
+                        className="w-full h-9 rounded-xl font-semibold text-xs gap-1.5"
+                      >
+                        <RefreshCw className="h-3.5 w-3.5" /> Foto Ulang
+                      </Button>
+                    ) : (
+                      <div className="w-full space-y-2">
+                        <Button
+                          type="button"
+                          disabled={hrSettings.require_company_wifi && (!isWifiValid || checkingWifi)}
+                          onClick={() => startCamera()}
+                          className="w-full h-10 bg-zinc-900 hover:bg-black text-white font-semibold rounded-xl gap-2 text-xs"
+                        >
+                          <Camera className="h-4 w-4" /> Buka Kamera Selfie
+                        </Button>
+
+                        <div className="text-center">
+                          <input
+                            type="file"
+                            accept="image/*"
+                            capture="user"
+                            ref={fileInputRef}
+                            onChange={handleFileCapture}
+                            className="hidden"
+                          />
+                          <button
+                            type="button"
+                            disabled={hrSettings.require_company_wifi && (!isWifiValid || checkingWifi)}
+                            onClick={() => {
+                              if (hrSettings.require_company_wifi && !isWifiValid) {
+                                const wifiLabel = hrSettings.company_wifi_name ? ` (${hrSettings.company_wifi_name})` : '';
+                                toast.error(`Hubungkan ke WiFi perusahaan${wifiLabel} terlebih dahulu`);
+                                return;
+                              }
+                              fileInputRef.current?.click();
+                            }}
+                            className="text-[11px] text-muted-foreground hover:text-foreground underline font-medium disabled:opacity-40"
+                          >
+                            Atau gunakan kamera bawaan HP
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {cameraError && (
+                    <div className="p-2.5 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-xs text-center max-w-sm mx-auto">
+                      {cameraError}
+                    </div>
+                  )}
+                </>
               )}
 
-              {(capturedSelfie || hrSettings.require_selfie === false) && (
+              {(attendanceType === 'out' || capturedSelfie || hrSettings.require_selfie === false) && (
                 <div className="space-y-3 pt-3 border-t border-border animate-fade-in max-w-sm mx-auto">
                   <div className="space-y-1">
                     <Label className="text-[10px] font-semibold uppercase text-muted-foreground">Catatan (Opsional)</Label>
@@ -1095,7 +1111,12 @@ export default function EmployeePortal() {
                   <Button
                     type="button"
                     onClick={handleSubmitAttendance}
-                    disabled={isSubmitting || (!!todayAttendance?.check_in_time && !!todayAttendance?.check_out_time)}
+                    disabled={
+                      isSubmitting ||
+                      (hrSettings.require_company_wifi && (!isWifiValid || checkingWifi)) ||
+                      (attendanceType === 'in' && !!todayAttendance?.check_in_time) ||
+                      (attendanceType === 'out' && (!todayAttendance?.check_in_time || !!todayAttendance?.check_out_time))
+                    }
                     className={`w-full h-10 font-semibold text-white text-xs rounded-xl gap-2 ${
                       attendanceType === 'in' ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-blue-600 hover:bg-blue-700'
                     }`}
@@ -1105,7 +1126,7 @@ export default function EmployeePortal() {
                     ) : (
                       <>
                         <CheckCircle2 className="h-4 w-4" />
-                        <span>Kirim {attendanceType === 'in' ? 'Absen Masuk' : 'Absen Pulang'}</span>
+                        <span>{attendanceType === 'in' ? 'Kirim Absen Masuk' : 'Absen Pulang Sekarang'}</span>
                       </>
                     )}
                   </Button>

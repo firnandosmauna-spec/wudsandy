@@ -103,17 +103,24 @@ export function getLocalHrSettings(): HrSettingsData {
 }
 
 export async function fetchPublicIpAddress(): Promise<string | null> {
-  try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 5000);
-    const res = await fetch('https://api.ipify.org?format=json', { signal: controller.signal });
-    clearTimeout(timer);
-    if (!res.ok) return null;
-    const json = await res.json();
-    return json?.ip || null;
-  } catch {
-    return null;
+  const endpoints = [
+    'https://api.ipify.org?format=json',
+    'https://api64.ipify.org?format=json',
+  ];
+  for (const url of endpoints) {
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 5000);
+      const res = await fetch(url, { signal: controller.signal });
+      clearTimeout(timer);
+      if (!res.ok) continue;
+      const json = await res.json();
+      if (json?.ip) return json.ip;
+    } catch {
+      // try next endpoint
+    }
   }
+  return null;
 }
 
 export function isIpAllowed(currentIp: string | null, allowedIpsStr: string): boolean {

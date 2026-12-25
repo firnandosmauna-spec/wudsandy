@@ -1,8 +1,15 @@
 import { useState, useMemo, useRef } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useStoreConfig } from '@/hooks/useStoreConfig';
 import { useReactToPrint } from 'react-to-print';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
 import { 
   Table, 
   TableBody, 
@@ -35,8 +42,12 @@ import {
   Users, 
   Maximize2, 
   X,
-  FileText
+  FileText,
+  Plus,
+  Edit2,
+  Trash2
 } from 'lucide-react';
+import { toast } from 'sonner';
 import { format, startOfDay, endOfDay, differenceInMinutes } from 'date-fns';
 import { id as idLocale } from 'date-fns/locale';
 
@@ -45,6 +56,16 @@ export default function AttendanceList() {
   const [selectedStaffId, setSelectedStaffId] = useState<string>('all');
   const [search, setSearch] = useState('');
   const [zoomedImage, setZoomedImage] = useState<{ url: string; title: string } | null>(null);
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [editingStaffName, setEditingStaffName] = useState<string>('');
+  const [formData, setFormData] = useState({
+    user_id: '',
+    date: format(new Date(), 'yyyy-MM-dd'),
+    check_in_time: '08:00',
+    check_out_time: '',
+    status: 'present',
+    notes: '',
+  });
 
   const queryClient = useQueryClient();
   const { data: storeConfig } = useStoreConfig();
@@ -54,6 +75,83 @@ export default function AttendanceList() {
     contentRef: printRef,
     documentTitle: `Laporan_Absensi_${selectedDate}`,
   });
+
+  const saveMutation = useMutation({
+    mutationFn: async (payload: typeof formData) => {
+      if (!payload.user_id) throw new Error('Pilih karyawan terlebih dahulu');
+      const toIso = (d: string, t: string) => (t ? new Date(`${d}T${t}:00`).toISOString() : null);
+      const record = {
+        user_id: payload.user_id,
+        date: payload.date,
+        check_in_time: toIso(payload.date, payload.check_in_time),
+        check_out_time: toIso(payload.date, payload.check_out_time),
+        status: payload.status,
+        notes: payload.notes || null,
+      };
+      const { error } = await (supabase as any)
+        .from('attendances')
+        .upsert(record, { onConflict: 'user_id,date' });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin_attendances'] });
+      setIsFormOpen(false);
+      toast.success('Data absensi disimpan');
+    },
+    onError: (err: any) => {
+      toast.error('Gagal menyimpan absensi', { description: err.message });
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: async ({ id, userId, date }: { id?: string; userId: string; date: string }) => {
+      if (id) {
+        const { error } = await (supabase as any).from('attendances').delete().eq('id', id);
+        if (error) throw error;
+      }
+      try {
+        const raw = localStorage.getItem(`attendances_${userId}`);
+        if (raw) {
+          const list = JSON.parse(raw).filter((a: any) => a.date !== date);
+          localStorage.setItem(`attendances_${userId}`, JSON.stringify(list));
+        }
+      } catch {}
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin_attendances'] });
+      toast.success('Data absensi dihapus');
+    },
+    onError: (err: any) => {
+      toast.error('Gagal menghapus absensi', { description: err.message });
+    },
+  });
+
+  const openAddDialog = () => {
+    setEditingStaffName('');
+    setFormData({
+      user_id: profiles[0]?.id || '',
+      date: selectedDate,
+      check_in_time: '08:00',
+      check_out_time: '',
+      status: 'present',
+      notes: '',
+    });
+    setIsFormOpen(true);
+  };
+
+  const openEditDialog = (item: any) => {
+    const att = item.attendance;
+    setEditingStaffName(item.full_name || item.email || '');
+    setFormData({
+      user_id: item.id,
+      date: selectedDate,
+      check_in_time: att?.check_in_time ? format(new Date(att.check_in_time), 'HH:mm') : '08:00',
+      check_out_time: att?.check_out_time ? format(new Date(att.check_out_time), 'HH:mm') : '',
+      status: att?.status || 'present',
+      notes: att?.notes || '',
+    });
+    setIsFormOpen(true);
+  };
 
   // 1. Fetch Staff Profiles
   const { data: profiles = [] } = useQuery({
@@ -144,6 +242,15 @@ export default function AttendanceList() {
         </div>
 
         <div className="flex items-center gap-2">
+          <Button
+            size="sm"
+            onClick={openAddDialog}
+            className="bg-zinc-900 hover:bg-zinc-800 text-white rounded-lg font-medium text-xs gap-1.5 h-9 px-3.5"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            <span>Tambah</span>
+          </Button>
+
           <Button
             variant="outline"
             size="sm"
@@ -256,20 +363,21 @@ export default function AttendanceList() {
               <TableHead className="font-black text-[10px] uppercase tracking-widest text-blue-600">Absen Pulang</TableHead>
               <TableHead className="font-black text-[10px] uppercase tracking-widest">Durasi Kerja</TableHead>
               <TableHead className="font-black text-[10px] uppercase tracking-widest">Status</TableHead>
-              <TableHead className="text-right font-black text-[10px] uppercase tracking-widest px-6">Foto Selfie</TableHead>
+              <TableHead className="text-right font-black text-[10px] uppercase tracking-widest px-4">Foto Selfie</TableHead>
+              <TableHead className="text-right font-black text-[10px] uppercase tracking-widest px-6">Aksi</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {isLoading ? (
               <TableRow>
-                <TableCell colSpan={7} className="h-40 text-center">
+                <TableCell colSpan={8} className="h-40 text-center">
                   <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" />
                   <p className="text-xs text-muted-foreground mt-2">Memuat absensi karyawan...</p>
                 </TableCell>
               </TableRow>
             ) : filteredList.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={7} className="h-40 text-center text-muted-foreground italic text-xs">
+                <TableCell colSpan={8} className="h-40 text-center text-muted-foreground italic text-xs">
                   Tidak ada data karyawan ditemukan.
                 </TableCell>
               </TableRow>
@@ -339,7 +447,7 @@ export default function AttendanceList() {
                     </TableCell>
 
                     {/* Foto Selfie Masuk & Pulang */}
-                    <TableCell className="text-right px-6">
+                    <TableCell className="text-right px-4">
                       <div className="flex items-center justify-end gap-2">
                         {att?.check_in_photo && (
                           <div
@@ -366,6 +474,33 @@ export default function AttendanceList() {
                         )}
                       </div>
                     </TableCell>
+
+                    <TableCell className="text-right px-6">
+                      <div className="flex items-center justify-end gap-1">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8 rounded-lg text-muted-foreground hover:text-foreground"
+                          onClick={() => openEditDialog(item)}
+                        >
+                          <Edit2 className="h-3.5 w-3.5" />
+                        </Button>
+                        {att && (
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8 rounded-lg text-muted-foreground hover:text-red-600"
+                            onClick={() => {
+                              if (confirm(`Hapus absensi ${item.full_name || 'karyawan'} tanggal ${selectedDate}?`)) {
+                                deleteMutation.mutate({ id: att.id, userId: item.id, date: selectedDate });
+                              }
+                            }}
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </Button>
+                        )}
+                      </div>
+                    </TableCell>
                   </TableRow>
                 );
               })
@@ -373,6 +508,112 @@ export default function AttendanceList() {
           </TableBody>
         </Table>
       </div>
+
+      {/* Modal Tambah / Edit Absensi */}
+      <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
+        <DialogContent className="w-[95vw] sm:max-w-[420px] bg-card border-border rounded-2xl p-0 overflow-hidden">
+          <DialogHeader className="bg-zinc-900 text-white px-5 py-3.5 border-b border-zinc-800">
+            <DialogTitle className="text-base font-bold text-white">
+              {editingStaffName ? `Edit Absensi - ${editingStaffName}` : 'Tambah Absensi'}
+            </DialogTitle>
+          </DialogHeader>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              saveMutation.mutate(formData);
+            }}
+            className="p-4 space-y-3.5"
+          >
+            {!editingStaffName && (
+              <div className="space-y-1.5">
+                <Label className="text-xs font-medium">Karyawan</Label>
+                <Select value={formData.user_id} onValueChange={(v) => setFormData({ ...formData, user_id: v })}>
+                  <SelectTrigger className="border-border rounded-xl h-10 text-sm">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="bg-card border-border rounded-xl">
+                    {profiles.map((p: any) => (
+                      <SelectItem key={p.id} value={p.id} className="text-xs">
+                        {p.full_name || p.email}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
+
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label className="text-xs font-medium">Tanggal</Label>
+                <Input
+                  type="date"
+                  value={formData.date}
+                  onChange={(e) => setFormData({ ...formData, date: e.target.value })}
+                  required
+                  className="border-border rounded-xl h-10 text-sm"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label className="text-xs font-medium">Status</Label>
+                <Select value={formData.status} onValueChange={(v) => setFormData({ ...formData, status: v })}>
+                  <SelectTrigger className="border-border rounded-xl h-10 text-sm">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="bg-card border-border rounded-xl">
+                    <SelectItem value="present" className="text-xs">Tepat Waktu</SelectItem>
+                    <SelectItem value="late" className="text-xs">Terlambat</SelectItem>
+                    <SelectItem value="half_day" className="text-xs">Setengah Hari</SelectItem>
+                    <SelectItem value="absent" className="text-xs">Tidak Hadir</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label className="text-xs font-medium">Jam Masuk</Label>
+                <Input
+                  type="time"
+                  value={formData.check_in_time}
+                  onChange={(e) => setFormData({ ...formData, check_in_time: e.target.value })}
+                  className="border-border rounded-xl h-10 text-sm"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label className="text-xs font-medium">Jam Pulang</Label>
+                <Input
+                  type="time"
+                  value={formData.check_out_time}
+                  onChange={(e) => setFormData({ ...formData, check_out_time: e.target.value })}
+                  className="border-border rounded-xl h-10 text-sm"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label className="text-xs font-medium">Catatan</Label>
+              <Input
+                value={formData.notes}
+                onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
+                className="border-border rounded-xl h-10 text-sm"
+              />
+            </div>
+
+            <DialogFooter className="pt-2">
+              <Button type="button" variant="outline" className="rounded-xl h-9 text-xs" onClick={() => setIsFormOpen(false)}>
+                Batal
+              </Button>
+              <Button
+                type="submit"
+                disabled={saveMutation.isPending}
+                className="bg-zinc-900 hover:bg-zinc-800 text-white rounded-xl h-9 px-5 text-xs font-medium"
+              >
+                {saveMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Simpan'}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
 
       {/* Modal Zoom Foto Selfie */}
       {zoomedImage && (

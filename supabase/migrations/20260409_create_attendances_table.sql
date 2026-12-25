@@ -31,11 +31,16 @@ CREATE POLICY "Users can view own attendances and Admins view all" ON public.att
     )
   );
 
--- 2. Karyawan dapat menginput absensi miliknya sendiri
+-- 2. Karyawan dapat menginput absensi miliknya sendiri, dan Admin/Owner dapat menginput absensi karyawan mana pun
 DROP POLICY IF EXISTS "Users can insert own attendances" ON public.attendances;
 CREATE POLICY "Users can insert own attendances" ON public.attendances
   FOR INSERT TO authenticated
-  WITH CHECK (auth.uid() = user_id);
+  WITH CHECK (
+    auth.uid() = user_id OR EXISTS (
+      SELECT 1 FROM public.profiles 
+      WHERE profiles.id = auth.uid() AND (profiles.role = 'admin' OR profiles.role = 'owner')
+    )
+  );
 
 -- 3. Karyawan dapat mengupdate absensi miliknya sendiri (misal saat absen pulang)
 DROP POLICY IF EXISTS "Users can update own attendances" ON public.attendances;
